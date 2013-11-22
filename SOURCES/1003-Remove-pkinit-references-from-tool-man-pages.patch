@@ -1,0 +1,93 @@
+From e7dcef627095e38ce29a5f446c08a55ee88fc893 Mon Sep 17 00:00:00 2001
+From: Martin Kosek <mkosek@redhat.com>
+Date: Wed, 22 May 2013 09:59:12 +0200
+Subject: [PATCH 1003/1006] Remove pkinit references from tool man pages
+
+---
+ install/tools/man/ipa-replica-install.1 | 3 ---
+ install/tools/man/ipa-replica-prepare.1 | 9 ---------
+ install/tools/man/ipa-server-install.1  | 9 ---------
+ 3 files changed, 21 deletions(-)
+
+diff --git a/install/tools/man/ipa-replica-install.1 b/install/tools/man/ipa-replica-install.1
+index b7a55cb748dfd5536d86e1b2634df34fd43f319b..993606d83c8117b47b73bb13ac1e7431ba03f369 100644
+--- a/install/tools/man/ipa-replica-install.1
++++ b/install/tools/man/ipa-replica-install.1
+@@ -76,9 +76,6 @@ An unattended installation that will never prompt for user input
+ 
+ .SS "CERTIFICATE SYSTEM OPTIONS"
+ .TP
+-\fB\-\-no\-pkinit\fR
+-Disables pkinit setup steps
+-.TP
+ \fB\-\-skip\-schema\-check\fR
+ Skip check for updated CA DS schema on the remote master
+ 
+diff --git a/install/tools/man/ipa-replica-prepare.1 b/install/tools/man/ipa-replica-prepare.1
+index 8e1e60a25628432bf380e7af1d2d2dac9abf8c8a..88c30757b38cfdfec36dce85e995d419dd05c17b 100644
+--- a/install/tools/man/ipa-replica-prepare.1
++++ b/install/tools/man/ipa-replica-prepare.1
+@@ -41,18 +41,12 @@ PKCS#12 file containing the Directory Server SSL Certificate and Private Key
+ \fB\-\-http_pkcs12\fR=\fIFILE\fR
+ PKCS#12 file containing the Apache Server SSL Certificate and Private Key
+ .TP
+-\fB\-\-pkinit_pkcs12\fR=\fIFILE\fR
+-PKCS#12 file containing the Kerberos KDC Certificate and Private Key
+-.TP
+ \fB\-\-dirsrv_pin\fR=\fIDIRSRV_PIN\fR
+ The password of the Directory Server PKCS#12 file
+ .TP
+ \fB\-\-http_pin\fR=\fIHTTP_PIN\fR
+ The password of the Apache Server PKCS#12 file
+ .TP
+-\fB\-\-pkinit_pin\fR=\fIPKINIT_PIN\fR
+-The password of the Kerberos KDC PKCS#12 file
+-.TP
+ \fB\-p\fR \fIDM_PASSWORD\fR, \fB\-\-password\fR=\fIDM_PASSWORD\fR
+ Directory Manager (existing master) password
+ .TP
+@@ -68,9 +62,6 @@ Do not create reverse DNS zone
+ \fB\-\-ca\fR=\fICA_FILE\fR
+ Location of CA PKCS#12 file, default /root/cacert.p12
+ .TP
+-\fB\-\-no\-pkinit\fR
+-Disables pkinit setup steps
+-.TP
+ \fB\-\-debug\fR
+ Prints info log messages to the output
+ .SH "EXIT STATUS"
+diff --git a/install/tools/man/ipa-server-install.1 b/install/tools/man/ipa-server-install.1
+index 59219c14727c5a3062d06d5ef02eb0eebdc9c4f2..409dcf24beb6c53a9908437738fbbe3c90078367 100644
+--- a/install/tools/man/ipa-server-install.1
++++ b/install/tools/man/ipa-server-install.1
+@@ -93,27 +93,18 @@ PEM file containing a certificate signed by the external CA. Must be given with
+ \fB\-\-external_ca_file\fR=\fIFILE\fR
+ PEM file containing the external CA chain
+ .TP
+-\fB\-\-no\-pkinit\fR
+-Disables pkinit setup steps
+-.TP
+ \fB\-\-dirsrv_pkcs12\fR=\fIFILE\fR
+ PKCS#12 file containing the Directory Server SSL Certificate
+ .TP
+ \fB\-\-http_pkcs12\fR=\fIFILE\fR
+ PKCS#12 file containing the Apache Server SSL Certificate
+ .TP
+-\fB\-\-pkinit_pkcs12\fR=\fIFILE\fR
+-PKCS#12 file containing the Kerberos KDC SSL certificate
+-.TP
+ \fB\-\-dirsrv_pin\fR=\fIDIRSRV_PIN\fR
+ The password of the Directory Server PKCS#12 file
+ .TP
+ \fB\-\-http_pin\fR=\fIHTTP_PIN\fR
+ The password of the Apache Server PKCS#12 file
+ .TP
+-\fB\-\-pkinit_pin\fR=\fIPKINIT_PIN\fR
+-The password of the Kerberos KDC PKCS#12 file
+-.TP
+ \fB\-\-subject\fR=\fISUBJECT\fR
+ The certificate subject base (default O=REALM.NAME)
+ 
+-- 
+1.8.3.1
+

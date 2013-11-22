@@ -1,0 +1,564 @@
+From 8f1aaebb76015f92601d012a4ce1d8da27a1c90c Mon Sep 17 00:00:00 2001
+From: Martin Kosek <mkosek@redhat.com>
+Date: Thu, 18 Jul 2013 08:48:29 +0200
+Subject: [PATCH 1004/1006] Change branding to IPA and Identity Management
+
+---
+ install/html/browserconfig.html            | 2 +-
+ install/html/ssbrowser.html                | 2 +-
+ install/html/unauthorized.html             | 2 +-
+ install/migration/error.html               | 2 +-
+ install/migration/index.html               | 2 +-
+ install/migration/invalid.html             | 2 +-
+ install/tools/ipa-adtrust-install          | 6 +++---
+ install/tools/ipa-dns-install              | 2 +-
+ install/tools/ipa-replica-conncheck        | 2 +-
+ install/tools/ipa-server-install           | 2 +-
+ install/tools/man/ipa-adtrust-install.1    | 2 +-
+ install/tools/man/ipa-advise.1             | 4 ++--
+ install/tools/man/ipa-backup.1             | 2 +-
+ install/tools/man/ipa-ca-install.1         | 2 +-
+ install/tools/man/ipa-compat-manage.1      | 2 +-
+ install/tools/man/ipa-csreplica-manage.1   | 2 +-
+ install/tools/man/ipa-dns-install.1        | 2 +-
+ install/tools/man/ipa-ldap-updater.1       | 2 +-
+ install/tools/man/ipa-managed-entries.1    | 2 +-
+ install/tools/man/ipa-nis-manage.1         | 2 +-
+ install/tools/man/ipa-replica-conncheck.1  | 2 +-
+ install/tools/man/ipa-replica-install.1    | 2 +-
+ install/tools/man/ipa-replica-manage.1     | 2 +-
+ install/tools/man/ipa-replica-prepare.1    | 2 +-
+ install/tools/man/ipa-restore.1            | 2 +-
+ install/tools/man/ipa-server-certinstall.1 | 2 +-
+ install/tools/man/ipa-server-install.1     | 2 +-
+ install/tools/man/ipactl.8                 | 2 +-
+ install/ui/index.html                      | 2 +-
+ install/ui/login.html                      | 2 +-
+ install/ui/logout.html                     | 2 +-
+ install/ui/reset_password.html             | 2 +-
+ ipa-client/man/default.conf.5              | 2 +-
+ ipa-client/man/ipa-client-automount.1      | 2 +-
+ ipa-client/man/ipa-client-install.1        | 2 +-
+ ipa-client/man/ipa-getkeytab.1             | 2 +-
+ ipa-client/man/ipa-join.1                  | 2 +-
+ ipa-client/man/ipa-rmkeytab.1              | 2 +-
+ 38 files changed, 41 insertions(+), 41 deletions(-)
+
+diff --git a/install/html/browserconfig.html b/install/html/browserconfig.html
+index a7784f75b8dabb19a5658b06a008bc3f4660823d..31508e95521b9c196c102cfda0be94bb25e43cf3 100644
+--- a/install/html/browserconfig.html
++++ b/install/html/browserconfig.html
+@@ -2,7 +2,7 @@
+ <html>
+ <head>
+     <meta charset="utf-8">
+-    <title>IPA: Identity Policy Audit</title>
++    <title>Identity Management</title>
+ 
+     <link rel="stylesheet" type="text/css" href="../ui/jquery-ui.css" />
+     <link rel="stylesheet" type="text/css" href="../ui/ipa.css" />
+diff --git a/install/html/ssbrowser.html b/install/html/ssbrowser.html
+index 72fd573cf907e7ce3a27a17a2857633480cff9de..9a52a9f4d6920a949c071d58312c3d8177d4a1d6 100644
+--- a/install/html/ssbrowser.html
++++ b/install/html/ssbrowser.html
+@@ -2,7 +2,7 @@
+ <html>
+ <head>
+ <meta charset="utf-8">
+-    <title>IPA: Identity Policy Audit</title>
++    <title>Identity Management</title>
+ 
+     <link rel="stylesheet" type="text/css" href="../ui/jquery-ui.css" />
+     <link rel="stylesheet" type="text/css" href="../ui/ipa.css" />
+diff --git a/install/html/unauthorized.html b/install/html/unauthorized.html
+index 0fac88b98bc6eebeaa776af8341dfb5fdad4773d..19c7eb19a04530273893156b3a61141a65f29076 100644
+--- a/install/html/unauthorized.html
++++ b/install/html/unauthorized.html
+@@ -2,7 +2,7 @@
+ <html>
+ <head>
+     <meta charset="utf-8">
+-    <title>IPA: Identity Policy Audit</title>
++    <title>Identity Management</title>
+ 
+     <script type="text/javascript" src="../ui/js/libs/jquery.js"></script>
+ 
+diff --git a/install/migration/error.html b/install/migration/error.html
+index 9e1e3bd0b27f264534d013e8e526c3cded448c77..333ee1e5030596917a15a5b864719cc2abb374b4 100644
+--- a/install/migration/error.html
++++ b/install/migration/error.html
+@@ -2,7 +2,7 @@
+ <html>
+ <head>
+ <meta charset="utf-8">
+-    <title>IPA: Identity Policy Audit</title>
++    <title>Identity Management</title>
+ 
+     <link rel="stylesheet" type="text/css" href="../ui/jquery-ui.css" />
+     <link rel="stylesheet" type="text/css" href="../ui/ipa.css" />
+diff --git a/install/migration/index.html b/install/migration/index.html
+index eb816b35d9f420f8f64ee8a63c443818793e5e59..78c5165f076f77de59f5554bedfe59f4a580a133 100644
+--- a/install/migration/index.html
++++ b/install/migration/index.html
+@@ -2,7 +2,7 @@
+ <html>
+ <head>
+ <meta charset="utf-8">
+-    <title>IPA: Identity Policy Audit</title>
++    <title>Identity Management</title>
+ 
+     <link rel="stylesheet" type="text/css" href="../ui/jquery-ui.css" />
+     <link rel="stylesheet" type="text/css" href="../ui/ipa.css" />
+diff --git a/install/migration/invalid.html b/install/migration/invalid.html
+index 4f46934066602b5bc52c62ad7006fe4b85ae2a6d..4f4e87a7d9490cab4ac97ed623d1f364d87be909 100644
+--- a/install/migration/invalid.html
++++ b/install/migration/invalid.html
+@@ -2,7 +2,7 @@
+ <html>
+ <head>
+ <meta charset="utf-8">
+-    <title>IPA: Identity Policy Audit</title>
++    <title>Identity Management</title>
+ 
+     <link rel="stylesheet" type="text/css" href="../ui/jquery-ui.css" />
+     <link rel="stylesheet" type="text/css" href="../ui/ipa.css" />
+diff --git a/install/tools/ipa-adtrust-install b/install/tools/ipa-adtrust-install
+index 838f7226bca66f4980c1144d7907bc42fcd31a22..bcf90a621ff052715951ed494d29c4d89742a458 100755
+--- a/install/tools/ipa-adtrust-install
++++ b/install/tools/ipa-adtrust-install
+@@ -225,11 +225,11 @@ def main():
+ 
+     print "=============================================================================="
+     print "This program will setup components needed to establish trust to AD domains for"
+-    print "the FreeIPA Server."
++    print "the IPA Server."
+     print ""
+     print "This includes:"
+     print "  * Configure Samba"
+-    print "  * Add trust related objects to FreeIPA LDAP server"
++    print "  * Add trust related objects to IPA LDAP server"
+     #TODO:
+     #print "  * Add a SID to all users and Posix groups"
+     print ""
+@@ -398,7 +398,7 @@ You must make sure these network ports are open:
+ \t  * 389: (C)LDAP
+ \t  * 445: microsoft-ds
+ 
+-Additionally you have to make sure the FreeIPA LDAP server is not reachable
++Additionally you have to make sure the IPA LDAP server is not reachable
+ by any domain controller in the Active Directory domain by closing down
+ the following ports for these servers:
+ \tTCP Ports:
+diff --git a/install/tools/ipa-dns-install b/install/tools/ipa-dns-install
+index 275e699ebc824e0eb454ac80089105c5e9ac2146..505f3d5b651c75df4f592f880bf29657c2f6b650 100755
+--- a/install/tools/ipa-dns-install
++++ b/install/tools/ipa-dns-install
+@@ -112,7 +112,7 @@ def main():
+     fstore = sysrestore.FileStore('/var/lib/ipa/sysrestore')
+ 
+     print "=============================================================================="
+-    print "This program will setup DNS for the FreeIPA Server."
++    print "This program will setup DNS for the IPA Server."
+     print ""
+     print "This includes:"
+     print "  * Configure DNS (bind)"
+diff --git a/install/tools/ipa-replica-conncheck b/install/tools/ipa-replica-conncheck
+index 583b5d5e75090483ddd9549862de04ea30fe820f..b2d4bc253e334ccce742489b376e29af649bd2e0 100755
+--- a/install/tools/ipa-replica-conncheck
++++ b/install/tools/ipa-replica-conncheck
+@@ -223,7 +223,7 @@ class PortResponder(threading.Thread):
+                 ipautil.bind_port_responder(self.port,
+                         self.port_type,
+                         socket_timeout=self.socket_timeout,
+-                        responder_data="FreeIPA")
++                        responder_data="IPA")
+             except socket.timeout:
+                 pass
+             except socket.error, e:
+diff --git a/install/tools/ipa-server-install b/install/tools/ipa-server-install
+index 00aed1953f58c7f7c6a3c9bae8dcab8b8a669b62..fa9e4c47fe961c2296c5491ca19c61cc7869af0b 100755
+--- a/install/tools/ipa-server-install
++++ b/install/tools/ipa-server-install
+@@ -730,7 +730,7 @@ def main():
+         external = 0
+ 
+     print "=============================================================================="
+-    print "This program will set up the FreeIPA Server."
++    print "This program will set up the IPA Server."
+     print ""
+     print "This includes:"
+     if setup_ca:
+diff --git a/install/tools/man/ipa-adtrust-install.1 b/install/tools/man/ipa-adtrust-install.1
+index 7f0566e135ce1eec049987ff99e922f76c53177b..3b591a033ee4639b951e15b937249c7890fbf3b6 100644
+--- a/install/tools/man/ipa-adtrust-install.1
++++ b/install/tools/man/ipa-adtrust-install.1
+@@ -16,7 +16,7 @@
+ .\"
+ .\" Author: Sumit Bose <sbose@redhat.com>
+ .\"
+-.TH "ipa-adtrust-install" "1" "Aug 23 2011" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-adtrust-install" "1" "Aug 23 2011" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-adtrust\-install \- Prepare an IPA server to be able to establish trust relationships with AD domains
+ .SH "SYNOPSIS"
+diff --git a/install/tools/man/ipa-advise.1 b/install/tools/man/ipa-advise.1
+index 4c494aab90fe307bf0a2bf82677efda4b5e67e3e..515bbddbe4de8a38a2797d6aa5e95c1ae76fb718 100644
+--- a/install/tools/man/ipa-advise.1
++++ b/install/tools/man/ipa-advise.1
+@@ -16,7 +16,7 @@
+ .\"
+ .\" Author: Tomas Babej <tbabej@redhat.com>
+ .\"
+-.TH "ipa-advise" "1" "Jun 10 2013" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-advise" "1" "Jun 10 2013" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-advise \- Provide configurations advice for various use cases.
+ .SH "SYNOPSIS"
+@@ -41,4 +41,4 @@ Log to the given file
+ .SH "EXIT STATUS"
+ 0 if the command was successful
+ 
+-1 if an error occurred
+\ No newline at end of file
++1 if an error occurred
+diff --git a/install/tools/man/ipa-backup.1 b/install/tools/man/ipa-backup.1
+index ff9759ec77d54f32532c4ececfa5081daab9ec15..476f9b534d514b03200369212807fc6d001c70b8 100644
+--- a/install/tools/man/ipa-backup.1
++++ b/install/tools/man/ipa-backup.1
+@@ -16,7 +16,7 @@
+ .\"
+ .\" Author: Rob Crittenden <rcritten@redhat.com>
+ .\"
+-.TH "ipa-backup" "1" "Mar 22 2013" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-backup" "1" "Mar 22 2013" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-backup \- Back up an IPA master
+ .SH "SYNOPSIS"
+diff --git a/install/tools/man/ipa-ca-install.1 b/install/tools/man/ipa-ca-install.1
+index 13ef43a80aa16afad8b7432ef2bce361e45d1fb8..0a6977dbf9780182f0d86564575433002ab50b71 100644
+--- a/install/tools/man/ipa-ca-install.1
++++ b/install/tools/man/ipa-ca-install.1
+@@ -16,7 +16,7 @@
+ .\"
+ .\" Author: Rob Crittenden <rcritten@redhat.com>
+ .\"
+-.TH "ipa-ca-install" "1" "Jun 17 2011" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-ca-install" "1" "Jun 17 2011" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-ca\-install \- Install a CA on a replica
+ .SH "SYNOPSIS"
+diff --git a/install/tools/man/ipa-compat-manage.1 b/install/tools/man/ipa-compat-manage.1
+index f22b1743e31c3b07132acfcfdd8600544f9ace6c..26470331a127af9445c4473525434c237e23dbcf 100644
+--- a/install/tools/man/ipa-compat-manage.1
++++ b/install/tools/man/ipa-compat-manage.1
+@@ -16,7 +16,7 @@
+ .\"
+ .\" Author: Simo Sorce <ssorce@redhat.com>
+ .\"
+-.TH "ipa-compat-manage" "1" "Dec 2 2008" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-compat-manage" "1" "Dec 2 2008" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-compat\-manage \- Enables or disables the schema compatibility plugin
+ .SH "SYNOPSIS"
+diff --git a/install/tools/man/ipa-csreplica-manage.1 b/install/tools/man/ipa-csreplica-manage.1
+index ddb28da414ee12f4a8d09032b8b7346b2d3a06ea..ee1a030ace8dce345e66f42b37d2621d954083d9 100644
+--- a/install/tools/man/ipa-csreplica-manage.1
++++ b/install/tools/man/ipa-csreplica-manage.1
+@@ -16,7 +16,7 @@
+ .\"
+ .\" Author: Rob Crittenden <rcritten@redhat.com>
+ .\"
+-.TH "ipa-csreplica-manage" "1" "Jul 14 2011" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-csreplica-manage" "1" "Jul 14 2011" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-csreplica\-manage \- Manage an IPA CS replica
+ .SH "SYNOPSIS"
+diff --git a/install/tools/man/ipa-dns-install.1 b/install/tools/man/ipa-dns-install.1
+index b0bdca94f4aea4a17fecc3362a92a9885bbafed0..68789506c11857190273d2ea67ce299517e3d338 100644
+--- a/install/tools/man/ipa-dns-install.1
++++ b/install/tools/man/ipa-dns-install.1
+@@ -16,7 +16,7 @@
+ .\"
+ .\" Author: Rob Crittenden <rcritten@redhat.com>
+ .\"
+-.TH "ipa-dns-install" "1" "Jun 28, 2012" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-dns-install" "1" "Jun 28, 2012" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-dns\-install \- Add DNS as a service to an IPA server
+ .SH "SYNOPSIS"
+diff --git a/install/tools/man/ipa-ldap-updater.1 b/install/tools/man/ipa-ldap-updater.1
+index 37e200f520218150af4e1be63fc442131f908e27..23b8dc8177c85e351eae30a27e6001780ad267bb 100644
+--- a/install/tools/man/ipa-ldap-updater.1
++++ b/install/tools/man/ipa-ldap-updater.1
+@@ -16,7 +16,7 @@
+ .\"
+ .\" Author: Rob Crittenden <rcritten@redhat.com>
+ .\"
+-.TH "ipa-ldap-updater" "1" "Sep 12 2008" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-ldap-updater" "1" "Sep 12 2008" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-ldap\-updater \- Update the IPA LDAP configuration
+ .SH "SYNOPSIS"
+diff --git a/install/tools/man/ipa-managed-entries.1 b/install/tools/man/ipa-managed-entries.1
+index 3d5ca22b87846d2b46122c7171016019aa07028e..edaa0a90d1a6b123d32cbbdceb30b68c736fe8cb 100644
+--- a/install/tools/man/ipa-managed-entries.1
++++ b/install/tools/man/ipa-managed-entries.1
+@@ -16,7 +16,7 @@
+ .\"
+ .\" Author: Jr Aquino <jr.aquino@citrix.com>
+ .\"
+-.TH "ipa-managed-entries" "1" "Feb 06 2012" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-managed-entries" "1" "Feb 06 2012" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-managed\-entries \- Enables or disables the schema Managed Entry plugins
+ .SH "SYNOPSIS"
+diff --git a/install/tools/man/ipa-nis-manage.1 b/install/tools/man/ipa-nis-manage.1
+index fa02cfc76fa6bd076ebddde702036fa0b36f1413..e25f53eddca6cf1da1b631c1bf4ae275efb5a2b1 100644
+--- a/install/tools/man/ipa-nis-manage.1
++++ b/install/tools/man/ipa-nis-manage.1
+@@ -16,7 +16,7 @@
+ .\"
+ .\" Author: Rob Crittenden <rcritten@redhat.com>
+ .\"
+-.TH "ipa-nis-manage" "1" "May 6 2009" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-nis-manage" "1" "May 6 2009" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-nis\-manage \- Enables or disables the NIS listener plugin
+ .SH "SYNOPSIS"
+diff --git a/install/tools/man/ipa-replica-conncheck.1 b/install/tools/man/ipa-replica-conncheck.1
+index 566322cf035bbb51d1ba8b14166a1b61375015da..7f220de96cc03a1f883f585740a82bff062f0ce9 100644
+--- a/install/tools/man/ipa-replica-conncheck.1
++++ b/install/tools/man/ipa-replica-conncheck.1
+@@ -16,7 +16,7 @@
+ .\"
+ .\" Author: Martin Kosek <mkosek@redhat.com>
+ .\"
+-.TH "ipa-replica-conncheck" "1" "Jun 2 2011" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-replica-conncheck" "1" "Jun 2 2011" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-replica\-conncheck \- Check a replica\-master network connection before installation
+ .SH "SYNOPSIS"
+diff --git a/install/tools/man/ipa-replica-install.1 b/install/tools/man/ipa-replica-install.1
+index 993606d83c8117b47b73bb13ac1e7431ba03f369..4452c807d963a4a501eeb802f1d96e5761e0c0f3 100644
+--- a/install/tools/man/ipa-replica-install.1
++++ b/install/tools/man/ipa-replica-install.1
+@@ -16,7 +16,7 @@
+ .\"
+ .\" Author: Rob Crittenden <rcritten@redhat.com>
+ .\"
+-.TH "ipa-replica-install" "1" "May 16 2012" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-replica-install" "1" "May 16 2012" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-replica\-install \- Create an IPA replica
+ .SH "SYNOPSIS"
+diff --git a/install/tools/man/ipa-replica-manage.1 b/install/tools/man/ipa-replica-manage.1
+index a981c72f59e23024110e0d9e8331cd50cbb22130..8703caa2baaf83211a5e64e4cd724c42a78a835f 100644
+--- a/install/tools/man/ipa-replica-manage.1
++++ b/install/tools/man/ipa-replica-manage.1
+@@ -16,7 +16,7 @@
+ .\"
+ .\" Author: Rob Crittenden <rcritten@redhat.com>
+ .\"
+-.TH "ipa-replica-manage" "1" "Mar 1 2013" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-replica-manage" "1" "Mar 1 2013" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-replica\-manage \- Manage an IPA replica
+ .SH "SYNOPSIS"
+diff --git a/install/tools/man/ipa-replica-prepare.1 b/install/tools/man/ipa-replica-prepare.1
+index 88c30757b38cfdfec36dce85e995d419dd05c17b..24b6464d1683f23c1a95c952a27b8a92adfbf385 100644
+--- a/install/tools/man/ipa-replica-prepare.1
++++ b/install/tools/man/ipa-replica-prepare.1
+@@ -16,7 +16,7 @@
+ .\"
+ .\" Author: Rob Crittenden <rcritten@redhat.com>
+ .\"
+-.TH "ipa-replica-prepare" "1" "Mar 14 2008" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-replica-prepare" "1" "Mar 14 2008" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-replica\-prepare \- Create an IPA replica file
+ .SH "SYNOPSIS"
+diff --git a/install/tools/man/ipa-restore.1 b/install/tools/man/ipa-restore.1
+index 31734b259524e4b07312a4009184e725aafc3728..689dc133fc4f526bffac0458b0c5c25ff5a8f674 100644
+--- a/install/tools/man/ipa-restore.1
++++ b/install/tools/man/ipa-restore.1
+@@ -16,7 +16,7 @@
+ .\"
+ .\" Author: Rob Crittenden <rcritten@redhat.com>
+ .\"
+-.TH "ipa-restore" "1" "Mar 22 2013" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-restore" "1" "Mar 22 2013" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-restore \- Restore an IPA master
+ .SH "SYNOPSIS"
+diff --git a/install/tools/man/ipa-server-certinstall.1 b/install/tools/man/ipa-server-certinstall.1
+index ab293cf0fdcb2fb231c39f2a32eaa62842a94a94..023971db661d4c0bee495d14bd226534b50559c2 100644
+--- a/install/tools/man/ipa-server-certinstall.1
++++ b/install/tools/man/ipa-server-certinstall.1
+@@ -16,7 +16,7 @@
+ .\" 
+ .\" Author: Rob Crittenden <rcritten@redhat.com>
+ .\" 
+-.TH "ipa-server-certinstall" "1" "Mar 14 2008" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-server-certinstall" "1" "Mar 14 2008" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-server\-certinstall \- Install new SSL server certificates
+ .SH "SYNOPSIS"
+diff --git a/install/tools/man/ipa-server-install.1 b/install/tools/man/ipa-server-install.1
+index 409dcf24beb6c53a9908437738fbbe3c90078367..807e1b38201c504b601a21751798a332d257e819 100644
+--- a/install/tools/man/ipa-server-install.1
++++ b/install/tools/man/ipa-server-install.1
+@@ -16,7 +16,7 @@
+ .\"
+ .\" Author: Rob Crittenden <rcritten@redhat.com>
+ .\"
+-.TH "ipa-server-install" "1" "Jun 28 2012" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-server-install" "1" "Jun 28 2012" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-server\-install \- Configure an IPA server
+ .SH "SYNOPSIS"
+diff --git a/install/tools/man/ipactl.8 b/install/tools/man/ipactl.8
+index 05be8e0e29f792ad2a2159ca3f8f38624a42ffa4..b9e4700858c7490298bac58c092fe97d2c6d3a19 100644
+--- a/install/tools/man/ipactl.8
++++ b/install/tools/man/ipactl.8
+@@ -16,7 +16,7 @@
+ .\" 
+ .\" Author: Rob Crittenden <rcritten@redhat.com>
+ .\" 
+-.TH "ipactl" "8" "Mar 14 2008" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipactl" "8" "Mar 14 2008" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipactl \- IPA Server Control Interface
+ .SH "SYNOPSIS"
+diff --git a/install/ui/index.html b/install/ui/index.html
+index 75ff829970a42c6efa0f62a61bf922d07fb779a5..7a71f815496a6651850d7076015f30c6df281fed 100644
+--- a/install/ui/index.html
++++ b/install/ui/index.html
+@@ -2,7 +2,7 @@
+ <html>
+ <head>
+ <meta charset="utf-8">
+-    <title>IPA: Identity Policy Audit</title>
++    <title>Identity Management</title>
+ 
+ 
+     <link rel="stylesheet" type="text/css" href="jquery-ui.css" />
+diff --git a/install/ui/login.html b/install/ui/login.html
+index 5545e8834a38fd24a6f0debf263a56402be42dbc..7b4d13962790e6b9457727424c37b41879a3404a 100644
+--- a/install/ui/login.html
++++ b/install/ui/login.html
+@@ -2,7 +2,7 @@
+ <html>
+ <head>
+     <meta charset="utf-8">
+-    <title>IPA: Identity Policy Audit</title>
++    <title>Identity Management</title>
+ 
+     <link rel="stylesheet" type="text/css" href="ipa.css" />
+ 
+diff --git a/install/ui/logout.html b/install/ui/logout.html
+index e356d2a5f9b59f0b516825fb039eaa4210dc5d98..80740069c9c3b3fa1b5ccbcf64487b4f1ab4a2cd 100644
+--- a/install/ui/logout.html
++++ b/install/ui/logout.html
+@@ -2,7 +2,7 @@
+ <html>
+ <head>
+     <meta charset="utf-8">
+-    <title>IPA: Identity Policy Audit</title>
++    <title>Identity Management</title>
+ 
+     <link rel="stylesheet" type="text/css" href="ipa.css" />
+ 
+diff --git a/install/ui/reset_password.html b/install/ui/reset_password.html
+index 4dbbb7aacd52fe4ab787a8db73ca780225a98307..2d9c7aa7e704fa76ad5e1a93672626ad71b78568 100644
+--- a/install/ui/reset_password.html
++++ b/install/ui/reset_password.html
+@@ -2,7 +2,7 @@
+ <html>
+ <head>
+     <meta charset="utf-8">
+-    <title>IPA: Identity Policy Audit</title>
++    <title>Identity Management</title>
+ 
+     <link rel="stylesheet" type="text/css" href="ipa.css" />
+ 
+diff --git a/ipa-client/man/default.conf.5 b/ipa-client/man/default.conf.5
+index 9e87bb7c8b0b2767b590e0b920a752f83a2fde51..315f15d75ecb10a30690adb41fa12837ca32a6c6 100644
+--- a/ipa-client/man/default.conf.5
++++ b/ipa-client/man/default.conf.5
+@@ -16,7 +16,7 @@
+ .\"
+ .\" Author: Rob Crittenden <rcritten@@redhat.com>
+ .\"
+-.TH "default.conf" "5" "Feb 21 2011" "FreeIPA" "FreeIPA Manual Pages"
++.TH "default.conf" "5" "Feb 21 2011" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ default.conf \- IPA configuration file
+ .SH "SYNOPSIS"
+diff --git a/ipa-client/man/ipa-client-automount.1 b/ipa-client/man/ipa-client-automount.1
+index 5b60503f1304d0a0b03a8862708ba126c50c7eff..2e6f78aa659e90f879f66431c4e52e303a4c9b15 100644
+--- a/ipa-client/man/ipa-client-automount.1
++++ b/ipa-client/man/ipa-client-automount.1
+@@ -16,7 +16,7 @@
+ .\"
+ .\" Author: Rob Crittenden <rcritten@redhat.com>
+ .\"
+-.TH "ipa-client-automount" "1" "May 25 2012" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-client-automount" "1" "May 25 2012" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-client\-automount \- Configure automount and NFS for IPA
+ .SH "SYNOPSIS"
+diff --git a/ipa-client/man/ipa-client-install.1 b/ipa-client/man/ipa-client-install.1
+index bb19041b13622e3384fb800fca60b7b6f695e8f0..17b0666232d95e84692a7ecba7cd7b7e6117b2e7 100644
+--- a/ipa-client/man/ipa-client-install.1
++++ b/ipa-client/man/ipa-client-install.1
+@@ -16,7 +16,7 @@
+ .\"
+ .\" Author: Rob Crittenden <rcritten@redhat.com>
+ .\"
+-.TH "ipa-client-install" "1" "Jan 31 2013" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-client-install" "1" "Jan 31 2013" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-client\-install \- Configure an IPA client
+ .SH "SYNOPSIS"
+diff --git a/ipa-client/man/ipa-getkeytab.1 b/ipa-client/man/ipa-getkeytab.1
+index ce62d9d09df07401a4d067e9247035ca6f957b83..07f0f05b604a6bf50f6149e1d3699d4643013b82 100644
+--- a/ipa-client/man/ipa-getkeytab.1
++++ b/ipa-client/man/ipa-getkeytab.1
+@@ -17,7 +17,7 @@
+ .\" Author: Karl MacMillan <kmacmill@redhat.com>
+ .\" Author: Simo Sorce <ssorce@redhat.com>
+ .\"
+-.TH "ipa-getkeytab" "1" "Oct 10 2007" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-getkeytab" "1" "Oct 10 2007" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-getkeytab \- Get a keytab for a Kerberos principal
+ .SH "SYNOPSIS"
+diff --git a/ipa-client/man/ipa-join.1 b/ipa-client/man/ipa-join.1
+index 5dd4004b36c096bbccf1cd966e3f189fa2e356ca..86272b6409b8966348969e998848fac5039193db 100644
+--- a/ipa-client/man/ipa-join.1
++++ b/ipa-client/man/ipa-join.1
+@@ -16,7 +16,7 @@
+ .\"
+ .\" Author: Rob Crittenden <rcritten@redhat.com>
+ .\"
+-.TH "ipa-join" "1" "Oct 8 2009" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-join" "1" "Oct 8 2009" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-join \- Join a machine to an IPA realm and get a keytab for the host service principal
+ .SH "SYNOPSIS"
+diff --git a/ipa-client/man/ipa-rmkeytab.1 b/ipa-client/man/ipa-rmkeytab.1
+index 4f4fcee2665c105c5cdab5f964e3295bea4b7997..84d8abd548b873213d165fe5fb012ec018a8424a 100644
+--- a/ipa-client/man/ipa-rmkeytab.1
++++ b/ipa-client/man/ipa-rmkeytab.1
+@@ -17,7 +17,7 @@
+ .\" Author: Rob Crittenden <rcritten@redhat.com>
+ .\"
+ .\"
+-.TH "ipa-rmkeytab" "1" "Oct 30 2009" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-rmkeytab" "1" "Oct 30 2009" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-rmkeytab \- Remove a kerberos principal from a keytab
+ .SH "SYNOPSIS"
+-- 
+1.8.3.1
+
