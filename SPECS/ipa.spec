@@ -12,9 +12,13 @@
 %global gettext_domain ipa
 %global VERSION 3.3.3
 
+%if (0%{?fedora} > 15 || 0%{?rhel} >= 7)
+%define _hardened_build 1
+%endif
+
 Name:           ipa
 Version:        3.3.3
-Release:        5%{?dist}
+Release:        28%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
@@ -30,6 +34,65 @@ Patch0003:      0003-Allow-kernel-keyring-CCACHE-when-supported.patch
 Patch0004:      0004-Fix-regression-which-prevents-creating-a-winsync-agr.patch
 Patch0005:      0005-trusts-Do-not-pass-base-id-to-the-subdomain-ranges.patch
 Patch0006:      0006-Map-NT_STATUS_INVALID_PARAMETER-to-most-likely-error.patch
+Patch0007:      0007-Remove-mod_ssl-port-workaround.patch
+Patch0008:      0008-subdomains-Use-AD-admin-credentials-when-trust-is-be.patch
+Patch0009:      0009-trusts-Always-stop-and-disable-smb-service-on-uninst.patch
+Patch0010:      0010-Use-hardening-flags-for-ipa-optd.patch
+Patch0011:      0011-test_integration-Support-external-names-for-hosts.patch
+Patch0012:      0012-ipa-client-install-Always-pass-hostname-to-the-ipa-j.patch
+Patch0013:      0013-trust-fix-get_dn-to-distinguish-creating-and-re-addi.patch
+Patch0014:      0014-ipa-cldap-Cut-NetBIOS-name-after-15-characters.patch
+Patch0015:      0015-Prevent-garbage-from-readline-on-standard-output-of-.patch
+Patch0016:      0016-Do-not-build-tests.patch
+Patch0017:      0017-PKI-service-restart-after-CA-renewal-failed.patch
+Patch0018:      0018-hbactest-does-not-work-for-external-users.patch
+Patch0019:      0019-Change-the-way-we-determine-if-the-host-has-a-passwo.patch
+Patch0020:      0020-sudoOrder-missing-in-sudoers.patch
+Patch0021:      0021-Add-missing-example-to-sudorule.patch
+Patch0022:      0022-Fix-ipa-client-automount-uninstall-when-fstore-is-em.patch
+Patch0023:      0023-trust-fetch-domains-create-ranges-for-new-child-doma.patch
+Patch0024:      0024-trustdomain-find-report-status-of-the-sub-domain.patch
+Patch0025:      0025-CLDAP-do-not-prepend.patch
+Patch0026:      0026-ipaserver-install-installutils-clean-up-properly-aft.patch
+Patch0027:      0027-Do-not-start-the-service-in-stopped_service-if-it-wa.patch
+Patch0028:      0028-Harmonize-policy-discovery-to-kdb-driver.patch
+Patch0029:      0029-Stop-adding-a-default-password-policy-reference.patch
+Patch0030:      0030-Increase-service-startup-timeout-default.patch
+Patch0031:      0031-cli.print_attribute-Convert-values-to-strings.patch
+Patch0032:      0032-group-show-resolve-external-members-of-the-groups.patch
+Patch0033:      0033-Remove-SID-resolve-call-from-Web-UI.patch
+Patch0034:      0034-ipa-adtrust-install-configure-host-netbios-name-by-d.patch
+Patch0035:      0035-Remove-missing-VERSION-warning-in-dnsrecord-mod.patch
+Patch0036:      0036-Hide-trust-resolve-command.patch
+Patch0037:      0037-Trust-domains-Web-UI.patch
+Patch0038:      0038-ipasam-delete-trusted-child-domains-before-removing-.patch
+Patch0039:      0039-CLDAP-generate-NetBIOS-name-like-ipa-adtrust-install.patch
+Patch0040:      0040-Fallback-to-global-policy-in-ipa-lockout-plugin.patch
+Patch0041:      0041-Migration-does-not-add-users-to-default-group.patch
+Patch0042:      0042-ipa-lockout-do-not-fail-when-default-realm-cannot-be.patch
+Patch0043:      0043-ipa-tool-Print-the-name-of-the-server-we-are-connect.patch
+Patch0044:      0044-Remove-sourcehostcategory-from-the-default-HBAC-rule.patch
+Patch0045:      0045-DNS-classless-support-for-reverse-domains.patch
+Patch0046:      0046-Move-ipa-otpd-socket-directory.patch
+Patch0047:      0047-bindinstance-make-sure-zone-manager-is-initialized-i.patch
+Patch0048:      0048-trustdomain_find-make-sure-we-skip-short-entries-whe.patch
+Patch0049:      0049-ipa-kdb-in-case-of-delegation-use-original-client-s-.patch
+Patch0050:      0050-ipa-kdb-make-sure-we-don-t-produce-MS-PAC-in-case-of.patch
+Patch0051:      0051-Too-big-font-in-input-fields.patch
+Patch0052:      0052-trust-make-sure-we-always-discover-topology-of-the-f.patch
+Patch0053:      0053-ipaserver-dcerpc-catch-the-case-of-insuffient-permis.patch
+Patch0054:      0054-fix-filtering-of-subdomain-based-trust-users.patch
+Patch0055:      0055-ipa-kdb-do-not-fetch-client-principal-if-it-is-the-s.patch
+Patch0056:      0056-ipa-replica-install-never-checks-for-7389-port.patch
+Patch0057:      0057-Avoid-passing-non-terminated-string-to-is_master_hos.patch
+Patch0058:      0058-ipa-sam-cache-gid-to-sid-and-uid-to-sid-requests-in-.patch
+Patch0059:      0059-ipaserver-dcerpc-make-sure-to-always-return-unicode-.patch
+Patch0060:      0060-trust-do-not-fetch-subdomains-in-case-shared-secret-.patch
+Patch0061:      0061-Update-Dogtag-9-database-during-replica-installation.patch
+Patch0062:      0062-Prohibit-deletion-of-active-subdomain-range.patch
+Patch0063:      0063-extdom-do-not-return-results-from-the-wrong-domain.patch
+Patch0064:      0064-Proxy-PKI-clone-ca-ee-ca-profileSubmit-URI.patch
+Patch0065:      0065-Make-ipa-client-automount-backwards-compatible.patch
 
 Patch1001:      1001-Hide-pkinit-functionality-from-production-version.patch
 Patch1002:      1002-Remove-pkinit-plugin.patch
@@ -37,6 +100,7 @@ Patch1003:      1003-Remove-pkinit-references-from-tool-man-pages.patch
 Patch1004:      1004-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1005:      1005-Remove-pylint-from-build-process.patch
 Patch1006:      1006-Remove-i18test-from-build-process.patch
+Patch1007:      1007-Remove-ipa-backup-and-ipa-restore-functionality.patch
 
 %if ! %{ONLY_CLIENT}
 BuildRequires:  389-ds-base-devel >= 1.3.1
@@ -112,7 +176,7 @@ Requires: openldap-clients > 2.4.35-4
 Requires: nss >= 3.14.3-12.0
 Requires: nss-tools >= 3.14.3-12.0
 %if 0%{?krb5_dal_version} >= 4
-Requires: krb5-server >= 1.11.2-1
+Requires: krb5-server >= 1.11.3-46
 %else
 %if 0%{krb5_dal_version} == 3
 # krb5 1.11 bumped DAL interface major version, a rebuild is needed
@@ -125,10 +189,10 @@ Requires: krb5-server >= 1.10
 Requires: krb5-pkinit-openssl
 Requires: cyrus-sasl-gssapi%{?_isa}
 Requires: ntp
-Requires: httpd
+Requires: httpd >= 2.4.6-7
 Requires: mod_wsgi
 Requires: mod_auth_kerb >= 5.4-16
-Requires: mod_nss >= 1.0.8-24
+Requires: mod_nss >= 1.0.8-26
 Requires: python-ldap
 Requires: python-krbV
 Requires: acl
@@ -163,6 +227,9 @@ Conflicts: bind < 9.8.2-0.4.rc2
 # Versions of nss-pam-ldapd < 0.8.4 require a mapping from uniqueMember to
 # member.
 Conflicts: nss-pam-ldapd < 0.8.4
+
+# ipa-tests subpackage was moved to separate srpm
+Conflicts: ipa-tests < 3.3.3-9
 
 %description server
 IPA is an integrated solution to provide centrally managed Identity (machine,
@@ -271,28 +338,6 @@ user, virtual machines, groups, authentication credentials), Policy
 logs, analysis thereof). If you are using IPA you need to install this
 package.
 
-%if ! %{ONLY_CLIENT}
-%package tests
-Summary: IPA tests and test tools
-Requires: %{name}-client = %{version}-%{release}
-Requires: %{name}-python = %{version}-%{release}
-Requires: tar
-Requires: xz
-Requires: python-nose
-Requires: python-paste
-Requires: python-coverage
-Requires: openssh-clients
-
-%description tests
-IPA is an integrated solution to provide centrally managed Identity (machine,
-user, virtual machines, groups, authentication credentials), Policy
-(configuration settings, access control information) and Audit (events,
-logs, analysis thereof).
-This package contains tests that verify IPA functionality.
-
-%endif # ONLY_CLIENT
-
-
 %prep
 # RHEL spec file only: START
 # Update timestamps on the files touched by a patch, to avoid non-equal
@@ -319,8 +364,8 @@ done
 # RHEL spec file only: END
 
 %build
-export CFLAGS="$CFLAGS %{optflags}"
-export CPPFLAGS="$CPPFLAGS %{optflags}"
+export CFLAGS="%{optflags} $CFLAGS"
+export LDFLAGS="%{__global_ldflags} $LDFLAGS"
 # use fedora18 platform which is based on fedora16 platform with systemd
 # support + fedora18 changes
 export SUPPORTED_PLATFORM=fedora18
@@ -433,8 +478,6 @@ mkdir -p %{buildroot}%{_unitdir}
 install -m 644 init/systemd/ipa.service %{buildroot}%{_unitdir}/ipa.service
 install -m 644 init/systemd/ipa_memcached.service %{buildroot}%{_unitdir}/ipa_memcached.service
 # END
-
-mkdir -p %{buildroot}/%{_localstatedir}/lib/ipa/backup
 %endif # ONLY_CLIENT
 
 mkdir -p %{buildroot}%{_sysconfdir}/ipa/
@@ -451,10 +494,6 @@ mkdir -p %{buildroot}%{_sysconfdir}/cron.d
     grep -v dcerpc | grep -v adtrustinstance | \
     sed -e 's,\.py.*$,.*,g' | sort -u | \
     sed -e 's,\./,%%{python_sitelib}/ipaserver/,g' ) >server-python.list
-
-(cd %{buildroot}/%{python_sitelib}/ipatests && find . -type f  | \
-    sed -e 's,\.py.*$,.*,g' | sort -u | \
-    sed -e 's,\./,%%{python_sitelib}/ipatests/,g' ) >tests-python.list
 %endif # ONLY_CLIENT
 
 %clean
@@ -582,8 +621,6 @@ fi
 %files server -f server-python.list
 %defattr(-,root,root,-)
 %doc COPYING README Contributors.txt
-%{_sbindir}/ipa-backup
-%{_sbindir}/ipa-restore
 %{_sbindir}/ipa-ca-install
 %{_sbindir}/ipa-dns-install
 %{_sbindir}/ipa-server-install
@@ -664,6 +701,7 @@ fi
 %{_usr}/share/ipa/ui/*.svg
 %{_usr}/share/ipa/ui/*.ttf
 %{_usr}/share/ipa/ui/*.woff
+%dir %{_usr}/share/ipa/ui/js
 %dir %{_usr}/share/ipa/ui/js/dojo
 %{_usr}/share/ipa/ui/js/dojo/dojo.js
 %dir %{_usr}/share/ipa/ui/js/libs
@@ -712,7 +750,6 @@ fi
 %attr(755,root,root) %{plugin_dir}/libipa_dns.so
 %attr(755,root,root) %{plugin_dir}/libipa_range_check.so
 %dir %{_localstatedir}/lib/ipa
-%attr(700,root,root) %dir %{_localstatedir}/lib/ipa/backup
 %attr(700,root,root) %dir %{_localstatedir}/lib/ipa/sysrestore
 %attr(700,root,root) %dir %{_localstatedir}/lib/ipa/sysupgrade
 %attr(755,root,root) %dir %{_localstatedir}/lib/ipa/pki-ca
@@ -733,8 +770,6 @@ fi
 %{_mandir}/man1/ipa-ldap-updater.1.gz
 %{_mandir}/man8/ipactl.8.gz
 %{_mandir}/man8/ipa-upgradeconfig.8.gz
-%{_mandir}/man1/ipa-backup.1.gz
-%{_mandir}/man1/ipa-restore.1.gz
 %{_mandir}/man1/ipa-advise.1.gz
 
 %files server-trust-ad
@@ -808,30 +843,117 @@ fi
 %ghost %attr(0644,root,apache) %config(noreplace) %{_sysconfdir}/ipa/default.conf
 %ghost %attr(0644,root,apache) %config(noreplace) %{_sysconfdir}/ipa/ca.crt
 
-%if ! %{ONLY_CLIENT}
-%files tests -f tests-python.list
-%defattr(-,root,root,-)
-%doc COPYING README Contributors.txt
-%dir %{python_sitelib}/ipatests
-%dir %{python_sitelib}/ipatests/test_cmdline
-%dir %{python_sitelib}/ipatests/test_install
-%dir %{python_sitelib}/ipatests/test_ipalib
-%dir %{python_sitelib}/ipatests/test_ipapython
-%dir %{python_sitelib}/ipatests/test_ipaserver
-%dir %{python_sitelib}/ipatests/test_ipaserver/install
-%dir %{python_sitelib}/ipatests/test_pkcs10
-%dir %{python_sitelib}/ipatests/test_webui
-%dir %{python_sitelib}/ipatests/test_xmlrpc
-%{_bindir}/ipa-run-tests
-%{_bindir}/ipa-test-config
-%{_bindir}/ipa-test-task
-%{python_sitelib}/ipatests-*.egg-info
-%{_mandir}/man1/ipa-run-tests.1.gz
-%{_mandir}/man1/ipa-test-config.1.gz
-%{_mandir}/man1/ipa-test-task.1.gz
-%endif # ONLY_CLIENT
-
 %changelog
+* Tue Apr  1 2014 Martin Kosek <mkosek@redhat.com> - 3.3.3-28
+- ipa-client-automount fails with incompatibility error when installed against
+  older IPA server (#1083108)
+
+* Wed Mar 26 2014 Martin Kosek <mkosek@redhat.com> - 3.3.3-27
+- Proxy PKI URI /ca/ee/ca/profileSubmit to enable replication with future
+  PKI versions (#1080865)
+
+* Tue Mar 25 2014 Martin Kosek <mkosek@redhat.com> - 3.3.3-26
+- When IdM server trusts multiple AD forests, IPA client returns invalid group
+  membership info (#1079498)
+
+* Thu Mar 13 2014 Martin Kosek <mkosek@redhat.com> - 3.3.3-25
+- Deletion of active subdomain range should not be allowed (#1075615)
+
+* Thu Mar 13 2014 Martin Kosek <mkosek@redhat.com> - 3.3.3-24
+- PKI database is ugraded during replica installation (#1075118)
+
+* Wed Mar 12 2014 Martin Kosek <mkosek@redhat.com> - 3.3.3-23
+- Unable to add trust successfully with --trust-secret (#1075704)
+
+* Wed Mar 12 2014 Martin Kosek <mkosek@redhat.com> - 3.3.3-22
+- ipa-replica-install never checks for 7389 port (#1075165)
+- Non-terminated string may be passed to LDAP search (#1075091)
+- ipa-sam may fail to translate group SID into GID (#1073829)
+- Excessive LDAP calls by ipa-sam during Samba FS operations (#1075132)
+
+* Thu Mar  6 2014 Martin Kosek <mkosek@redhat.com> - 3.3.3-21
+- Do not fetch a principal two times, remove potential memory leak (#1070924)
+
+* Wed Mar  5 2014 Martin Kosek <mkosek@redhat.com> - 3.3.3-20
+- trustdomain-find with pkey-only fails (#1068611)
+- Invalid credential cache in trust-add (#1069182)
+- ipa-replica-install prints unexpected error (#1069722)
+- Too big font in input fields in details facet in Firefox (#1069720)
+- trust-add for POSIX AD does not fetch trustdomains (#1070925)
+- Misleading trust-add error message in some cases (#1070926)
+- Access is not rejected for disabled domain (#1070924)
+
+* Wed Feb 26 2014 Martin Kosek <mkosek@redhat.com> - 3.3.3-19
+- Remove ipa-backup and ipa-restore functionality from RHEL (#1003933)
+
+* Wed Feb 12 2014 Martin Kosek <mkosek@redhat.com> - 3.3.3-18
+- Display server name in ipa command's verbose mode (#1061703)
+- Remove sourcehostcategory from default HBAC rule (#1061187)
+- dnszone-add cannot add classless PTR zones (#1058688)
+- Move ipa-otpd socket directory to /var/run/krb5kdc (#1063850)
+
+* Tue Feb  4 2014 Martin Kosek <mkosek@redhat.com> - 3.3.3-17
+- Lockout plugin crashed during ipa-server-install (#912725)
+
+* Fri Jan 31 2014 Martin Kosek <mkosek@redhat.com> - 3.3.3-16
+- Fallback to global policy in ipa lockout plugin (#912725)
+- Migration does not add users to default group (#903232)
+
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 3.3.3-15
+- Mass rebuild 2014-01-24
+
+* Thu Jan 23 2014 Martin Kosek <mkosek@redhat.com> - 3.3.3-14
+- Fix NetBIOS name generation in CLDAP plugin (#1030517)
+
+* Mon Jan 20 2014 Martin Kosek <mkosek@redhat.com> - 3.3.3-13
+- Do not add krbPwdPolicyReference for new accounts, hardcode it (#1045218)
+- Increase default timeout for IPA services (#1033273)
+- Error while running trustdomain-find (#1054376)
+- group-show lists SID instead of name for external groups (#1054391)
+- Fix IPA server NetBIOS name in samba configuration (#1030517)
+- dnsrecord-mod produces missing API version warning (#1054869)
+- Hide trust-resolve command as internal (#1052860)
+- Add Trust domain Web UI (#1054870)
+- ipasam cannot delete multiple child trusted domains (#1056120)
+
+* Wed Jan 15 2014 Martin Kosek <mkosek@redhat.com> - 3.3.3-12
+- Missing objectclasses when empty password passed to host-add (#1052979)
+- sudoOrder missing in sudoers (#1052983)
+- Missing examples in sudorule help (#1049464)
+- Client automount does not uninstall when fstore is empty (#910899)
+- Error not clear for invalid realm given to trust-fetch-domains (#1052981)
+- trust-fetch-domains does not add idrange for subdomains found (#1049926)
+- Add option to show if an AD subdomain is enabled/disabled (#1052973)
+- ipa-adtrust-install still failed with long NetBIOS names (#1030517)
+- Error not clear for invalid relam given to trustdomain-find (#1049455)
+- renewed client cert not recognized during IPA CA renewal (#1033273)
+
+* Fri Jan 10 2014 Martin Kosek <mkosek@redhat.com> - 3.3.3-11
+- hbactest does not work for external users (#848531)
+
+* Wed Jan 08 2014 Martin Kosek <mkosek@redhat.com> - 3.3.3-10
+- PKI service restart after CA renewal failed (#1040018)
+
+* Mon Jan 06 2014 Martin Kosek <mkosek@redhat.com> - 3.3.3-9
+- Move ipa-tests package to separate srpm (#1032668)
+
+* Fri Jan  3 2014 Martin Kosek <mkosek@redhat.com> - 3.3.3-8
+- Fix status trust-add command status message (#910453)
+- NetBIOS was not trimmed at 15 characters (#1030517)
+- Harden CA subsystem certificate renewal on CA clones (#1040018)
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 3.3.3-7
+- Mass rebuild 2013-12-27
+
+* Mon Dec  2 2013 Martin Kosek <mkosek@redhat.com> - 3.3.3-6
+- Remove "Listen 443 http" hack from deployed nss.conf (#1029046)
+- Re-adding existing trust fails (#1033216)
+- IPA uninstall exits with a samba error (#1033075)
+- Added RELRO hardening on /usr/libexec/ipa-otpd (#1026260)
+- Fixed ownership of /usr/share/ipa/ui/js (#1026260)
+- ipa-tests: support external names for hosts (#1032668)
+- ipa-client-install fail due fail to obtain host TGT (#1029354)
+
 * Fri Nov 22 2013 Martin Kosek <mkosek@redhat.com> - 3.3.3-5
 - Trust add tries to add same value of --base-id for sub domain,
   causing an error (#1033068)
@@ -920,7 +1042,7 @@ fi
 - Remove ipa-server-selinux obsoletes as upgrades from version prior to
   3.3.0 are not allowed
 - Wrap server-trust-ad subpackage description better
-- Add (noreplace) flag for \%{_sysconfdir}/tmpfiles.d/ipa.conf
+- Add (noreplace) flag for %%{_sysconfdir}/tmpfiles.d/ipa.conf
 - Change permissions on default_encoding_utf8.so to fix ipa-python Provides
 
 * Thu Aug  8 2013 Martin Kosek <mkosek@redhat.com> - 3.3.0-1

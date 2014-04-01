@@ -1,0 +1,26 @@
+From b3d3abfa3adcfc8b1f5ea09e52a0bd8a519571e6 Mon Sep 17 00:00:00 2001
+From: Jan Cholasta <jcholast@redhat.com>
+Date: Wed, 15 Jan 2014 09:41:15 +0100
+Subject: [PATCH 30/34] Increase service startup timeout default.
+
+https://fedorahosted.org/freeipa/ticket/4078
+---
+ ipalib/constants.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/ipalib/constants.py b/ipalib/constants.py
+index 79885a33a3008bd83908fc34a7340e78ab25e31f..6d4088be9a958eb5cb3b2725f8696fb4a7926e57 100644
+--- a/ipalib/constants.py
++++ b/ipalib/constants.py
+@@ -116,7 +116,7 @@
+     ('rpc_json_uri', 'http://localhost:8888/ipa/json'),
+     ('ldap_uri', 'ldap://localhost:389'),
+     # Time to wait for a service to start, in seconds
+-    ('startup_timeout', 120),
++    ('startup_timeout', 300),
+ 
+     # Web Application mount points
+     ('mount_ipa', '/ipa/'),
+-- 
+1.8.4.2
+
