@@ -102,6 +102,8 @@ Patch1005:      1005-Remove-pylint-from-build-process.patch
 Patch1006:      1006-Remove-i18test-from-build-process.patch
 Patch1007:      1007-Remove-ipa-backup-and-ipa-restore-functionality.patch
 
+Patch9999:	ipa-centos-branding.patch
+
 %if ! %{ONLY_CLIENT}
 BuildRequires:  389-ds-base-devel >= 1.3.1
 BuildRequires:  svrcore-devel
@@ -841,6 +843,9 @@ fi
 %ghost %attr(0644,root,apache) %config(noreplace) %{_sysconfdir}/ipa/ca.crt
 
 %changelog
+* Thu Jun 26 2014 Johnny Hughes <johnny@centos.org> - 3.3.3-28.el7.centos
+- Roll in CentOS Branding
+
 * Tue Apr  1 2014 Martin Kosek <mkosek@redhat.com> - 3.3.3-28
 - ipa-client-automount fails with incompatibility error when installed against
   older IPA server (#1083108)
