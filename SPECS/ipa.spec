@@ -18,7 +18,7 @@
 
 Name:           ipa
 Version:        3.3.3
-Release:        28%{?dist}
+Release:        28%{?dist}.1
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
@@ -93,6 +93,7 @@ Patch0062:      0062-Prohibit-deletion-of-active-subdomain-range.patch
 Patch0063:      0063-extdom-do-not-return-results-from-the-wrong-domain.patch
 Patch0064:      0064-Proxy-PKI-clone-ca-ee-ca-profileSubmit-URI.patch
 Patch0065:      0065-Make-ipa-client-automount-backwards-compatible.patch
+Patch0066:      0066-Convert-external-CA-chain-to-PKCS-7-before-passing-i.patch
 
 Patch1001:      1001-Hide-pkinit-functionality-from-production-version.patch
 Patch1002:      1002-Remove-pkinit-plugin.patch
@@ -101,8 +102,6 @@ Patch1004:      1004-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1005:      1005-Remove-pylint-from-build-process.patch
 Patch1006:      1006-Remove-i18test-from-build-process.patch
 Patch1007:      1007-Remove-ipa-backup-and-ipa-restore-functionality.patch
-
-Patch9999:	ipa-centos-branding.patch
 
 %if ! %{ONLY_CLIENT}
 BuildRequires:  389-ds-base-devel >= 1.3.1
@@ -150,6 +149,7 @@ BuildRequires:  check
 BuildRequires:  libsss_idmap-devel
 BuildRequires:  libsss_nss_idmap-devel
 BuildRequires:  java-1.7.0-openjdk
+BuildRequires:  rhino
 BuildRequires:  libverto-devel
 BuildRequires:  systemd
 BuildRequires:  libunistring-devel
@@ -208,6 +208,9 @@ Requires: selinux-policy >= 3.12.1-65
 Requires(post): selinux-policy-base
 Requires: slapi-nis >= 0.47.7
 Requires: pki-ca >= 10.0.4
+%if 0%{?rhel}
+Requires: subscription-manager
+%endif
 Requires(preun): python systemd-units
 Requires(postun): python systemd-units
 Requires: python-dns
@@ -843,8 +846,10 @@ fi
 %ghost %attr(0644,root,apache) %config(noreplace) %{_sysconfdir}/ipa/ca.crt
 
 %changelog
-* Thu Jun 26 2014 Johnny Hughes <johnny@centos.org> - 3.3.3-28.el7.centos
-- Roll in CentOS Branding
+* Thu Aug 14 2014 Martin Kosek <mkosek@redhat.com> - 3.3.3-28.1
+- Server installation fails using external signed certificates with
+  "IndexError: list index out of range" (#1130031)
+- Add rhino to BuildRequires to fix Web UI build error
 
 * Tue Apr  1 2014 Martin Kosek <mkosek@redhat.com> - 3.3.3-28
 - ipa-client-automount fails with incompatibility error when installed against
