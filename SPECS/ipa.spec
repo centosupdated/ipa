@@ -102,6 +102,7 @@ Patch1004:      1004-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1005:      1005-Remove-pylint-from-build-process.patch
 Patch1006:      1006-Remove-i18test-from-build-process.patch
 Patch1007:      1007-Remove-ipa-backup-and-ipa-restore-functionality.patch
+Patch1008:      ipa-centos-branding.patch
 
 %if ! %{ONLY_CLIENT}
 BuildRequires:  389-ds-base-devel >= 1.3.1
@@ -846,6 +847,9 @@ fi
 %ghost %attr(0644,root,apache) %config(noreplace) %{_sysconfdir}/ipa/ca.crt
 
 %changelog
+* Tue Sep 02 2014 CentOS Sources <bugs@centos.org> - 3.3.3-28.el7.centos.1
+- Roll in CentOS Branding
+
 * Thu Aug 14 2014 Martin Kosek <mkosek@redhat.com> - 3.3.3-28.1
 - Server installation fails using external signed certificates with
   "IndexError: list index out of range" (#1130031)
