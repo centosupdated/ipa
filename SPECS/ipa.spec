@@ -18,7 +18,7 @@
 
 Name:           ipa
 Version:        3.3.3
-Release:        28%{?dist}.1
+Release:        28%{?dist}.3
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
@@ -94,6 +94,11 @@ Patch0063:      0063-extdom-do-not-return-results-from-the-wrong-domain.patch
 Patch0064:      0064-Proxy-PKI-clone-ca-ee-ca-profileSubmit-URI.patch
 Patch0065:      0065-Make-ipa-client-automount-backwards-compatible.patch
 Patch0066:      0066-Convert-external-CA-chain-to-PKCS-7-before-passing-i.patch
+Patch0067:      0067-ipaserver-dcerpc.py-if-search-of-a-closest-GC-failed.patch
+Patch0068:      0068-ipaserver-dcerpc.py-make-PDC-discovery-more-robust.patch
+Patch0069:      0069-ipaserver-dcerpc.py-be-more-open-to-what-domains-can.patch
+Patch0070:      0070-ipaserver-dcerpc.py-Make-sure-trust-is-established-o.patch
+Patch0071:      0071-ipaserver-dcerpc.py-Avoid-hitting-issue-with-transit.patch
 
 Patch1001:      1001-Hide-pkinit-functionality-from-production-version.patch
 Patch1002:      1002-Remove-pkinit-plugin.patch
@@ -102,7 +107,6 @@ Patch1004:      1004-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1005:      1005-Remove-pylint-from-build-process.patch
 Patch1006:      1006-Remove-i18test-from-build-process.patch
 Patch1007:      1007-Remove-ipa-backup-and-ipa-restore-functionality.patch
-Patch1008:      ipa-centos-branding.patch
 
 %if ! %{ONLY_CLIENT}
 BuildRequires:  389-ds-base-devel >= 1.3.1
@@ -209,6 +213,9 @@ Requires: selinux-policy >= 3.12.1-65
 Requires(post): selinux-policy-base
 Requires: slapi-nis >= 0.47.7
 Requires: pki-ca >= 10.0.4
+%if 0%{?rhel}
+Requires: subscription-manager
+%endif
 Requires(preun): python systemd-units
 Requires(postun): python systemd-units
 Requires: python-dns
@@ -844,8 +851,15 @@ fi
 %ghost %attr(0644,root,apache) %config(noreplace) %{_sysconfdir}/ipa/ca.crt
 
 %changelog
-* Tue Sep 02 2014 CentOS Sources <bugs@centos.org> - 3.3.3-28.el7.centos.1
-- Roll in CentOS Branding
+* Fri Sep 19 2014 Jan Cholasta <jcholast@redhat.com> - 3.3.3-28.3
+- Add one missing patch for #1144031
+
+* Fri Sep 19 2014 Jan Cholasta <jcholast@redhat.com> - 3.3.3-28.2
+- Implement a fallback for situation where no closest server available during
+  trust setup (#1143779)
+- trust-add should not be run with DCs without PDC role (#1144030)
+- Improve handling of forest trust domains when establishing a cross-forest
+  trust (#1144031)
 
 * Thu Aug 14 2014 Martin Kosek <mkosek@redhat.com> - 3.3.3-28.1
 - Server installation fails using external signed certificates with
