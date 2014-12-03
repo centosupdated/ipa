@@ -18,7 +18,7 @@
 
 Name:           ipa
 Version:        3.3.3
-Release:        28%{?dist}.3
+Release:        28.0.1%{?dist}.3
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
@@ -214,9 +214,6 @@ Requires: selinux-policy >= 3.12.1-65
 Requires(post): selinux-policy-base
 Requires: slapi-nis >= 0.47.7
 Requires: pki-ca >= 10.0.4
-%if 0%{?rhel}
-Requires: subscription-manager
-%endif
 Requires(preun): python systemd-units
 Requires(postun): python systemd-units
 Requires: python-dns
@@ -852,6 +849,9 @@ fi
 %ghost %attr(0644,root,apache) %config(noreplace) %{_sysconfdir}/ipa/ca.crt
 
 %changelog
+* Tue Dec  2 2014 Johnny Hughes <johnny@centos.org> 3.3.3-28.el7_0.centos.3
+- remove Subscription Manager requirement
+
 * Mon Nov 10 2014 CentOS Sources <bugs@centos.org> - 3.3.3-28.el7.centos.3
 - Roll in CentOS Branding
 
