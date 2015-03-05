@@ -1,0 +1,42 @@
+From 8e4181b467d4135dccb23400f8afad6141f44b3a Mon Sep 17 00:00:00 2001
+From: Alexander Bokovoy <abokovoy@redhat.com>
+Date: Fri, 24 Oct 2014 15:01:27 +0300
+Subject: [PATCH] Add ipaSshPubkey and gidNumber to the ACI to read ID user
+ overrides
+
+https://fedorahosted.org/freeipa/ticket/4664
+
+Reviewed-By: Martin Kosek <mkosek@redhat.com>
+---
+ ACI.txt                   | 2 +-
+ ipalib/plugins/idviews.py | 1 +
+ 2 files changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/ACI.txt b/ACI.txt
+index 27a5d2f3458ab313437060a9daea470a8f4e5203..6680f658ee1aa0f961b2681f700557ce6b9238f8 100644
+--- a/ACI.txt
++++ b/ACI.txt
+@@ -131,7 +131,7 @@ aci: (targetfilter = "(objectclass=ipahostgroup)")(version 3.0;acl "permission:S
+ dn: cn=views,cn=accounts,dc=ipa,dc=example
+ aci: (targetattr = "cn || createtimestamp || description || entryusn || gidnumber || ipaanchoruuid || modifytimestamp || objectclass")(targetfilter = "(objectclass=ipaGroupOverride)")(version 3.0;acl "permission:System: Read Group ID Overrides";allow (compare,read,search) userdn = "ldap:///all";)
+ dn: cn=views,cn=accounts,dc=ipa,dc=example
+-aci: (targetattr = "createtimestamp || description || entryusn || gecos || homedirectory || ipaanchoruuid || ipaoriginaluid || loginshell || modifytimestamp || objectclass || uid || uidnumber")(targetfilter = "(objectclass=ipaUserOverride)")(version 3.0;acl "permission:System: Read User ID Overrides";allow (compare,read,search) userdn = "ldap:///all";)
++aci: (targetattr = "createtimestamp || description || entryusn || gecos || gidnumber || homedirectory || ipaanchoruuid || ipaoriginaluid || ipasshpubkey || loginshell || modifytimestamp || objectclass || uid || uidnumber")(targetfilter = "(objectclass=ipaUserOverride)")(version 3.0;acl "permission:System: Read User ID Overrides";allow (compare,read,search) userdn = "ldap:///all";)
+ dn: cn=ranges,cn=etc,dc=ipa,dc=example
+ aci: (targetattr = "cn || createtimestamp || entryusn || ipabaseid || ipabaserid || ipaidrangesize || ipanttrusteddomainsid || iparangetype || ipasecondarybaserid || modifytimestamp || objectclass")(targetfilter = "(objectclass=ipaidrange)")(version 3.0;acl "permission:System: Read ID Ranges";allow (compare,read,search) userdn = "ldap:///all";)
+ dn: cn=views,cn=accounts,dc=ipa,dc=example
+diff --git a/ipalib/plugins/idviews.py b/ipalib/plugins/idviews.py
+index bfa8675fb84a1d1e13f44b31e9384c9c783f4c4e..9c8721018325f56e681f168b55c31055bfd07345 100644
+--- a/ipalib/plugins/idviews.py
++++ b/ipalib/plugins/idviews.py
+@@ -659,6 +659,7 @@ class idoverrideuser(baseidoverride):
+             'ipapermdefaultattr': {
+                 'objectClass', 'ipaAnchorUUID', 'uidNumber', 'description',
+                 'homeDirectory', 'uid', 'ipaOriginalUid', 'loginShell', 'gecos',
++                'gidNumber', 'ipaSshPubkey',
+             },
+         },
+     }
+-- 
+2.1.0
+

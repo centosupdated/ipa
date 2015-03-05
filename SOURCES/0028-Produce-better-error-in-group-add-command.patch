@@ -1,0 +1,28 @@
+From 2ed0fd652cce1cef6035856ff16bf090c844646e Mon Sep 17 00:00:00 2001
+From: David Kupka <dkupka@redhat.com>
+Date: Wed, 5 Nov 2014 02:40:10 -0500
+Subject: [PATCH] Produce better error in group-add command.
+
+https://fedorahosted.org/freeipa/ticket/4611
+
+Reviewed-By: Jan Cholasta <jcholast@redhat.com>
+---
+ ipalib/plugins/group.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/ipalib/plugins/group.py b/ipalib/plugins/group.py
+index 03e6893e3c7604268b503b28ea39ed3f610aec47..d25ed9a1958119a5872db85e958323fdb8205366 100644
+--- a/ipalib/plugins/group.py
++++ b/ipalib/plugins/group.py
+@@ -287,7 +287,7 @@ class group_add(LDAPCreate):
+         if options['external']:
+             entry_attrs['objectclass'].append('ipaexternalgroup')
+             if 'gidnumber' in options:
+-                raise errors.RequirementError(name='gid')
++                raise errors.MutuallyExclusiveError(reason=_('gid cannot be set for external group'))
+         elif not options['nonposix']:
+             entry_attrs['objectclass'].append('posixgroup')
+             if not 'gidnumber' in options:
+-- 
+2.1.0
+

@@ -1,104 +1,165 @@
-# Define ONLY_CLIENT to only make the ipa-client and ipa-python subpackages
+# Define ONLY_CLIENT to only make the ipa-admintools, ipa-client and ipa-python
+# subpackages
 %{!?ONLY_CLIENT:%global ONLY_CLIENT 0}
 
+# RHEL spec file only: START
 %ifarch x86_64 %{ix86}
 # Nothing, we want to force just building client on non-Intel
 %else
 %global ONLY_CLIENT 1
 %endif
+%global VERSION 4.1.0
+# RHEL spec file only: END
 
-%global plugin_dir %{_libdir}/dirsrv/plugins
-%global POLICYCOREUTILSVER 2.1.14-37
-%global gettext_domain ipa
-%global VERSION 3.3.3
-
-%if (0%{?fedora} > 15 || 0%{?rhel} >= 7)
-%define _hardened_build 1
+%global alt_name freeipa
+%if 0%{?rhel}
+%global samba_version 4.0.5-1
+%global selinux_policy_version 3.13.1-4
+%else
+%global samba_version 2:4.0.5-1
+%global selinux_policy_version 3.12.1-179
 %endif
 
+%global plugin_dir %{_libdir}/dirsrv/plugins
+%global gettext_domain ipa
+%if 0%{?rhel}
+%global platform_module rhel
+%else
+%global platform_module fedora
+%endif
+
+%define _hardened_build 1
+
 Name:           ipa
-Version:        3.3.3
-Release:        28.0.1%{?dist}.3
+Version:        4.1.0
+Release:        18%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
 License:        GPLv3+
 URL:            http://www.freeipa.org/
 Source0:        http://www.freeipa.org/downloads/src/freeipa-%{VERSION}.tar.gz
-Source1:        rh-ipabanner.png
+# RHEL spec file only: START: Change branding to IPA and Identity-Management
+Source1:        header-logo.png
+Source2:        login-screen-background.jpg
+Source3:        login-screen-logo.png
+Source4:        product-name.png
+# RHEL spec file only: END: Change branding to IPA and Identity-Management
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
-Patch0001:      0001-Guard-import-of-adtrustinstance-for-case-without-tru.patch
-Patch0002:      0002-Server-does-not-detect-different-server-and-IPA-doma.patch
-Patch0003:      0003-Allow-kernel-keyring-CCACHE-when-supported.patch
-Patch0004:      0004-Fix-regression-which-prevents-creating-a-winsync-agr.patch
-Patch0005:      0005-trusts-Do-not-pass-base-id-to-the-subdomain-ranges.patch
-Patch0006:      0006-Map-NT_STATUS_INVALID_PARAMETER-to-most-likely-error.patch
-Patch0007:      0007-Remove-mod_ssl-port-workaround.patch
-Patch0008:      0008-subdomains-Use-AD-admin-credentials-when-trust-is-be.patch
-Patch0009:      0009-trusts-Always-stop-and-disable-smb-service-on-uninst.patch
-Patch0010:      0010-Use-hardening-flags-for-ipa-optd.patch
-Patch0011:      0011-test_integration-Support-external-names-for-hosts.patch
-Patch0012:      0012-ipa-client-install-Always-pass-hostname-to-the-ipa-j.patch
-Patch0013:      0013-trust-fix-get_dn-to-distinguish-creating-and-re-addi.patch
-Patch0014:      0014-ipa-cldap-Cut-NetBIOS-name-after-15-characters.patch
-Patch0015:      0015-Prevent-garbage-from-readline-on-standard-output-of-.patch
-Patch0016:      0016-Do-not-build-tests.patch
-Patch0017:      0017-PKI-service-restart-after-CA-renewal-failed.patch
-Patch0018:      0018-hbactest-does-not-work-for-external-users.patch
-Patch0019:      0019-Change-the-way-we-determine-if-the-host-has-a-passwo.patch
-Patch0020:      0020-sudoOrder-missing-in-sudoers.patch
-Patch0021:      0021-Add-missing-example-to-sudorule.patch
-Patch0022:      0022-Fix-ipa-client-automount-uninstall-when-fstore-is-em.patch
-Patch0023:      0023-trust-fetch-domains-create-ranges-for-new-child-doma.patch
-Patch0024:      0024-trustdomain-find-report-status-of-the-sub-domain.patch
-Patch0025:      0025-CLDAP-do-not-prepend.patch
-Patch0026:      0026-ipaserver-install-installutils-clean-up-properly-aft.patch
-Patch0027:      0027-Do-not-start-the-service-in-stopped_service-if-it-wa.patch
-Patch0028:      0028-Harmonize-policy-discovery-to-kdb-driver.patch
-Patch0029:      0029-Stop-adding-a-default-password-policy-reference.patch
-Patch0030:      0030-Increase-service-startup-timeout-default.patch
-Patch0031:      0031-cli.print_attribute-Convert-values-to-strings.patch
-Patch0032:      0032-group-show-resolve-external-members-of-the-groups.patch
-Patch0033:      0033-Remove-SID-resolve-call-from-Web-UI.patch
-Patch0034:      0034-ipa-adtrust-install-configure-host-netbios-name-by-d.patch
-Patch0035:      0035-Remove-missing-VERSION-warning-in-dnsrecord-mod.patch
-Patch0036:      0036-Hide-trust-resolve-command.patch
-Patch0037:      0037-Trust-domains-Web-UI.patch
-Patch0038:      0038-ipasam-delete-trusted-child-domains-before-removing-.patch
-Patch0039:      0039-CLDAP-generate-NetBIOS-name-like-ipa-adtrust-install.patch
-Patch0040:      0040-Fallback-to-global-policy-in-ipa-lockout-plugin.patch
-Patch0041:      0041-Migration-does-not-add-users-to-default-group.patch
-Patch0042:      0042-ipa-lockout-do-not-fail-when-default-realm-cannot-be.patch
-Patch0043:      0043-ipa-tool-Print-the-name-of-the-server-we-are-connect.patch
-Patch0044:      0044-Remove-sourcehostcategory-from-the-default-HBAC-rule.patch
-Patch0045:      0045-DNS-classless-support-for-reverse-domains.patch
-Patch0046:      0046-Move-ipa-otpd-socket-directory.patch
-Patch0047:      0047-bindinstance-make-sure-zone-manager-is-initialized-i.patch
-Patch0048:      0048-trustdomain_find-make-sure-we-skip-short-entries-whe.patch
-Patch0049:      0049-ipa-kdb-in-case-of-delegation-use-original-client-s-.patch
-Patch0050:      0050-ipa-kdb-make-sure-we-don-t-produce-MS-PAC-in-case-of.patch
-Patch0051:      0051-Too-big-font-in-input-fields.patch
-Patch0052:      0052-trust-make-sure-we-always-discover-topology-of-the-f.patch
-Patch0053:      0053-ipaserver-dcerpc-catch-the-case-of-insuffient-permis.patch
-Patch0054:      0054-fix-filtering-of-subdomain-based-trust-users.patch
-Patch0055:      0055-ipa-kdb-do-not-fetch-client-principal-if-it-is-the-s.patch
-Patch0056:      0056-ipa-replica-install-never-checks-for-7389-port.patch
-Patch0057:      0057-Avoid-passing-non-terminated-string-to-is_master_hos.patch
-Patch0058:      0058-ipa-sam-cache-gid-to-sid-and-uid-to-sid-requests-in-.patch
-Patch0059:      0059-ipaserver-dcerpc-make-sure-to-always-return-unicode-.patch
-Patch0060:      0060-trust-do-not-fetch-subdomains-in-case-shared-secret-.patch
-Patch0061:      0061-Update-Dogtag-9-database-during-replica-installation.patch
-Patch0062:      0062-Prohibit-deletion-of-active-subdomain-range.patch
-Patch0063:      0063-extdom-do-not-return-results-from-the-wrong-domain.patch
-Patch0064:      0064-Proxy-PKI-clone-ca-ee-ca-profileSubmit-URI.patch
-Patch0065:      0065-Make-ipa-client-automount-backwards-compatible.patch
-Patch0066:      0066-Convert-external-CA-chain-to-PKCS-7-before-passing-i.patch
-Patch0067:      0067-ipaserver-dcerpc.py-if-search-of-a-closest-GC-failed.patch
-Patch0068:      0068-ipaserver-dcerpc.py-make-PDC-discovery-more-robust.patch
-Patch0069:      0069-ipaserver-dcerpc.py-be-more-open-to-what-domains-can.patch
-Patch0070:      0070-ipaserver-dcerpc.py-Make-sure-trust-is-established-o.patch
-Patch0071:      0071-ipaserver-dcerpc.py-Avoid-hitting-issue-with-transit.patch
+# RHEL spec file only: START
+Patch0001:      0001-Do-not-check-if-port-8443-is-available-in-step-2-of-.patch
+Patch0002:      0002-Add-ipaSshPubkey-and-gidNumber-to-the-ACI-to-read-ID.patch
+Patch0003:      0003-Fix-dns-zonemgr-validation-regression.patch
+Patch0004:      0004-Handle-profile-changes-in-dogtag-ipa-ca-renew-agent.patch
+Patch0005:      0005-Do-not-wait-for-new-CA-certificate-to-appear-in-LDAP.patch
+Patch0006:      0006-Fail-if-certmonger-can-t-see-new-CA-certificate-in-L.patch
+Patch0007:      0007-Fix-possible-NULL-dereference-in-ipa-kdb.patch
+Patch0008:      0008-Fix-memory-leaks-in-ipa-extdom-extop.patch
+Patch0009:      0009-Fix-various-bugs-in-ipa-opt-counter-and-ipa-otp-last.patch
+Patch0010:      0010-Fix-memory-leak-in-ipa-pwd-extop.patch
+Patch0011:      0011-Fix-memory-leaks-in-ipa-join.patch
+Patch0012:      0012-Fix-various-bugs-in-ipap11helper.patch
+Patch0013:      0013-Deadlock-in-schema-compat-plugin-between-automember_.patch
+Patch0014:      0014-Stop-dirsrv-last-in-ipactl-stop.patch
+Patch0015:      0015-Fix-upgrade-do-not-use-invalid-ldap-connection.patch
+Patch0016:      0016-Ensure-that-a-password-exists-after-OTP-validation.patch
+Patch0017:      0017-ipa-restore-Don-t-crash-if-AD-trust-is-not-installed.patch
+Patch0018:      0018-ranges-prohibit-setting-rid-base-with-ipa-trust-ad-p.patch
+Patch0019:      0019-ldapupdater-set-baserid-to-0-for-ipa-ad-trust-posix-.patch
+Patch0020:      0020-idrange-include-raw-range-type-in-output.patch
+Patch0021:      0021-webui-prohibit-setting-rid-base-with-ipa-trust-ad-po.patch
+Patch0022:      0022-Fix-CA-certificate-backup-and-restore.patch
+Patch0023:      0023-Fix-DNS-installer-adds-invalid-zonemgr-email.patch
+Patch0024:      0024-ipaplatform-Use-the-dirsrv-service-not-target.patch
+Patch0025:      0025-Fix-DNS-policy-upgrade-raises-asertion-error.patch
+Patch0026:      0026-Fix-upgrade-referint-plugin.patch
+Patch0027:      0027-Upgrade-fix-trusts-objectclass-violationi.patch
+Patch0028:      0028-Produce-better-error-in-group-add-command.patch
+Patch0029:      0029-Search-using-proper-scope-when-connecting-CA-instanc.patch
+Patch0030:      0030-Fix-zonemgr-must-be-unicode-value.patch
+Patch0031:      0031-Fix-warning-message-should-not-contain-CLI-commands.patch
+Patch0032:      0032-Fix-wrong-expiration-date-on-renewed-IPA-CA-certific.patch
+Patch0033:      0033-Do-not-restore-SELinux-settings-that-were-not-backed.patch
+Patch0034:      0034-Improve-otptoken-help-messages.patch
+Patch0035:      0035-Ensure-users-exist-when-assigning-tokens-to-them.patch
+Patch0036:      0036-Enable-QR-code-display-by-default-in-otptoken-add.patch
+Patch0037:      0037-Show-warning-instead-of-error-if-CA-did-not-start.patch
+Patch0038:      0038-webui-fix-potential-XSS-vulnerabilities.patch
+Patch0039:      0039-Raise-right-exception-if-domain-name-is-not-valid.patch
+Patch0040:      0040-Restore-file-extended-attributes-and-SELinux-context.patch
+Patch0041:      0041-restore-clear-httpd-ccache-after-restore.patch
+Patch0042:      0042-Fix-user-group-ignore-attribute-in-migration-plugin.patch
+Patch0043:      0043-Fix-filtering-of-enctypes-in-server-code.patch
+Patch0044:      0044-Add-asn1c-generated-code-for-keytab-controls.patch
+Patch0045:      0045-Use-asn1c-helpers-to-encode-decode-the-getkeytab-con.patch
+Patch0046:      0046-Fix-read_ip_addresses-should-return-ipaddr-object.patch
+Patch0047:      0047-Use-correct-service-name-in-cainstance.backup_config.patch
+Patch0048:      0048-ipa-restore-Check-if-directory-is-provided-better-er.patch
+Patch0049:      0049-Stop-tracking-certificates-before-restoring-them-in-.patch
+Patch0050:      0050-Fix-detection-of-encoding-in-zonemgr-option.patch
+Patch0051:      0051-webui-use-domain-name-instead-of-domain-SID-in-idran.patch
+Patch0052:      0052-webui-normalize-idview-tab-labels.patch
+Patch0053:      0053-copy_schema_to_ca-Fallback-to-old-import-location-fo.patch
+Patch0054:      0054-Remove-redefinition-of-LOG-from-ipa-otp-lasttoken.patch
+Patch0055:      0055-Unload-P11_Helper-object-s-library-when-it-is-finali.patch
+Patch0056:      0056-Fix-Kerberos-error-handling-in-ipa-sam.patch
+Patch0057:      0057-Fix-unchecked-return-value-in-ipa-kdb.patch
+Patch0058:      0058-Fix-unchecked-return-values-in-ipa-winsync.patch
+Patch0059:      0059-Fix-unchecked-return-value-in-ipa-join.patch
+Patch0060:      0060-Fix-unchecked-return-value-in-krb5-common-utils.patch
+Patch0061:      0061-Fix-memory-leak-in-GetKeytabControl-asn1-code.patch
+Patch0062:      0062-AD-trust-improve-trust-validation.patch
+Patch0063:      0063-Add-TLS-1.2-to-the-protocol-list-in-mod_nss-config.patch
+Patch0064:      0064-webui-add-radius-fields-to-user-page.patch
+Patch0065:      0065-Fix-zonemgr-option-encoding-detection.patch
+Patch0066:      0066-Catch-USBError-during-YubiKey-location.patch
+Patch0067:      0067-Use-NSS-protocol-range-API-to-set-available-TLS-prot.patch
+Patch0068:      0068-Throw-zonemgr-error-message-before-installation-proc.patch
+Patch0069:      0069-certs-Fix-incorrect-flag-handling-in-load_cacert.patch
+Patch0070:      0070-Preliminary-refactoring-of-libotp-files.patch
+Patch0071:      0071-Move-authentication-configuration-cache-into-libotp.patch
+Patch0072:      0072-Enable-last-token-deletion-when-password-auth-type-i.patch
+Patch0073:      0073-add-hosts-and-hostgroup-options-to-allow-retrieve-ke.patch
+Patch0074:      0074-hosts-Display-assigned-ID-view-by-default-in-host-fi.patch
+Patch0075:      0075-Prefer-TCP-connections-to-UDP-in-krb5-clients.patch
+Patch0076:      0076-webui-fix-service-unprovisioning.patch
+Patch0077:      0077-webui-increase-duration-of-notification-messages.patch
+Patch0078:      0078-Fix-automatic-CA-cert-renewal-endless-loop-in-dogtag.patch
+Patch0079:      0079-Do-not-renew-the-IPA-CA-cert-by-serial-number-in-dog.patch
+Patch0080:      0080-Improve-validation-of-instance-and-backend-options-i.patch
+Patch0081:      0081-revert-removal-of-cn-attribute-from-idnsRecord.patch
+Patch0082:      0082-Check-subject-name-encoding-in-ipa-cacert-manage-ren.patch
+Patch0083:      0083-Refer-the-user-to-freeipa.org-when-something-goes-wr.patch
+Patch0084:      0084-Show-SSHFP-record-containing-space-in-fingerprint.patch
+Patch0085:      0085-Always-add-etc-hosts-record-when-DNS-is-being-config.patch
+Patch0086:      0086-Avoid-calling-ldap-functions-without-a-context.patch
+Patch0087:      0087-Remove-the-removal-of-the-ccache.patch
+Patch0088:      0088-Fix-Upgrade-forwardzones-zones-after-adding-newer-re.patch
+Patch0089:      0089-Fix-zone-find-during-forwardzone-upgrade.patch
+Patch0090:      0090-migrate-ds-fix-compat-plugin-check.patch
+Patch0091:      0091-rpcclient-use-json_encode_binary-for-verbose-output.patch
+Patch0092:      0092-Remove-ipanttrustauthincoming-ipanttrustauthoutgoing.patch
+Patch0093:      0093-Abort-backup-restoration-on-not-matching-host.patch
+Patch0094:      0094-Fix-ipa-restore-on-systems-without-IPA-installed.patch
+Patch0095:      0095-Remove-RUV-from-LDIF-files-before-using-them-in-ipa-.patch
+Patch0096:      0096-Fix-CA-certificate-renewal-syslog-alert.patch
+Patch0097:      0097-Do-not-crash-on-unknown-services-in-installutils.sto.patch
+Patch0098:      0098-Restart-dogtag-when-its-server-certificate-is-renewe.patch
+Patch0099:      0099-Make-certificate-renewal-process-synchronized.patch
+Patch0100:      0100-Fix-validation-of-ipa-restore-options.patch
+Patch0101:      0101-Allow-PassSync-user-to-locate-and-update-NT-users.patch
+Patch0102:      0102-Allow-Replication-Administrators-manipulate-Winsync-.patch
+Patch0103:      0103-Do-not-assume-certmonger-is-running-in-httpinstance.patch
+Patch0104:      0104-Replication-Administrators-cannot-remove-replication.patch
+Patch0105:      0105-Put-LDIF-files-to-their-original-location-in-ipa-res.patch
+Patch0106:      0106-Add-anonymous-read-ACI-for-DUA-profile.patch
+Patch0107:      0107-Revert-Make-all-ipatokenTOTP-attributes-mandatory.patch
+Patch0108:      0108-Create-correct-log-directories-during-full-restore-i.patch
+Patch0109:      0109-Do-not-crash-when-replica-is-unreachable-in-ipa-rest.patch
+Patch0110:      0110-idviews-Allow-setting-ssh-public-key-on-ipauseroverr.patch
+Patch0111:      0111-Fix-ipa-pwd-extop-global-configuration-caching.patch
+Patch0112:      0112-group-detach-does-not-add-correct-objectclasses.patch
 
 Patch1001:      1001-Hide-pkinit-functionality-from-production-version.patch
 Patch1002:      1002-Remove-pkinit-plugin.patch
@@ -106,15 +167,21 @@ Patch1003:      1003-Remove-pkinit-references-from-tool-man-pages.patch
 Patch1004:      1004-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1005:      1005-Remove-pylint-from-build-process.patch
 Patch1006:      1006-Remove-i18test-from-build-process.patch
-Patch1007:      1007-Remove-ipa-backup-and-ipa-restore-functionality.patch
-Patch1008:      ipa-centos-branding.patch
+Patch1007:      1007-Do-not-build-tests.patch
+Patch1008:      1008-RCUE.patch
+Patch1009:      1009-Do-not-allow-installation-in-FIPS-mode.patch
+Patch1010:      1010-Disable-DNSSEC-support.patch
+Patch1011:      1011-Disable-TLS-1.2-in-nss.conf-until-mod_nss-supports-i.patch
+Patch1012:      1012-Expand-the-token-auth-sync-windows.patch
+Patch1013:      1013-ipa-kdb-reject-principals-from-disabled-domains-as-a.patch
+# RHEL spec file only: END
 
 %if ! %{ONLY_CLIENT}
-BuildRequires:  389-ds-base-devel >= 1.3.1
+BuildRequires:  389-ds-base-devel >= 1.3.3.1-10
 BuildRequires:  svrcore-devel
-BuildRequires:  policycoreutils >= %{POLICYCOREUTILSVER}
+BuildRequires:  policycoreutils >= 2.1.14-37
 BuildRequires:  systemd-units
-BuildRequires:  samba-devel >= 4.0.5-1
+BuildRequires:  samba-devel >= %{samba_version}
 BuildRequires:  samba-python
 BuildRequires:  libwbclient-devel
 BuildRequires:  libtalloc-devel
@@ -141,30 +208,34 @@ BuildRequires:  python-setuptools
 BuildRequires:  python-krbV
 BuildRequires:  python-nss
 BuildRequires:  python-netaddr
-BuildRequires:  python-kerberos
+BuildRequires:  python-kerberos >= 1.1-15
 BuildRequires:  python-rhsm
 BuildRequires:  pyOpenSSL
+# RHEL spec file only: DELETED: Remove pylint from build process
+# RHEL spec file only: DELETED: Remove i18test from build process
 BuildRequires:  libipa_hbac-python
 BuildRequires:  python-memcached
 BuildRequires:  sssd >= 1.9.2
 BuildRequires:  python-lxml
 BuildRequires:  python-pyasn1 >= 0.0.9a
-BuildRequires:  python-dns
+BuildRequires:  python-qrcode-core >= 5.0.0
+BuildRequires:  python-dns >= 1.11.1-2
 BuildRequires:  m2crypto
 BuildRequires:  check
 BuildRequires:  libsss_idmap-devel
-BuildRequires:  libsss_nss_idmap-devel
-BuildRequires:  java-1.7.0-openjdk
+BuildRequires:  libsss_nss_idmap-devel >= 1.12.2
+BuildRequires:  java-headless
 BuildRequires:  rhino
 BuildRequires:  libverto-devel
 BuildRequires:  systemd
 BuildRequires:  libunistring-devel
+# RHEL spec file only: START
 BuildRequires:  diffstat
-
-# Find out Kerberos middle version to infer ABI changes in DAL driver
-# We cannot load DAL driver into KDC with wrong ABI.
-# This is also needed to support ipa-devel repository where krb5 1.11 is available for F18
-%global krb5_dal_version %{expand:%(echo "#include <kdb.h>"|cpp -dM|grep KRB5_KDB_DAL_MAJOR_VERSION|cut -d' ' -f3)}
+# RHEL spec file only: END
+BuildRequires:  python-lesscpy
+BuildRequires:  python-yubico
+BuildRequires:  python-backports-ssl_match_hostname
+# RHEL spec file only: DELETED: Disable DNSSEC support
 
 %description
 IPA is an integrated solution to provide centrally managed Identity (machine,
@@ -179,21 +250,11 @@ Group: System Environment/Base
 Requires: %{name}-python = %{version}-%{release}
 Requires: %{name}-client = %{version}-%{release}
 Requires: %{name}-admintools = %{version}-%{release}
-Requires: 389-ds-base >= 1.3.1.3
+Requires: 389-ds-base >= 1.3.3.1-10
 Requires: openldap-clients > 2.4.35-4
 Requires: nss >= 3.14.3-12.0
 Requires: nss-tools >= 3.14.3-12.0
-%if 0%{?krb5_dal_version} >= 4
-Requires: krb5-server >= 1.11.3-46
-%else
-%if 0%{krb5_dal_version} == 3
-# krb5 1.11 bumped DAL interface major version, a rebuild is needed
-Requires: krb5-server < 1.11
-Requires: krb5-server >= 1.10
-%else
-Requires: krb5-server >= 1.10
-%endif
-%endif
+Requires: krb5-server >= 1.11.5-5
 Requires: krb5-pkinit-openssl
 Requires: cyrus-sasl-gssapi%{?_isa}
 Requires: ntp
@@ -201,40 +262,58 @@ Requires: httpd >= 2.4.6-7
 Requires: mod_wsgi
 Requires: mod_auth_kerb >= 5.4-16
 Requires: mod_nss >= 1.0.8-26
-Requires: python-ldap
+Requires: python-ldap >= 2.4.15
 Requires: python-krbV
 Requires: acl
 Requires: python-pyasn1
 Requires: memcached
 Requires: python-memcached
+Requires: dbus-python
 Requires: systemd-units >= 38
 Requires(pre): systemd-units
 Requires(post): systemd-units
-Requires: selinux-policy >= 3.12.1-65
+Requires: selinux-policy >= %{selinux_policy_version}
 Requires(post): selinux-policy-base
-Requires: slapi-nis >= 0.47.7
-Requires: pki-ca >= 10.0.4
+Requires: slapi-nis >= 0.54-2
+Requires: pki-ca >= 10.1.2-5
+%if 0%{?rhel}
+Requires: subscription-manager
+%endif
 Requires(preun): python systemd-units
 Requires(postun): python systemd-units
-Requires: python-dns
+Requires: python-dns >= 1.11.1-2
 Requires: zip
-Requires: policycoreutils >= %{POLICYCOREUTILSVER}
+Requires: policycoreutils >= 2.1.14-37
 Requires: tar
-Requires(pre): certmonger >= 0.65
-Requires(pre): 389-ds-base >= 1.3.1.3
+Requires(pre): certmonger >= 0.75.14-2
+Requires(pre): 389-ds-base >= 1.3.3.1-10
+Requires: fontawesome-fonts
+Requires: open-sans-fonts
+# RHEL spec file only: DELETED: Disable DNSSEC support
+# RHEL spec file only: START
+Requires: redhat-access-plugin-ipa
+# RHEL spec file only: END
+
+Conflicts: %{alt_name}-server
+Obsoletes: %{alt_name}-server < %{version}
+
+# RHEL spec file only: DELETED
 
 # We have a soft-requires on bind. It is an optional part of
 # IPA but if it is configured we need a way to require versions
 # that work for us.
-Conflicts: bind-dyndb-ldap < 3.5
+Conflicts: bind-dyndb-ldap < 5.0
 Conflicts: bind < 9.8.2-0.4.rc2
+# RHEL spec file only: DELETED: Disable DNSSEC support
 
 # Versions of nss-pam-ldapd < 0.8.4 require a mapping from uniqueMember to
 # member.
 Conflicts: nss-pam-ldapd < 0.8.4
 
+# RHEL spec file only: START: Do not build tests
 # ipa-tests subpackage was moved to separate srpm
 Conflicts: ipa-tests < 3.3.3-9
+# RHEL spec file only: END: Do not build tests
 
 %description server
 IPA is an integrated solution to provide centrally managed Identity (machine,
@@ -251,7 +330,7 @@ Group: System Environment/Base
 Requires: %{name}-server = %version-%release
 Requires: m2crypto
 Requires: samba-python
-Requires: samba >= 4.0.5-1
+Requires: samba >= %{samba_version}
 Requires: samba-winbind
 Requires: libsss_idmap
 Requires: libsss_nss_idmap-python
@@ -263,6 +342,9 @@ Requires(post): %{_sbindir}/update-alternatives
 Requires(post): python
 Requires(postun): %{_sbindir}/update-alternatives
 Requires(preun): %{_sbindir}/update-alternatives
+
+Conflicts: %{alt_name}-server-trust-ad
+Obsoletes: %{alt_name}-server-trust-ad < %{version}
 
 %description server-trust-ad
 Cross-realm trusts with Active Directory in IPA require working Samba 4
@@ -285,18 +367,22 @@ Requires: pam_krb5
 Requires: wget
 Requires: libcurl >= 7.21.7-2
 Requires: xmlrpc-c >= 1.27.4
-Requires: sssd >= 1.11.1
-Requires: certmonger >= 0.65
+Requires: sssd >= 1.12.2-38
+Requires: certmonger >= 0.75.14-2
 Requires: nss-tools
 Requires: bind-utils
 Requires: oddjob-mkhomedir
 Requires: python-krbV
-Requires: python-dns
+Requires: python-dns >= 1.11.1
 Requires: libsss_autofs
 Requires: autofs
 Requires: libnfsidmap
 Requires: nfs-utils
+Requires: python-backports-ssl_match_hostname
 Requires(post): policycoreutils
+
+Conflicts: %{alt_name}-client
+Obsoletes: %{alt_name}-client < %{version}
 
 %description client
 IPA is an integrated solution to provide centrally managed Identity (machine,
@@ -306,7 +392,6 @@ logs, analysis thereof). If your network uses IPA for authentication,
 this package should be installed on every client machine.
 
 
-%if ! %{ONLY_CLIENT}
 %package admintools
 Summary: IPA administrative tools
 Group: System Environment/Base
@@ -315,26 +400,35 @@ Requires: %{name}-client = %{version}-%{release}
 Requires: python-krbV
 Requires: python-ldap
 
+Conflicts: %{alt_name}-admintools
+Obsoletes: %{alt_name}-admintools < %{version}
+
 %description admintools
 IPA is an integrated solution to provide centrally managed Identity (machine,
 user, virtual machines, groups, authentication credentials), Policy
 (configuration settings, access control information) and Audit (events,
 logs, analysis thereof). This package provides command-line tools for
 IPA administrators.
-%endif # ONLY_CLIENT
 
 %package python
 Summary: Python libraries used by IPA
 Group: System Environment/Libraries
-Requires: python-kerberos
+Requires: python-kerberos >= 1.1-15
 Requires: gnupg
 Requires: iproute
 Requires: keyutils
 Requires: pyOpenSSL
-Requires: python-nss
+Requires: python-nss >= 0.16
 Requires: python-lxml
 Requires: python-netaddr
 Requires: libipa_hbac-python
+Requires: python-qrcode-core >= 5.0.0
+Requires: python-pyasn1
+Requires: python-dateutil
+Requires: python-yubico
+
+Conflicts: %{alt_name}-python
+Obsoletes: %{alt_name}-python < %{version}
 
 %description python
 IPA is an integrated solution to provide centrally managed Identity (machine,
@@ -342,6 +436,9 @@ user, virtual machines, groups, authentication credentials), Policy
 (configuration settings, access control information) and Audit (events,
 logs, analysis thereof). If you are using IPA you need to install this
 package.
+
+# RHEL spec file only: DELETED: Do not build tests
+
 
 %prep
 # RHEL spec file only: START
@@ -366,16 +463,34 @@ for p in %patches ; do
     %__patch -p1 -i $p
     UpdateTimestamps -p1 $p
 done
+
+# Red Hat's Identity Management branding
+cp %SOURCE1 install/ui/images/header-logo.png
+cp %SOURCE2 install/ui/images/login-screen-background.jpg
+cp %SOURCE3 install/ui/images/login-screen-logo.png
+cp %SOURCE4 install/ui/images/product-name.png
 # RHEL spec file only: END
 
 %build
+# UI compilation segfaulted on some arches when the stack was lower (#1040576)
+export JAVA_STACK_SIZE="8m"
+
 export CFLAGS="%{optflags} $CFLAGS"
 export LDFLAGS="%{__global_ldflags} $LDFLAGS"
-# use fedora18 platform which is based on fedora16 platform with systemd
-# support + fedora18 changes
-export SUPPORTED_PLATFORM=fedora18
+export SUPPORTED_PLATFORM=%{platform_module}
+
 # Force re-generate of platform support
-rm -f ipapython/services.py
+export IPA_VENDOR_VERSION_SUFFIX=-%{release}
+rm -f ipapython/version.py
+rm -f ipaplatform/services.py
+rm -f ipaplatform/tasks.py
+rm -f ipaplatform/paths.py
+# RHEL spec file only: START: Disable DNSSEC support
+rm -f ipapython/p11helper.py
+rm -f ipaserver/install/dnskeysyncinstance.py
+rm -f ipaserver/install/odsexporterinstance.py
+rm -f ipaserver/install/opendnssecinstance.py
+# RHEL spec file only: END: Disable DNSSEC support
 make version-update
 cd ipa-client; ../autogen.sh --prefix=%{_usr} --sysconfdir=%{_sysconfdir} --localstatedir=%{_localstatedir} --libdir=%{_libdir} --mandir=%{_mandir}; cd ..
 %if ! %{ONLY_CLIENT}
@@ -391,21 +506,23 @@ make IPA_VERSION_IS_GIT_SNAPSHOT=no %{?_smp_mflags} client
 
 %install
 rm -rf %{buildroot}
-# use fedora18 platform which is based on fedora16 platform with systemd
-# support + fedora18 changes
-export SUPPORTED_PLATFORM=fedora18
+export SUPPORTED_PLATFORM=%{platform_module}
 # Force re-generate of platform support
-rm -f ipapython/services.py
+export IPA_VENDOR_VERSION_SUFFIX=-%{release}
+rm -f ipapython/version.py
+rm -f ipaplatform/services.py
+rm -f ipaplatform/tasks.py
+rm -f ipaplatform/paths.py
+make version-update
 %if ! %{ONLY_CLIENT}
 make install DESTDIR=%{buildroot}
-# Start RHEL-7.0: Red Hat's Identity Management branding
-cp %SOURCE1 %{buildroot}%{_usr}/share/ipa/ui/images/ipa-banner.png
-# End RHEL-7.0
 %else
 make client-install DESTDIR=%{buildroot}
 %endif # ONLY_CLIENT
 %find_lang %{gettext_domain}
 
+
+mkdir -p %{buildroot}%{_usr}/share/ipa
 
 %if ! %{ONLY_CLIENT}
 # Remove .la files from libtool - we don't want to package
@@ -423,6 +540,8 @@ rm %{buildroot}/%{plugin_dir}/libipa_sidgen.la
 rm %{buildroot}/%{plugin_dir}/libipa_sidgen_task.la
 rm %{buildroot}/%{plugin_dir}/libipa_extdom_extop.la
 rm %{buildroot}/%{plugin_dir}/libipa_range_check.la
+rm %{buildroot}/%{plugin_dir}/libipa_otp_counter.la
+rm %{buildroot}/%{plugin_dir}/libipa_otp_lasttoken.la
 rm %{buildroot}/%{_libdir}/krb5/plugins/kdb/ipadb.la
 rm %{buildroot}/%{_libdir}/samba/pdb/ipasam.la
 
@@ -442,8 +561,6 @@ ln -s ../../../..%{_sysconfdir}/ipa/html/unauthorized.html \
     %{buildroot}%{_usr}/share/ipa/html/unauthorized.html
 ln -s ../../../..%{_sysconfdir}/ipa/html/browserconfig.html \
     %{buildroot}%{_usr}/share/ipa/html/browserconfig.html
-ln -s ../../../..%{_sysconfdir}/ipa/html/ipa_error.css \
-    %{buildroot}%{_usr}/share/ipa/html/ipa_error.css
 
 # So we can own our Apache configuration
 mkdir -p %{buildroot}%{_sysconfdir}/httpd/conf.d/
@@ -462,13 +579,18 @@ mkdir -p %{buildroot}%{_usr}/share/ipa/html/
 mkdir -p %{buildroot}%{_initrddir}
 mkdir %{buildroot}%{_sysconfdir}/sysconfig/
 install -m 644 init/ipa_memcached.conf %{buildroot}%{_sysconfdir}/sysconfig/ipa_memcached
+# RHEL spec file only: DELETED: Disable DNSSEC support
+
+# dnssec daemons
+mkdir -p %{buildroot}%{_libexecdir}/ipa/
+# RHEL spec file only: DELETED: Disable DNSSEC support
 
 # Web UI plugin dir
 mkdir -p %{buildroot}%{_usr}/share/ipa/ui/js/plugins
 
 # NOTE: systemd specific section
-mkdir -p %{buildroot}%{_prefix}/lib/tmpfiles.d
-install -m 0644 init/systemd/ipa.conf.tmpfiles %{buildroot}%{_prefix}/lib/tmpfiles.d/%{name}.conf
+mkdir -p %{buildroot}%{_tmpfilesdir}
+install -m 0644 init/systemd/ipa.conf.tmpfiles %{buildroot}%{_tmpfilesdir}/%{name}.conf
 # END
 
 mkdir -p %{buildroot}%{_localstatedir}/run/
@@ -483,22 +605,27 @@ mkdir -p %{buildroot}%{_unitdir}
 install -m 644 init/systemd/ipa.service %{buildroot}%{_unitdir}/ipa.service
 install -m 644 init/systemd/ipa_memcached.service %{buildroot}%{_unitdir}/ipa_memcached.service
 # END
+mkdir -p %{buildroot}/%{_localstatedir}/lib/ipa/backup
 %endif # ONLY_CLIENT
 
 mkdir -p %{buildroot}%{_sysconfdir}/ipa/
 /bin/touch %{buildroot}%{_sysconfdir}/ipa/default.conf
 /bin/touch %{buildroot}%{_sysconfdir}/ipa/ca.crt
+mkdir -p %{buildroot}%{_sysconfdir}/ipa/dnssec
+mkdir -p %{buildroot}%{_sysconfdir}/ipa/nssdb
 mkdir -p %{buildroot}/%{_localstatedir}/lib/ipa-client/sysrestore
-
-%if ! %{ONLY_CLIENT}
 mkdir -p %{buildroot}%{_sysconfdir}/bash_completion.d
 install -pm 644 contrib/completion/ipa.bash_completion %{buildroot}%{_sysconfdir}/bash_completion.d/ipa
+
+%if ! %{ONLY_CLIENT}
 mkdir -p %{buildroot}%{_sysconfdir}/cron.d
 
 (cd %{buildroot}/%{python_sitelib}/ipaserver && find . -type f  | \
     grep -v dcerpc | grep -v adtrustinstance | \
     sed -e 's,\.py.*$,.*,g' | sort -u | \
     sed -e 's,\./,%%{python_sitelib}/ipaserver/,g' ) >server-python.list
+
+# RHEL spec file only: DELETED: Do not build tests
 %endif # ONLY_CLIENT
 
 %clean
@@ -521,10 +648,13 @@ fi
 
 # Restart IPA processes. This must be also run in postrans so that plugins
 # and software is in consistent state
-python -c "import sys; from ipaserver.install import installutils; sys.exit(0 if installutils.is_ipa_configured() else 1);" > /dev/null 2>&1
+python2 -c "import sys; from ipaserver.install import installutils; sys.exit(0 if installutils.is_ipa_configured() else 1);" > /dev/null 2>&1
 # NOTE: systemd specific section
 if [  $? -eq 0 ]; then
-    /bin/systemctl try-restart ipa.service >/dev/null 2>&1 || :
+    /bin/systemctl is-enabled ipa.service >/dev/null 2>&1
+    if [  $? -eq 0 ]; then
+        /bin/systemctl restart ipa.service >/dev/null 2>&1 || :
+    fi
 fi
 # END
 
@@ -557,7 +687,7 @@ fi
         winbind_krb5_locator.so /dev/null 90
 
 %posttrans server-trust-ad
-python -c "import sys; from ipaserver.install import installutils; sys.exit(0 if installutils.is_ipa_configured() else 1);" > /dev/null 2>&1
+python2 -c "import sys; from ipaserver.install import installutils; sys.exit(0 if installutils.is_ipa_configured() else 1);" > /dev/null 2>&1
 if [  $? -eq 0 ]; then
 # NOTE: systemd specific section
     /bin/systemctl try-restart httpd.service >/dev/null 2>&1 || :
@@ -568,6 +698,7 @@ fi
 if [ $1 -eq 0 ]; then
     %{_sbindir}/update-alternatives --remove winbind_krb5_locator.so /dev/null
 fi
+
 %endif # ONLY_CLIENT
 
 %post client
@@ -584,9 +715,30 @@ if [ $1 -gt 1 ] ; then
             /sbin/restorecon /etc/krb5.conf
         fi
     fi
+
+    if [ -f '/etc/sysconfig/ntpd' -a $restore -ge 2 ]; then
+        if grep -E -q 'OPTIONS=.*-u ntp:ntp' /etc/sysconfig/ntpd 2>/dev/null; then
+            sed -r '/OPTIONS=/ { s/\s+-u ntp:ntp\s+/ /; s/\s*-u ntp:ntp\s*// }' /etc/sysconfig/ntpd >/etc/sysconfig/ntpd.ipanew
+            mv /etc/sysconfig/ntpd.ipanew /etc/sysconfig/ntpd
+            /sbin/restorecon /etc/sysconfig/ntpd
+
+            /bin/systemctl condrestart ntpd.service 2>&1 || :
+        fi
+    fi
+
+    if [ ! -f '/etc/ipa/nssdb/cert8.db' -a $restore -ge 2 ]; then
+        python2 -c 'from ipapython.certdb import create_ipa_nssdb; create_ipa_nssdb()' >/dev/null 2>&1
+        tempfile=$(mktemp)
+        if certutil -L -d /etc/pki/nssdb -n 'IPA CA' -a >"$tempfile" 2>/var/log/ipaupgrade.log; then
+            certutil -A -d /etc/ipa/nssdb -n 'IPA CA' -t CT,C,C -a -i "$tempfile" >/var/log/ipaupgrade.log 2>&1
+        elif certutil -L -d /etc/pki/nssdb -n 'External CA cert' -a >"$tempfile" 2>/var/log/ipaupgrade.log; then
+            certutil -A -d /etc/ipa/nssdb -n 'External CA cert' -t C,, -a -i "$tempfile" >/var/log/ipaupgrade.log 2>&1
+        fi
+        rm -f "$tempfile"
+    fi
 fi
 
-%triggerin -n ipa-client -- openssh-server
+%triggerin -n %{name}-client -- openssh-server
 # Has the client been configured?
 restore=0
 test -f '/var/lib/ipa-client/sysrestore/sysrestore.index' && restore=$(wc -l '/var/lib/ipa-client/sysrestore/sysrestore.index' | awk '{print $1}')
@@ -626,6 +778,8 @@ fi
 %files server -f server-python.list
 %defattr(-,root,root,-)
 %doc COPYING README Contributors.txt
+%{_sbindir}/ipa-backup
+%{_sbindir}/ipa-restore
 %{_sbindir}/ipa-ca-install
 %{_sbindir}/ipa-dns-install
 %{_sbindir}/ipa-server-install
@@ -636,24 +790,31 @@ fi
 %{_sbindir}/ipa-csreplica-manage
 %{_sbindir}/ipa-server-certinstall
 %{_sbindir}/ipa-ldap-updater
+%{_sbindir}/ipa-otptoken-import
 %{_sbindir}/ipa-compat-manage
 %{_sbindir}/ipa-nis-manage
 %{_sbindir}/ipa-managed-entries
 %{_sbindir}/ipactl
 %{_sbindir}/ipa-upgradeconfig
 %{_sbindir}/ipa-advise
-%{_libexecdir}/certmonger/dogtag-ipa-retrieve-agent-submit
+%{_sbindir}/ipa-cacert-manage
+%{_libexecdir}/certmonger/dogtag-ipa-ca-renew-agent-submit
+%{_libexecdir}/certmonger/ipa-server-guard
 %{_libexecdir}/ipa-otpd
+%dir %{_libexecdir}/ipa
+# RHEL spec file only: DELETED: Disable DNSSEC support
 %config(noreplace) %{_sysconfdir}/sysconfig/ipa_memcached
+# RHEL spec file only: DELETED: Disable DNSSEC support
 %dir %attr(0700,apache,apache) %{_localstatedir}/run/ipa_memcached/
 %dir %attr(0700,root,root) %{_localstatedir}/run/ipa/
 # NOTE: systemd specific section
-%{_prefix}/lib/tmpfiles.d/%{name}.conf
+%{_tmpfilesdir}/%{name}.conf
 %attr(644,root,root) %{_unitdir}/ipa.service
 %attr(644,root,root) %{_unitdir}/ipa_memcached.service
-# END
 %attr(644,root,root) %{_unitdir}/ipa-otpd.socket
 %attr(644,root,root) %{_unitdir}/ipa-otpd@.service
+# RHEL spec file only: DELETED: Disable DNSSEC support
+# END
 %dir %{python_sitelib}/ipaserver
 %dir %{python_sitelib}/ipaserver/install
 %dir %{python_sitelib}/ipaserver/install/plugins
@@ -688,7 +849,6 @@ fi
 %{_usr}/share/ipa/html/ssbrowser.html
 %{_usr}/share/ipa/html/browserconfig.html
 %{_usr}/share/ipa/html/unauthorized.html
-%{_usr}/share/ipa/html/ipa_error.css
 %dir %{_usr}/share/ipa/migration
 %{_usr}/share/ipa/migration/error.html
 %{_usr}/share/ipa/migration/index.html
@@ -696,16 +856,13 @@ fi
 %{_usr}/share/ipa/migration/migration.py*
 %dir %{_usr}/share/ipa/ui
 %{_usr}/share/ipa/ui/index.html
-%{_usr}/share/ipa/ui/login.html
-%{_usr}/share/ipa/ui/logout.html
 %{_usr}/share/ipa/ui/reset_password.html
+%{_usr}/share/ipa/ui/sync_otp.html
 %{_usr}/share/ipa/ui/*.ico
 %{_usr}/share/ipa/ui/*.css
 %{_usr}/share/ipa/ui/*.js
-%{_usr}/share/ipa/ui/*.eot
-%{_usr}/share/ipa/ui/*.svg
-%{_usr}/share/ipa/ui/*.ttf
-%{_usr}/share/ipa/ui/*.woff
+%dir %{_usr}/share/ipa/ui/css
+%{_usr}/share/ipa/ui/css/*.css
 %dir %{_usr}/share/ipa/ui/js
 %dir %{_usr}/share/ipa/ui/js/dojo
 %{_usr}/share/ipa/ui/js/dojo/dojo.js
@@ -713,10 +870,11 @@ fi
 %{_usr}/share/ipa/ui/js/libs/*.js
 %dir %{_usr}/share/ipa/ui/js/freeipa
 %{_usr}/share/ipa/ui/js/freeipa/app.js
+%{_usr}/share/ipa/ui/js/freeipa/core.js
 %dir %{_usr}/share/ipa/ui/js/plugins
 %dir %{_usr}/share/ipa/ui/images
+%{_usr}/share/ipa/ui/images/*.jpg
 %{_usr}/share/ipa/ui/images/*.png
-%{_usr}/share/ipa/ui/images/*.gif
 %dir %{_usr}/share/ipa/wsgi
 %{_usr}/share/ipa/wsgi/plugins.py*
 %dir %{_sysconfdir}/ipa
@@ -724,13 +882,11 @@ fi
 %config(noreplace) %{_sysconfdir}/ipa/html/ffconfig.js
 %config(noreplace) %{_sysconfdir}/ipa/html/ffconfig_page.js
 %config(noreplace) %{_sysconfdir}/ipa/html/ssbrowser.html
-%config(noreplace) %{_sysconfdir}/ipa/html/ipa_error.css
 %config(noreplace) %{_sysconfdir}/ipa/html/unauthorized.html
 %config(noreplace) %{_sysconfdir}/ipa/html/browserconfig.html
 %ghost %attr(0644,root,apache) %config(noreplace) %{_sysconfdir}/httpd/conf.d/ipa-rewrite.conf
 %ghost %attr(0644,root,apache) %config(noreplace) %{_sysconfdir}/httpd/conf.d/ipa.conf
 %ghost %attr(0644,root,apache) %config(noreplace) %{_sysconfdir}/httpd/conf.d/ipa-pki-proxy.conf
-%{_usr}/share/ipa/ca_renewal
 %{_usr}/share/ipa/ipa.conf
 %{_usr}/share/ipa/ipa-rewrite.conf
 %{_usr}/share/ipa/ipa-pki-proxy.conf
@@ -754,11 +910,15 @@ fi
 %attr(755,root,root) %{plugin_dir}/libipa_cldap.so
 %attr(755,root,root) %{plugin_dir}/libipa_dns.so
 %attr(755,root,root) %{plugin_dir}/libipa_range_check.so
+%attr(755,root,root) %{plugin_dir}/libipa_otp_counter.so
+%attr(755,root,root) %{plugin_dir}/libipa_otp_lasttoken.so
 %dir %{_localstatedir}/lib/ipa
+%attr(700,root,root) %dir %{_localstatedir}/lib/ipa/backup
 %attr(700,root,root) %dir %{_localstatedir}/lib/ipa/sysrestore
 %attr(700,root,root) %dir %{_localstatedir}/lib/ipa/sysupgrade
 %attr(755,root,root) %dir %{_localstatedir}/lib/ipa/pki-ca
 %ghost %{_localstatedir}/lib/ipa/pki-ca/publish
+%ghost %{_localstatedir}/named/dyndb-ldap/ipa
 %attr(755,root,root) %{_libdir}/krb5/plugins/kdb/ipadb.so
 %{_mandir}/man1/ipa-replica-conncheck.1.gz
 %{_mandir}/man1/ipa-replica-install.1.gz
@@ -775,7 +935,11 @@ fi
 %{_mandir}/man1/ipa-ldap-updater.1.gz
 %{_mandir}/man8/ipactl.8.gz
 %{_mandir}/man8/ipa-upgradeconfig.8.gz
+%{_mandir}/man1/ipa-backup.1.gz
+%{_mandir}/man1/ipa-restore.1.gz
 %{_mandir}/man1/ipa-advise.1.gz
+%{_mandir}/man1/ipa-otptoken-import.1.gz
+%{_mandir}/man1/ipa-cacert-manage.1.gz
 
 %files server-trust-ad
 %{_sbindir}/ipa-adtrust-install
@@ -796,78 +960,236 @@ fi
 %doc COPYING README Contributors.txt
 %{_sbindir}/ipa-client-install
 %{_sbindir}/ipa-client-automount
+%{_sbindir}/ipa-certupdate
 %{_sbindir}/ipa-getkeytab
 %{_sbindir}/ipa-rmkeytab
 %{_sbindir}/ipa-join
 %dir %{_usr}/share/ipa
-%dir %{_usr}/share/ipa/ipaclient
 %dir %{_localstatedir}/lib/ipa-client
 %dir %{_localstatedir}/lib/ipa-client/sysrestore
-%{_usr}/share/ipa/ipaclient/ipa.cfg
-%{_usr}/share/ipa/ipaclient/ipa.js
 %dir %{python_sitelib}/ipaclient
 %{python_sitelib}/ipaclient/*.py*
 %{_mandir}/man1/ipa-getkeytab.1.gz
 %{_mandir}/man1/ipa-rmkeytab.1.gz
 %{_mandir}/man1/ipa-client-install.1.gz
 %{_mandir}/man1/ipa-client-automount.1.gz
+%{_mandir}/man1/ipa-certupdate.1.gz
 %{_mandir}/man1/ipa-join.1.gz
 %{_mandir}/man5/default.conf.5.gz
 
-%if ! %{ONLY_CLIENT}
 %files admintools
 %defattr(-,root,root,-)
 %doc COPYING README Contributors.txt
 %{_bindir}/ipa
 %config %{_sysconfdir}/bash_completion.d
 %{_mandir}/man1/ipa.1.gz
-%endif # ONLY_CLIENT
 
 %files python -f %{gettext_domain}.lang
 %defattr(-,root,root,-)
 %doc COPYING README Contributors.txt
 %dir %{python_sitelib}/ipapython
-%dir %{python_sitelib}/ipapython/platform
-%dir %{python_sitelib}/ipapython/platform/base
-%dir %{python_sitelib}/ipapython/platform/fedora16
-%dir %{python_sitelib}/ipapython/platform/fedora18
-%dir %{python_sitelib}/ipapython/platform/redhat
 %{python_sitelib}/ipapython/*.py*
-%{python_sitelib}/ipapython/platform/*.py*
-%{python_sitelib}/ipapython/platform/base/*.py*
-%{python_sitelib}/ipapython/platform/fedora16/*.py*
-%{python_sitelib}/ipapython/platform/fedora18/*.py*
-%{python_sitelib}/ipapython/platform/redhat/*.py*
+# RHEL spec file only: DELETED: Disable DNSSEC support
 %dir %{python_sitelib}/ipalib
 %{python_sitelib}/ipalib/*
+%dir %{python_sitelib}/ipaplatform
+%{python_sitelib}/ipaplatform/*
 %attr(0644,root,root) %{python_sitearch}/default_encoding_utf8.so
+# RHEL spec file only: DELETED: Disable DNSSEC support
 %{python_sitelib}/ipapython-*.egg-info
 %{python_sitelib}/freeipa-*.egg-info
+%{python_sitelib}/ipaplatform-*.egg-info
 %{python_sitearch}/python_default_encoding-*.egg-info
+# RHEL spec file only: DELETED: Disable DNSSEC support
 %dir %attr(0755,root,root) %{_sysconfdir}/ipa/
 %ghost %attr(0644,root,apache) %config(noreplace) %{_sysconfdir}/ipa/default.conf
 %ghost %attr(0644,root,apache) %config(noreplace) %{_sysconfdir}/ipa/ca.crt
+%dir %attr(0755,root,root) %{_sysconfdir}/ipa/nssdb
+%dir %attr(0755,root,root) %{_sysconfdir}/ipa/dnssec
+%ghost %config(noreplace) %{_sysconfdir}/ipa/nssdb/cert8.db
+%ghost %config(noreplace) %{_sysconfdir}/ipa/nssdb/key3.db
+%ghost %config(noreplace) %{_sysconfdir}/ipa/nssdb/secmod.db
+%ghost %config(noreplace) %{_sysconfdir}/ipa/nssdb/pwdfile.txt
+%ghost %config(noreplace) %{_sysconfdir}/pki/ca-trust/source/ipa.p11-kit
+
+# RHEL spec file only: DELETED: Do not build tests
 
 %changelog
-* Tue Dec  2 2014 Johnny Hughes <johnny@centos.org> 3.3.3-28.el7_0.centos.3
-- remove Subscription Manager requirement
+* Thu Jan 29 2015 Martin Kosek <mkosek@redhat.com> 4.1.0-18
+- Fix ipa-pwd-extop global configuration caching (#1187342)
+- group-detach does not add correct objectclasses (#1187540)
 
-* Mon Nov 10 2014 CentOS Sources <bugs@centos.org> - 3.3.3-28.el7.centos.3
-- Roll in CentOS Branding
+* Tue Jan 27 2015 Jan Cholasta <jcholast@redhat.com> - 4.1.0-17
+- Wrong directories created on full restore (#1186398)
+- ipa-restore crashes if replica is unreachable (#1186396)
+- idoverrideuser-add option --sshpubkey does not work (#1185410)
 
-* Fri Sep 19 2014 Jan Cholasta <jcholast@redhat.com> - 3.3.3-28.3
-- Add one missing patch for #1144031
+* Wed Jan 21 2015 Jan Cholasta <jcholast@redhat.com> - 4.1.0-16
+- PassSync does not sync passwords due to missing ACIs (#1181093)
+- ipa-replica-manage list does not list synced domain (#1181010)
+- Do not assume certmonger is running in httpinstance (#1181767)
+- ipa-replica-manage disconnect fails without password (#1183279)
+- Put LDIF files to their original location in ipa-restore (#1175277)
+- DUA profile not available anonymously (#1184149)
+- IPA replica missing data after master upgraded (#1176995)
 
-* Fri Sep 19 2014 Jan Cholasta <jcholast@redhat.com> - 3.3.3-28.2
-- Implement a fallback for situation where no closest server available during
-  trust setup (#1143779)
-- trust-add should not be run with DCs without PDC role (#1144030)
-- Improve handling of forest trust domains when establishing a cross-forest
-  trust (#1144031)
+* Wed Jan 14 2015 Jan Cholasta <jcholast@redhat.com> - 4.1.0-15
+- Re-add accidentally removed patches for #1170695 and #1164896
 
-* Thu Aug 14 2014 Martin Kosek <mkosek@redhat.com> - 3.3.3-28.1
+* Wed Jan 14 2015 Jan Cholasta <jcholast@redhat.com> - 4.1.0-14
+- IPA Replicate creation fails with error "Update failed! Status: [10 Total
+  update abortedLDAP error: Referral]" (#1166265)
+- running ipa-server-install --setup-dns results in a crash (#1072502)
+- DNS zones are not migrated into forward zones if 4.0+ replica is added
+  (#1175384)
+- gid is overridden by uid in default trust view (#1168904)
+- When migrating warn user if compat is enabled (#1177133)
+- Clean up debug log for trust-add (#1168376)
+- No error message thrown on restore(full kind) on replica from full backup
+  taken on master (#1175287)
+- ipa-restore proceed even IPA not configured (#1175326)
+- Data replication not working as expected after data restore from full backup
+  (#1175277)
+- IPA externally signed CA cert expiration warning missing from log (#1178128)
+- ipa-upgradeconfig fails in CA-less installs (#1181767)
+- IPA certs fail to autorenew simultaneouly (#1173207)
+- More validation required on ipa-restore's options (#1176034)
+
+* Wed Dec 17 2014 Jan Cholasta <jcholast@redhat.com> - 4.1.0-13
+- Expand the token auth/sync windows (#919228)
+- Access is not rejected for disabled domain (#1172598)
+- krb5kdc crash in ldap_pvt_search (#1170695)
+- RHEL7.1 IPA server httpd avc denials after upgrade (#1164896)
+
+* Wed Dec 10 2014 Jan Cholasta <jcholast@redhat.com> - 4.1.0-12
+- RHEL7.1 ipa-cacert-manage renewed certificate from MS ADCS not compatible
+  (#1169591)
+- CLI doesn't show SSHFP records with SHA256 added via nsupdate (regression)
+  (#1172578)
+
+* Tue Dec  9 2014 Jan Cholasta <jcholast@redhat.com> - 4.1.0-11
+- Throw zonemgr error message before installation proceeds (#1163849)
+- Winsync: Setup is broken due to incorrect import of certificate (#1169867)
+- Enable last token deletion when password auth type is configured (#919228)
+- ipa-otp-lasttoken loads all user's tokens on every mod/del (#1166641)
+- add --hosts and --hostgroup options to allow/retrieve keytab methods
+  (#1007367)
+- Extend host-show to add the view attribute in set of default attributes
+  (#1168916)
+- Prefer TCP connections to UDP in krb5 clients (#919228)
+- [WebUI] Not able to unprovisioning service in IPA 4.1 (#1168214)
+- webui: increase notification duration (#1171089)
+- RHEL7.1 ipa automatic CA cert renewal stuck in submitting state (#1166931)
+- RHEL7.1 ipa-cacert-manage cannot change external to self-signed ca cert
+  (#1170003)
+- Improve validation of --instance and --backend options in ipa-restore
+  (#951581)
+- RHEL7.1 ipa replica unable to replicate to rhel6 master (#1167964)
+- Disable TLS 1.2 in nss.conf until mod_nss supports it (#1156466)
+
+* Wed Nov 26 2014 Jan Cholasta <jcholast@redhat.com> - 4.1.0-10
+- Use NSS protocol range API to set available TLS protocols (#1156466)
+
+* Tue Nov 25 2014 Jan Cholasta <jcholast@redhat.com> - 4.1.0-9
+- schema update on RHEL-6.6 using latest copy-schema-to-ca.py from RHEL-7.1
+  build fails (#1167196)
+- Investigate & fix Coverity defects in IPA DS/KDC plugins (#1160756)
+- "ipa trust-add ... " cmd says : (Trust status: Established and verified)
+  while in the logs we see "WERR_ACCESS_DENIED" during verification step.
+  (#1144121)
+- POODLE: force using safe ciphers (non-SSLv3) in IPA client and server
+  (#1156466)
+- Add support/hooks for a one-time password system like SecureID in IPA
+  (#919228)
+- Tracebacks with latest build for --zonemgr cli option (#1167270)
+- ID Views: Support migration from the sync solution to the trust solution
+  (#891984)
+
+* Mon Nov 24 2014 Jan Cholasta <jcholast@redhat.com> - 4.1.0-8
+- Improve otptoken help messages (#919228)
+- Ensure users exist when assigning tokens to them (#919228)
+- Enable QR code display by default in otptoken-add (#919228)
+- Show warning instead of error if CA did not start (#1158410)
+- CVE-2014-7850 freeipa: XSS flaw can be used to escalate privileges (#1165774)
+- Traceback when adding zone with long name (#1164859)
+- Backup & Restore mechanism (#951581)
+- ignoring user attributes in migrate-ds does not work if uppercase characters
+  are returned by ldap (#1159816)
+- Allow ipa-getkeytab to optionally fetch existing keys (#1007367)
+- Failure when installing on dual stacked system with external ca (#1128380)
+- ipa-server should keep backup of CS.cfg (#1059135)
+- Tracebacks with latest build for --zonemgr cli option (#1167270)
+- webui: use domain name instead of domain SID in idrange adder dialog
+  (#891984)
+- webui: normalize idview tab labels (#891984)
+
+* Wed Nov 19 2014 Jan Cholasta <jcholast@redhat.com> - 4.1.0-7
+- ipa-csreplica-manage connect fails (#1157735)
+- error message which is not understandable when IDNA2003 characters are
+  present in --zonemgr (#1163849)
+- Fix warning message should not contain CLI commands (#1114013)
+- Renewing the CA signing certificate does not extend its validity period end
+  (#1163498)
+- RHEL7.1 ipa-server-install --uninstall Could not set SELinux booleans for
+  httpd (#1159330)
+
+* Thu Nov 13 2014 Jan Cholasta <jcholast@redhat.com> - 4.1.0-6
+- Fix: DNS installer adds invalid zonemgr email (#1056202)
+- ipaplatform: Use the dirsrv service, not target (#951581)
+- Fix: DNS policy upgrade raises asertion error (#1161128)
+- Fix upgrade referint plugin (#1161128)
+- Upgrade: fix trusts objectclass violationi (#1161128)
+- group-add doesn't accept gid parameter (#1149124)
+
+* Tue Nov 11 2014 Jan Cholasta <jcholast@redhat.com> - 4.1.0-5
+- Update slapi-nis dependency to pull 0.54-2 (#891984)
+- ipa-restore: Don't crash if AD trust is not installed (#951581)
+- Prohibit setting --rid-base for ranges of ipa-trust-ad-posix type (#1138791)
+- Trust setting not restored for CA cert with ipa-restore command (#1159011)
+- ipa-server-install fails when restarting named (#1162340)
+
+* Thu Nov 06 2014 Jan Cholasta <jcholast@redhat.com> - 4.1.0-4
+- Update Requires on pki-ca to 10.1.2-4 (#1129558)
+- build: increase java stack size for all arches
+- Add ipaSshPubkey and gidNumber to the ACI to read ID user overrides (#891984)
+- Fix dns zonemgr validation regression (#1056202)
+- Handle profile changes in dogtag-ipa-ca-renew-agent (#886645)
+- Do not wait for new CA certificate to appear in LDAP in ipa-certupdate
+  (#886645)
+- Add bind-dyndb-ldap working dir to IPA specfile
+- Fail if certmonger can't see new CA certificate in LDAP in ipa-cacert-manage
+  (#886645)
+- Investigate & fix Coverity defects in IPA DS/KDC plugins (#1160756)
+- Deadlock in schema compat plugin (#1161131)
+- ipactl stop should stop dirsrv last (#1161129)
+- Upgrade 3.3.5 to 4.1 failed (#1161128)
+- CVE-2014-7828 freeipa: password not required when OTP in use (#1160877)
+
+* Wed Oct 22 2014 Jan Cholasta <jcholast@redhat.com> - 4.1.0-3
+- Do not check if port 8443 is available in step 2 of external CA install
+  (#1129481)
+
+* Wed Oct 22 2014 Jan Cholasta <jcholast@redhat.com> - 4.1.0-2
+- Update Requires on selinux-policy to 3.13.1-4
+
+* Tue Oct 21 2014 Jan Cholasta <jcholast@redhat.com> - 4.1.0-1
+- Update to upstream 4.1.0 (#1109726)
+
+* Mon Sep 29 2014 Jan Cholasta <jcholast@redhat.com> - 4.1.0-0.1.alpha1
+- Update to upstream 4.1.0 Alpha 1 (#1109726)
+
+* Fri Sep 26 2014 Petr Vobornik <pvoborni@redhat.com> - 4.0.3-3
+- Add redhat-access-plugin-ipa dependency
+
+* Thu Sep 25 2014 Jan Cholasta <jcholast@redhat.com> - 4.0.3-2
+- Re-enable otptoken_yubikey plugin
+
+* Mon Sep 15 2014 Jan Cholasta <jcholast@redhat.com> - 4.0.3-1
+- Update to upstream 4.0.3 (#1109726)
+
+* Thu Aug 14 2014 Martin Kosek <mkosek@redhat.com> - 3.3.3-29
 - Server installation fails using external signed certificates with
-  "IndexError: list index out of range" (#1130031)
+  "IndexError: list index out of range" (#1111320)
 - Add rhino to BuildRequires to fix Web UI build error
 
 * Tue Apr  1 2014 Martin Kosek <mkosek@redhat.com> - 3.3.3-28
@@ -1304,7 +1626,7 @@ fi
 - Rebuilt for glibc bug#747377
 
 * Wed Oct 19 2011 Alexander Bokovoy <abokovoy@redhat.com> - 2.1.3-4
-- clean up spec 
+- clean up spec
 - Depend on sssd >= 1.6.2 for better user experience
 
 * Tue Oct 18 2011 Alexander Bokovoy <abokovoy@redhat.com> - 2.1.3-3

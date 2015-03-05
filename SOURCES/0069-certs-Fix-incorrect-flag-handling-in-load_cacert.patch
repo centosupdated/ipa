@@ -1,0 +1,62 @@
+From 9c9050a11a14f548fe2f0f0746c686a8ccc09488 Mon Sep 17 00:00:00 2001
+From: Tomas Babej <tbabej@redhat.com>
+Date: Tue, 2 Dec 2014 13:13:51 +0100
+Subject: [PATCH] certs: Fix incorrect flag handling in load_cacert
+
+For CA certificates that are not certificates of IPA CA, we incorrectly
+set the trust flags to ",,", regardless what the actual trust_flags
+parameter was passed.
+
+Make the load_cacert method respect trust_flags and make it a required
+argument.
+
+https://fedorahosted.org/freeipa/ticket/4779
+
+Reviewed-By: Jan Cholasta <jcholast@redhat.com>
+---
+ ipaserver/install/certs.py      | 6 ++----
+ ipaserver/install/dsinstance.py | 2 +-
+ 2 files changed, 3 insertions(+), 5 deletions(-)
+
+diff --git a/ipaserver/install/certs.py b/ipaserver/install/certs.py
+index 5399a0fa566c6f7df81a9d1e347f6ac99e5188c9..7292cbbe3574f57d32daa6f1e310669486fa5eff 100644
+--- a/ipaserver/install/certs.py
++++ b/ipaserver/install/certs.py
+@@ -238,7 +238,7 @@ class CertDB(object):
+                          "-k", self.passwd_fname])
+             self.set_perms(self.pk12_fname)
+ 
+-    def load_cacert(self, cacert_fname, trust_flags='C,,'):
++    def load_cacert(self, cacert_fname, trust_flags):
+         """
+         Load all the certificates from a given file. It is assumed that
+         this file creates CA certificates.
+@@ -255,11 +255,9 @@ class CertDB(object):
+                 (rdn, subject_dn) = get_cert_nickname(cert)
+                 if subject_dn == ca_dn:
+                     nick = get_ca_nickname(self.realm)
+-                    tf = trust_flags
+                 else:
+                     nick = str(subject_dn)
+-                    tf = ',,'
+-                self.nssdb.add_cert(cert, nick, tf, pem=True)
++                self.nssdb.add_cert(cert, nick, trust_flags, pem=True)
+             except RuntimeError:
+                 break
+ 
+diff --git a/ipaserver/install/dsinstance.py b/ipaserver/install/dsinstance.py
+index da535347117166e6cb445b0ebf14ad71787f72ba..860ad992ea94b8275fdfd1b4435607375c1d3d80 100644
+--- a/ipaserver/install/dsinstance.py
++++ b/ipaserver/install/dsinstance.py
+@@ -841,7 +841,7 @@ class DsInstance(service.Service):
+         certdb.cacert_name = cacert_name
+         status = True
+         try:
+-            certdb.load_cacert(cacert_fname)
++            certdb.load_cacert(cacert_fname, 'C,,')
+         except ipautil.CalledProcessError, e:
+             root_logger.critical("Error importing CA cert file named [%s]: %s" %
+                                          (cacert_fname, str(e)))
+-- 
+2.1.0
+

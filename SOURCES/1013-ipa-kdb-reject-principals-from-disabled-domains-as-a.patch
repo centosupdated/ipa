@@ -1,0 +1,27 @@
+From 50b420b5f8ec1c4a6696b387ee5f3378dd0257bc Mon Sep 17 00:00:00 2001
+From: Alexander Bokovoy <abokovoy@redhat.com>
+Date: Wed, 10 Dec 2014 14:59:38 +0200
+Subject: [PATCH] ipa-kdb: reject principals from disabled domains as a KDC
+ policy
+
+Fixes https://fedorahosted.org/freeipa/ticket/4788
+---
+ daemons/ipa-kdb/ipa_kdb_mspac.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/daemons/ipa-kdb/ipa_kdb_mspac.c b/daemons/ipa-kdb/ipa_kdb_mspac.c
+index a4500070760e83994c8155a12ee6414b5ebee9e0..e3215db4ea11632dce8f039fc6b89c4a09acd87a 100644
+--- a/daemons/ipa-kdb/ipa_kdb_mspac.c
++++ b/daemons/ipa-kdb/ipa_kdb_mspac.c
+@@ -1375,7 +1375,7 @@ static krb5_error_code filter_logon_info(krb5_context context,
+                                    &domain->parent->sid_blacklist_incoming[k], true);
+             if (result) {
+                 filter_logon_info_log_message(info->info->info3.base.domain_sid);
+-                return EINVAL;
++                return KRB5KDC_ERR_POLICY;
+             }
+         }
+     }
+-- 
+2.1.0
+

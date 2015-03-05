@@ -1,13 +1,13 @@
-From e7dcef627095e38ce29a5f446c08a55ee88fc893 Mon Sep 17 00:00:00 2001
+From c86d432ab449d86860ad6436684caa2af30da99f Mon Sep 17 00:00:00 2001
 From: Martin Kosek <mkosek@redhat.com>
 Date: Wed, 22 May 2013 09:59:12 +0200
-Subject: [PATCH 1003/1006] Remove pkinit references from tool man pages
+Subject: [PATCH] Remove pkinit references from tool man pages
 
 ---
- install/tools/man/ipa-replica-install.1 | 3 ---
- install/tools/man/ipa-replica-prepare.1 | 9 ---------
- install/tools/man/ipa-server-install.1  | 9 ---------
- 3 files changed, 21 deletions(-)
+ install/tools/man/ipa-replica-install.1 |  3 ---
+ install/tools/man/ipa-replica-prepare.1 | 12 ------------
+ install/tools/man/ipa-server-install.1  | 12 ------------
+ 3 files changed, 27 deletions(-)
 
 diff --git a/install/tools/man/ipa-replica-install.1 b/install/tools/man/ipa-replica-install.1
 index b7a55cb748dfd5536d86e1b2634df34fd43f319b..993606d83c8117b47b73bb13ac1e7431ba03f369 100644
@@ -24,29 +24,38 @@ index b7a55cb748dfd5536d86e1b2634df34fd43f319b..993606d83c8117b47b73bb13ac1e7431
  Skip check for updated CA DS schema on the remote master
  
 diff --git a/install/tools/man/ipa-replica-prepare.1 b/install/tools/man/ipa-replica-prepare.1
-index 8e1e60a25628432bf380e7af1d2d2dac9abf8c8a..88c30757b38cfdfec36dce85e995d419dd05c17b 100644
+index a0d47c9add145b8840065f64b79443ade504d9db..7931b71ed6fceab059a51496d9289ce25eb86b4e 100644
 --- a/install/tools/man/ipa-replica-prepare.1
 +++ b/install/tools/man/ipa-replica-prepare.1
-@@ -41,18 +41,12 @@ PKCS#12 file containing the Directory Server SSL Certificate and Private Key
- \fB\-\-http_pkcs12\fR=\fIFILE\fR
- PKCS#12 file containing the Apache Server SSL Certificate and Private Key
+@@ -41,27 +41,18 @@ File containing the Directory Server SSL certificate and private key. The files
+ \fB\-\-http\-cert\-file\fR=\fIFILE\fR
+ File containing the Apache Server SSL certificate and private key. The files are accepted in PEM and DER certificate, PKCS#7 certificate chain, PKCS#8 and raw private key and PKCS#12 formats. This option may be used multiple times.
  .TP
--\fB\-\-pkinit_pkcs12\fR=\fIFILE\fR
--PKCS#12 file containing the Kerberos KDC Certificate and Private Key
+-\fB\-\-pkinit\-cert\-file\fR=\fIFILE\fR
+-File containing the Kerberos KDC SSL certificate and private key. The files are accepted in PEM and DER certificate, PKCS#7 certificate chain, PKCS#8 and raw private key and PKCS#12 formats. This option may be used multiple times.
 -.TP
- \fB\-\-dirsrv_pin\fR=\fIDIRSRV_PIN\fR
- The password of the Directory Server PKCS#12 file
+ \fB\-\-dirsrv\-pin\fR=\fIPIN\fR
+ The password to unlock the Directory Server private key
  .TP
- \fB\-\-http_pin\fR=\fIHTTP_PIN\fR
- The password of the Apache Server PKCS#12 file
+ \fB\-\-http\-pin\fR=\fIPIN\fR
+ The password to unlock the Apache Server private key
  .TP
--\fB\-\-pkinit_pin\fR=\fIPKINIT_PIN\fR
--The password of the Kerberos KDC PKCS#12 file
+-\fB\-\-pkinit\-pin\fR=\fIPIN\fR
+-The password to unlock the Kerberos KDC private key
+-.TP
+ \fB\-\-dirsrv\-cert\-name\fR=\fINAME\fR
+ Name of the Directory Server SSL certificate to install
+ .TP
+ \fB\-\-http\-cert\-name\fR=\fINAME\fR
+ Name of the Apache Server SSL certificate to install
+ .TP
+-\fB\-\-pkinit\-cert\-name\fR=\fINAME\fR
+-Name of the Kerberos KDC SSL certificate to install
 -.TP
  \fB\-p\fR \fIDM_PASSWORD\fR, \fB\-\-password\fR=\fIDM_PASSWORD\fR
  Directory Manager (existing master) password
  .TP
-@@ -68,9 +62,6 @@ Do not create reverse DNS zone
+@@ -77,9 +68,6 @@ Do not create reverse DNS zone
  \fB\-\-ca\fR=\fICA_FILE\fR
  Location of CA PKCS#12 file, default /root/cacert.p12
  .TP
@@ -57,37 +66,46 @@ index 8e1e60a25628432bf380e7af1d2d2dac9abf8c8a..88c30757b38cfdfec36dce85e995d419
  Prints info log messages to the output
  .SH "EXIT STATUS"
 diff --git a/install/tools/man/ipa-server-install.1 b/install/tools/man/ipa-server-install.1
-index 59219c14727c5a3062d06d5ef02eb0eebdc9c4f2..409dcf24beb6c53a9908437738fbbe3c90078367 100644
+index e5c9c319b95268af091287a7be14df6a2d06a6e0..7343f323e5447c028bba36564172524690059342 100644
 --- a/install/tools/man/ipa-server-install.1
 +++ b/install/tools/man/ipa-server-install.1
-@@ -93,27 +93,18 @@ PEM file containing a certificate signed by the external CA. Must be given with
- \fB\-\-external_ca_file\fR=\fIFILE\fR
- PEM file containing the external CA chain
+@@ -93,36 +93,24 @@ Type of the external CA. Possible values are "generic", "ms-cs". Default value i
+ \fB\-\-external\-cert\-file\fR=\fIFILE\fR
+ File containing the IPA CA certificate and the external CA certificate chain. The file is accepted in PEM and DER certificate and PKCS#7 certificate chain formats. This option may be used multiple times.
  .TP
 -\fB\-\-no\-pkinit\fR
 -Disables pkinit setup steps
 -.TP
- \fB\-\-dirsrv_pkcs12\fR=\fIFILE\fR
- PKCS#12 file containing the Directory Server SSL Certificate
+ \fB\-\-dirsrv\-cert\-file\fR=\fIFILE\fR
+ File containing the Directory Server SSL certificate and private key. The files are accepted in PEM and DER certificate, PKCS#7 certificate chain, PKCS#8 and raw private key and PKCS#12 formats. This option may be used multiple times.
  .TP
- \fB\-\-http_pkcs12\fR=\fIFILE\fR
- PKCS#12 file containing the Apache Server SSL Certificate
+ \fB\-\-http\-cert\-file\fR=\fIFILE\fR
+ File containing the Apache Server SSL certificate and private key. The files are accepted in PEM and DER certificate, PKCS#7 certificate chain, PKCS#8 and raw private key and PKCS#12 formats. This option may be used multiple times.
  .TP
--\fB\-\-pkinit_pkcs12\fR=\fIFILE\fR
--PKCS#12 file containing the Kerberos KDC SSL certificate
+-\fB\-\-pkinit\-cert\-file\fR=\fIFILE\fR
+-File containing the Kerberos KDC SSL certificate and private key. The files are accepted in PEM and DER certificate, PKCS#7 certificate chain, PKCS#8 and raw private key and PKCS#12 formats. This option may be used multiple times.
 -.TP
- \fB\-\-dirsrv_pin\fR=\fIDIRSRV_PIN\fR
- The password of the Directory Server PKCS#12 file
+ \fB\-\-dirsrv\-pin\fR=\fIPIN\fR
+ The password to unlock the Directory Server private key
  .TP
- \fB\-\-http_pin\fR=\fIHTTP_PIN\fR
- The password of the Apache Server PKCS#12 file
+ \fB\-\-http\-pin\fR=\fIPIN\fR
+ The password to unlock the Apache Server private key
  .TP
--\fB\-\-pkinit_pin\fR=\fIPKINIT_PIN\fR
--The password of the Kerberos KDC PKCS#12 file
+-\fB\-\-pkinit\-pin\fR=\fIPIN\fR
+-The password to unlock the Kerberos KDC private key
 -.TP
- \fB\-\-subject\fR=\fISUBJECT\fR
- The certificate subject base (default O=REALM.NAME)
- 
+ \fB\-\-dirsrv\-cert\-name\fR=\fINAME\fR
+ Name of the Directory Server SSL certificate to install
+ .TP
+ \fB\-\-http\-cert\-name\fR=\fINAME\fR
+ Name of the Apache Server SSL certificate to install
+ .TP
+-\fB\-\-pkinit\-cert\-name\fR=\fINAME\fR
+-Name of the Kerberos KDC SSL certificate to install
+-.TP
+ \fB\-\-ca\-cert\-file\fR=\fIFILE\fR
+ File containing the CA certificate of the CA which issued the Directory Server, Apache Server and Kerberos KDC certificates. The file is accepted in PEM and DER certificate and PKCS#7 certificate chain formats. This option may be used multiple times. Use this option if the CA certificate is not present in the certificate files.
+ .TP
 -- 
-1.8.3.1
+1.9.3
 

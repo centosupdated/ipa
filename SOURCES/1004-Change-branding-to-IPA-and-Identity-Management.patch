@@ -1,13 +1,13 @@
-From 8f1aaebb76015f92601d012a4ce1d8da27a1c90c Mon Sep 17 00:00:00 2001
+From 7e7a531e1b503c6fe5e4ac0389591c546071411b Mon Sep 17 00:00:00 2001
 From: Martin Kosek <mkosek@redhat.com>
-Date: Thu, 18 Jul 2013 08:48:29 +0200
-Subject: [PATCH 1004/1006] Change branding to IPA and Identity Management
+Date: Fri, 5 Sep 2014 11:46:59 +0200
+Subject: [PATCH] Change branding to IPA and Identity Management
 
 ---
- install/html/browserconfig.html            | 2 +-
- install/html/ssbrowser.html                | 2 +-
- install/html/unauthorized.html             | 2 +-
- install/migration/error.html               | 2 +-
+ install/html/browserconfig.html            | 4 ++--
+ install/html/ssbrowser.html                | 4 ++--
+ install/html/unauthorized.html             | 4 ++--
+ install/migration/error.html               | 4 ++--
  install/migration/index.html               | 2 +-
  install/migration/invalid.html             | 2 +-
  install/tools/ipa-adtrust-install          | 6 +++---
@@ -24,6 +24,7 @@ Subject: [PATCH 1004/1006] Change branding to IPA and Identity Management
  install/tools/man/ipa-ldap-updater.1       | 2 +-
  install/tools/man/ipa-managed-entries.1    | 2 +-
  install/tools/man/ipa-nis-manage.1         | 2 +-
+ install/tools/man/ipa-otptoken-import.1    | 2 +-
  install/tools/man/ipa-replica-conncheck.1  | 2 +-
  install/tools/man/ipa-replica-install.1    | 2 +-
  install/tools/man/ipa-replica-manage.1     | 2 +-
@@ -33,19 +34,21 @@ Subject: [PATCH 1004/1006] Change branding to IPA and Identity Management
  install/tools/man/ipa-server-install.1     | 2 +-
  install/tools/man/ipactl.8                 | 2 +-
  install/ui/index.html                      | 2 +-
- install/ui/login.html                      | 2 +-
- install/ui/logout.html                     | 2 +-
  install/ui/reset_password.html             | 2 +-
+ install/ui/src/freeipa/widgets/App.js      | 2 +-
+ install/ui/sync_otp.html                   | 2 +-
  ipa-client/man/default.conf.5              | 2 +-
  ipa-client/man/ipa-client-automount.1      | 2 +-
  ipa-client/man/ipa-client-install.1        | 2 +-
- ipa-client/man/ipa-getkeytab.1             | 2 +-
+ ipa-client/man/ipa-getkeytab.1             | 4 ++--
  ipa-client/man/ipa-join.1                  | 2 +-
  ipa-client/man/ipa-rmkeytab.1              | 2 +-
- 38 files changed, 41 insertions(+), 41 deletions(-)
+ ipa.1                                      | 2 +-
+ ipaserver/advise/plugins/legacy_clients.py | 8 ++++----
+ 41 files changed, 52 insertions(+), 52 deletions(-)
 
 diff --git a/install/html/browserconfig.html b/install/html/browserconfig.html
-index a7784f75b8dabb19a5658b06a008bc3f4660823d..31508e95521b9c196c102cfda0be94bb25e43cf3 100644
+index d721a4ad2a3b684a4bf45602584fee78f4613360..b0cd570403b1604449887302844c43b1e89b80e2 100644
 --- a/install/html/browserconfig.html
 +++ b/install/html/browserconfig.html
 @@ -2,7 +2,7 @@
@@ -54,11 +57,20 @@ index a7784f75b8dabb19a5658b06a008bc3f4660823d..31508e95521b9c196c102cfda0be94bb
      <meta charset="utf-8">
 -    <title>IPA: Identity Policy Audit</title>
 +    <title>Identity Management</title>
+     <script type="text/javascript" src="../ui/js/libs/loader.js"></script>
+     <script type="text/javascript">
+         (function() {
+@@ -26,7 +26,7 @@
  
-     <link rel="stylesheet" type="text/css" href="../ui/jquery-ui.css" />
-     <link rel="stylesheet" type="text/css" href="../ui/ipa.css" />
+     <nav class="navbar navbar-default navbar-pf" role="navigation">
+     <div class="navbar-header">
+-        <a class="brand" href="../ui/index.html"><img src="../ui/images/header-logo.png" alt="FreeIPA"></a>
++        <a class="brand" href="../ui/index.html"><img src="../ui/images/header-logo.png" alt="Identity Management"></a>
+     </div>
+     </nav>
+ 
 diff --git a/install/html/ssbrowser.html b/install/html/ssbrowser.html
-index 72fd573cf907e7ce3a27a17a2857633480cff9de..9a52a9f4d6920a949c071d58312c3d8177d4a1d6 100644
+index d90103228150a60bd49e91ea8c64891d53d75d7b..d066d9c26694d4f0637bccf5dd4e869db7f6da41 100644
 --- a/install/html/ssbrowser.html
 +++ b/install/html/ssbrowser.html
 @@ -2,7 +2,7 @@
@@ -67,11 +79,20 @@ index 72fd573cf907e7ce3a27a17a2857633480cff9de..9a52a9f4d6920a949c071d58312c3d81
  <meta charset="utf-8">
 -    <title>IPA: Identity Policy Audit</title>
 +    <title>Identity Management</title>
+     <script type="text/javascript" src="../ui/js/libs/loader.js"></script>
+     <script type="text/javascript">
+         (function() {
+@@ -45,7 +45,7 @@
  
-     <link rel="stylesheet" type="text/css" href="../ui/jquery-ui.css" />
-     <link rel="stylesheet" type="text/css" href="../ui/ipa.css" />
+     <nav class="navbar navbar-default navbar-pf" role="navigation">
+     <div class="navbar-header">
+-        <a class="brand" href="../ui/index.html"><img src="../ui/images/header-logo.png" alt="FreeIPA"></a>
++        <a class="brand" href="../ui/index.html"><img src="../ui/images/header-logo.png" alt="Identity Management"></a>
+     </div>
+     </nav>
+ 
 diff --git a/install/html/unauthorized.html b/install/html/unauthorized.html
-index 0fac88b98bc6eebeaa776af8341dfb5fdad4773d..19c7eb19a04530273893156b3a61141a65f29076 100644
+index 0b4414f55e7e2ab242e782b6824c2af7ae9eae59..37f2548591f691c79c0ac29afb9f4213ec5dc31a 100644
 --- a/install/html/unauthorized.html
 +++ b/install/html/unauthorized.html
 @@ -2,7 +2,7 @@
@@ -80,11 +101,20 @@ index 0fac88b98bc6eebeaa776af8341dfb5fdad4773d..19c7eb19a04530273893156b3a61141a
      <meta charset="utf-8">
 -    <title>IPA: Identity Policy Audit</title>
 +    <title>Identity Management</title>
+     <script type="text/javascript" src="../ui/js/libs/loader.js"></script>
+     <script type="text/javascript">
+         (function() {
+@@ -19,7 +19,7 @@
  
-     <script type="text/javascript" src="../ui/js/libs/jquery.js"></script>
+     <nav class="navbar navbar-default navbar-pf" role="navigation">
+     <div class="navbar-header">
+-        <a class="brand" href="../ui/index.html"><img src="../ui/images/header-logo.png" alt="FreeIPA"></a>
++        <a class="brand" href="../ui/index.html"><img src="../ui/images/header-logo.png" alt="Identity Management"></a>
+     </div>
+     </nav>
  
 diff --git a/install/migration/error.html b/install/migration/error.html
-index 9e1e3bd0b27f264534d013e8e526c3cded448c77..333ee1e5030596917a15a5b864719cc2abb374b4 100644
+index 896e56ec63c6eee62cb0b93f4e7fe97d668e703d..c7a4cb41961e181633ddd4f0d41064d8b696782f 100644
 --- a/install/migration/error.html
 +++ b/install/migration/error.html
 @@ -2,7 +2,7 @@
@@ -94,39 +124,48 @@ index 9e1e3bd0b27f264534d013e8e526c3cded448c77..333ee1e5030596917a15a5b864719cc2
 -    <title>IPA: Identity Policy Audit</title>
 +    <title>Identity Management</title>
  
-     <link rel="stylesheet" type="text/css" href="../ui/jquery-ui.css" />
-     <link rel="stylesheet" type="text/css" href="../ui/ipa.css" />
+     <link rel="stylesheet" type="text/css" href="../ui/css/patternfly.css" />
+     <link rel="stylesheet" type="text/css" href="../ui/css/ipa.css" />
+@@ -11,7 +11,7 @@
+ <body class="info-page">
+     <nav class="navbar navbar-default navbar-pf" role="navigation">
+     <div class="navbar-header">
+-        <a class="brand" href="../ui/index.html"><img src="../ui/images/header-logo.png" alt="FreeIPA"></a>
++        <a class="brand" href="../ui/index.html"><img src="../ui/images/header-logo.png" alt="Identity Management"></a>
+     </div>
+     </nav>
+ 
 diff --git a/install/migration/index.html b/install/migration/index.html
-index eb816b35d9f420f8f64ee8a63c443818793e5e59..78c5165f076f77de59f5554bedfe59f4a580a133 100644
+index 302eca263fa62c92d39ad9ccc678cf251a0afc8c..189aa71943ae1a5acfae977c0f74400d7ac4d23b 100644
 --- a/install/migration/index.html
 +++ b/install/migration/index.html
 @@ -2,7 +2,7 @@
- <html>
+ <html class="login-pf">
  <head>
  <meta charset="utf-8">
 -    <title>IPA: Identity Policy Audit</title>
 +    <title>Identity Management</title>
  
-     <link rel="stylesheet" type="text/css" href="../ui/jquery-ui.css" />
-     <link rel="stylesheet" type="text/css" href="../ui/ipa.css" />
+     <link rel="stylesheet" type="text/css" href="../ui/css/patternfly.css" />
+     <link rel="stylesheet" type="text/css" href="../ui/css/ipa.css" />
 diff --git a/install/migration/invalid.html b/install/migration/invalid.html
-index 4f46934066602b5bc52c62ad7006fe4b85ae2a6d..4f4e87a7d9490cab4ac97ed623d1f364d87be909 100644
+index f75b0bdc7d00d54d801ef66f373a09e89ead3251..16c455ca12e922ece1ea49813071fc2db0a22970 100644
 --- a/install/migration/invalid.html
 +++ b/install/migration/invalid.html
 @@ -2,7 +2,7 @@
- <html>
+ <html class="login-pf">
  <head>
  <meta charset="utf-8">
 -    <title>IPA: Identity Policy Audit</title>
 +    <title>Identity Management</title>
  
-     <link rel="stylesheet" type="text/css" href="../ui/jquery-ui.css" />
-     <link rel="stylesheet" type="text/css" href="../ui/ipa.css" />
+     <link rel="stylesheet" type="text/css" href="../ui/css/patternfly.css" />
+     <link rel="stylesheet" type="text/css" href="../ui/css/ipa.css" />
 diff --git a/install/tools/ipa-adtrust-install b/install/tools/ipa-adtrust-install
-index 838f7226bca66f4980c1144d7907bc42fcd31a22..bcf90a621ff052715951ed494d29c4d89742a458 100755
+index 6e55bbe3e57f1c609398dc571e90cb8677d91a33..2e235262ee1ed3aa084459a243c41a49f79b68fd 100755
 --- a/install/tools/ipa-adtrust-install
 +++ b/install/tools/ipa-adtrust-install
-@@ -225,11 +225,11 @@ def main():
+@@ -227,11 +227,11 @@ def main():
  
      print "=============================================================================="
      print "This program will setup components needed to establish trust to AD domains for"
@@ -140,7 +179,7 @@ index 838f7226bca66f4980c1144d7907bc42fcd31a22..bcf90a621ff052715951ed494d29c4d8
      #TODO:
      #print "  * Add a SID to all users and Posix groups"
      print ""
-@@ -398,7 +398,7 @@ You must make sure these network ports are open:
+@@ -429,7 +429,7 @@ You must make sure these network ports are open:
  \t  * 389: (C)LDAP
  \t  * 445: microsoft-ds
  
@@ -150,11 +189,11 @@ index 838f7226bca66f4980c1144d7907bc42fcd31a22..bcf90a621ff052715951ed494d29c4d8
  the following ports for these servers:
  \tTCP Ports:
 diff --git a/install/tools/ipa-dns-install b/install/tools/ipa-dns-install
-index 275e699ebc824e0eb454ac80089105c5e9ac2146..505f3d5b651c75df4f592f880bf29657c2f6b650 100755
+index 1d4db5f1fdff373bc0af725ee50f1210f3195b7d..cbf3faeef3644870b6978e02c95f67354cc7e61b 100755
 --- a/install/tools/ipa-dns-install
 +++ b/install/tools/ipa-dns-install
-@@ -112,7 +112,7 @@ def main():
-     fstore = sysrestore.FileStore('/var/lib/ipa/sysrestore')
+@@ -97,7 +97,7 @@ def main():
+     fstore = sysrestore.FileStore(paths.SYSRESTORE)
  
      print "=============================================================================="
 -    print "This program will setup DNS for the FreeIPA Server."
@@ -163,10 +202,10 @@ index 275e699ebc824e0eb454ac80089105c5e9ac2146..505f3d5b651c75df4f592f880bf29657
      print "This includes:"
      print "  * Configure DNS (bind)"
 diff --git a/install/tools/ipa-replica-conncheck b/install/tools/ipa-replica-conncheck
-index 583b5d5e75090483ddd9549862de04ea30fe820f..b2d4bc253e334ccce742489b376e29af649bd2e0 100755
+index 22348fc2158e59afc2e1aa51e3d3f51e90b99e39..e26e878c5b82b4e1e8a172a217b3225dcea642c4 100755
 --- a/install/tools/ipa-replica-conncheck
 +++ b/install/tools/ipa-replica-conncheck
-@@ -223,7 +223,7 @@ class PortResponder(threading.Thread):
+@@ -252,7 +252,7 @@ class PortResponder(threading.Thread):
                  ipautil.bind_port_responder(self.port,
                          self.port_type,
                          socket_timeout=self.socket_timeout,
@@ -176,10 +215,10 @@ index 583b5d5e75090483ddd9549862de04ea30fe820f..b2d4bc253e334ccce742489b376e29af
                  pass
              except socket.error, e:
 diff --git a/install/tools/ipa-server-install b/install/tools/ipa-server-install
-index 00aed1953f58c7f7c6a3c9bae8dcab8b8a669b62..fa9e4c47fe961c2296c5491ca19c61cc7869af0b 100755
+index 8f4cf457af54d47dbeda48f24a1b607e61106497..4fd4d8171ab89b805449a6625e9c5ea2d0921fa5 100755
 --- a/install/tools/ipa-server-install
 +++ b/install/tools/ipa-server-install
-@@ -730,7 +730,7 @@ def main():
+@@ -830,7 +830,7 @@ def main():
          external = 0
  
      print "=============================================================================="
@@ -189,7 +228,7 @@ index 00aed1953f58c7f7c6a3c9bae8dcab8b8a669b62..fa9e4c47fe961c2296c5491ca19c61cc
      print "This includes:"
      if setup_ca:
 diff --git a/install/tools/man/ipa-adtrust-install.1 b/install/tools/man/ipa-adtrust-install.1
-index 7f0566e135ce1eec049987ff99e922f76c53177b..3b591a033ee4639b951e15b937249c7890fbf3b6 100644
+index b0aa8ceefc34698329b2a13d3adbcb204f08b3a9..fe22b69ad7730b9c07c0e4cc8f8326b80738fe62 100644
 --- a/install/tools/man/ipa-adtrust-install.1
 +++ b/install/tools/man/ipa-adtrust-install.1
 @@ -16,7 +16,7 @@
@@ -235,7 +274,7 @@ index ff9759ec77d54f32532c4ececfa5081daab9ec15..476f9b534d514b03200369212807fc6d
  ipa\-backup \- Back up an IPA master
  .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipa-ca-install.1 b/install/tools/man/ipa-ca-install.1
-index 13ef43a80aa16afad8b7432ef2bce361e45d1fb8..0a6977dbf9780182f0d86564575433002ab50b71 100644
+index aa186987a15b5203607ac76e63751f01811c4bd7..c110db03ff48fd80b4dc70cf9d1c32d53d58b57b 100644
 --- a/install/tools/man/ipa-ca-install.1
 +++ b/install/tools/man/ipa-ca-install.1
 @@ -16,7 +16,7 @@
@@ -245,7 +284,7 @@ index 13ef43a80aa16afad8b7432ef2bce361e45d1fb8..0a6977dbf9780182f0d8656457543300
 -.TH "ipa-ca-install" "1" "Jun 17 2011" "FreeIPA" "FreeIPA Manual Pages"
 +.TH "ipa-ca-install" "1" "Jun 17 2011" "IPA" "IPA Manual Pages"
  .SH "NAME"
- ipa\-ca\-install \- Install a CA on a replica
+ ipa\-ca\-install \- Install a CA on a server
  .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipa-compat-manage.1 b/install/tools/man/ipa-compat-manage.1
 index f22b1743e31c3b07132acfcfdd8600544f9ace6c..26470331a127af9445c4473525434c237e23dbcf 100644
@@ -261,7 +300,7 @@ index f22b1743e31c3b07132acfcfdd8600544f9ace6c..26470331a127af9445c4473525434c23
  ipa\-compat\-manage \- Enables or disables the schema compatibility plugin
  .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipa-csreplica-manage.1 b/install/tools/man/ipa-csreplica-manage.1
-index ddb28da414ee12f4a8d09032b8b7346b2d3a06ea..ee1a030ace8dce345e66f42b37d2621d954083d9 100644
+index 3164ea60d67db99445dac168fad967cb48be428e..bdf70302e1743d0d94c0acad7e83b5a16026c643 100644
 --- a/install/tools/man/ipa-csreplica-manage.1
 +++ b/install/tools/man/ipa-csreplica-manage.1
 @@ -16,7 +16,7 @@
@@ -274,7 +313,7 @@ index ddb28da414ee12f4a8d09032b8b7346b2d3a06ea..ee1a030ace8dce345e66f42b37d2621d
  ipa\-csreplica\-manage \- Manage an IPA CS replica
  .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipa-dns-install.1 b/install/tools/man/ipa-dns-install.1
-index b0bdca94f4aea4a17fecc3362a92a9885bbafed0..68789506c11857190273d2ea67ce299517e3d338 100644
+index bde30cadba9b8b461f5373b734c3edf2faf9d0af..0e12918e5d906f0606e7fb6e19f2da25c91e2a3c 100644
 --- a/install/tools/man/ipa-dns-install.1
 +++ b/install/tools/man/ipa-dns-install.1
 @@ -16,7 +16,7 @@
@@ -287,7 +326,7 @@ index b0bdca94f4aea4a17fecc3362a92a9885bbafed0..68789506c11857190273d2ea67ce2995
  ipa\-dns\-install \- Add DNS as a service to an IPA server
  .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipa-ldap-updater.1 b/install/tools/man/ipa-ldap-updater.1
-index 37e200f520218150af4e1be63fc442131f908e27..23b8dc8177c85e351eae30a27e6001780ad267bb 100644
+index 79cc316501512879fa39ba4c15fd898b976eb25e..6d819cb531372e58c81eeb7e01ebfb9bb574169b 100644
 --- a/install/tools/man/ipa-ldap-updater.1
 +++ b/install/tools/man/ipa-ldap-updater.1
 @@ -16,7 +16,7 @@
@@ -325,6 +364,19 @@ index fa02cfc76fa6bd076ebddde702036fa0b36f1413..e25f53eddca6cf1da1b631c1bf4ae275
  .SH "NAME"
  ipa\-nis\-manage \- Enables or disables the NIS listener plugin
  .SH "SYNOPSIS"
+diff --git a/install/tools/man/ipa-otptoken-import.1 b/install/tools/man/ipa-otptoken-import.1
+index 920a08ca2c2f996d6281483f5c65bac6b412d6d5..fe91040fabd1cad7c395aafd6afc68ed816a1951 100644
+--- a/install/tools/man/ipa-otptoken-import.1
++++ b/install/tools/man/ipa-otptoken-import.1
+@@ -16,7 +16,7 @@
+ .\"
+ .\" Author: Nathaniel McCallum <npmccallum@redhat.com>
+ .\"
+-.TH "ipa-otptoken-import" "1" "Jun 12 2014" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-otptoken-import" "1" "Jun 12 2014" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-otptoken\-import \- Imports OTP tokens from RFC 6030 XML file
+ .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipa-replica-conncheck.1 b/install/tools/man/ipa-replica-conncheck.1
 index 566322cf035bbb51d1ba8b14166a1b61375015da..7f220de96cc03a1f883f585740a82bff062f0ce9 100644
 --- a/install/tools/man/ipa-replica-conncheck.1
@@ -352,7 +404,7 @@ index 993606d83c8117b47b73bb13ac1e7431ba03f369..4452c807d963a4a501eeb802f1d96e57
  ipa\-replica\-install \- Create an IPA replica
  .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipa-replica-manage.1 b/install/tools/man/ipa-replica-manage.1
-index a981c72f59e23024110e0d9e8331cd50cbb22130..8703caa2baaf83211a5e64e4cd724c42a78a835f 100644
+index 8a7c78f39eeb6c7902ed99e7bed37e32eb0e92dc..2c162928dc7fa1567703019e2722a1c63914876d 100644
 --- a/install/tools/man/ipa-replica-manage.1
 +++ b/install/tools/man/ipa-replica-manage.1
 @@ -16,7 +16,7 @@
@@ -365,7 +417,7 @@ index a981c72f59e23024110e0d9e8331cd50cbb22130..8703caa2baaf83211a5e64e4cd724c42
  ipa\-replica\-manage \- Manage an IPA replica
  .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipa-replica-prepare.1 b/install/tools/man/ipa-replica-prepare.1
-index 88c30757b38cfdfec36dce85e995d419dd05c17b..24b6464d1683f23c1a95c952a27b8a92adfbf385 100644
+index 7931b71ed6fceab059a51496d9289ce25eb86b4e..fd07aa55c3d107378733d0eb3c1a6f0467182d2a 100644
 --- a/install/tools/man/ipa-replica-prepare.1
 +++ b/install/tools/man/ipa-replica-prepare.1
 @@ -16,7 +16,7 @@
@@ -391,7 +443,7 @@ index 31734b259524e4b07312a4009184e725aafc3728..689dc133fc4f526bffac0458b0c5c25f
  ipa\-restore \- Restore an IPA master
  .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipa-server-certinstall.1 b/install/tools/man/ipa-server-certinstall.1
-index ab293cf0fdcb2fb231c39f2a32eaa62842a94a94..023971db661d4c0bee495d14bd226534b50559c2 100644
+index d23bbd490e2b0454b8fb908e22f33c7a611c8874..d87b6bc16cfbea8f260d2767bf20eaac3562b050 100644
 --- a/install/tools/man/ipa-server-certinstall.1
 +++ b/install/tools/man/ipa-server-certinstall.1
 @@ -16,7 +16,7 @@
@@ -404,7 +456,7 @@ index ab293cf0fdcb2fb231c39f2a32eaa62842a94a94..023971db661d4c0bee495d14bd226534
  ipa\-server\-certinstall \- Install new SSL server certificates
  .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipa-server-install.1 b/install/tools/man/ipa-server-install.1
-index 409dcf24beb6c53a9908437738fbbe3c90078367..807e1b38201c504b601a21751798a332d257e819 100644
+index 7343f323e5447c028bba36564172524690059342..1389f80f2e13f382b08b5b718b2d7eb46d3ff58e 100644
 --- a/install/tools/man/ipa-server-install.1
 +++ b/install/tools/man/ipa-server-install.1
 @@ -16,7 +16,7 @@
@@ -417,7 +469,7 @@ index 409dcf24beb6c53a9908437738fbbe3c90078367..807e1b38201c504b601a21751798a332
  ipa\-server\-install \- Configure an IPA server
  .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipactl.8 b/install/tools/man/ipactl.8
-index 05be8e0e29f792ad2a2159ca3f8f38624a42ffa4..b9e4700858c7490298bac58c092fe97d2c6d3a19 100644
+index 5a1fd27ad6cb88877589173709c6cf0afa357fe1..0e6e339cef0a97c27b9e992a5082b2e47f00e7bd 100644
 --- a/install/tools/man/ipactl.8
 +++ b/install/tools/man/ipactl.8
 @@ -16,7 +16,7 @@
@@ -430,59 +482,59 @@ index 05be8e0e29f792ad2a2159ca3f8f38624a42ffa4..b9e4700858c7490298bac58c092fe97d
  ipactl \- IPA Server Control Interface
  .SH "SYNOPSIS"
 diff --git a/install/ui/index.html b/install/ui/index.html
-index 75ff829970a42c6efa0f62a61bf922d07fb779a5..7a71f815496a6651850d7076015f30c6df281fed 100644
+index ce9859074d52dd67a13afe823f2b0860eb9db8af..1ed43b0ca940d0ed8369e59cecac57cd236d8e58 100644
 --- a/install/ui/index.html
 +++ b/install/ui/index.html
 @@ -2,7 +2,7 @@
  <html>
  <head>
- <meta charset="utf-8">
--    <title>IPA: Identity Policy Audit</title>
-+    <title>Identity Management</title>
- 
- 
-     <link rel="stylesheet" type="text/css" href="jquery-ui.css" />
-diff --git a/install/ui/login.html b/install/ui/login.html
-index 5545e8834a38fd24a6f0debf263a56402be42dbc..7b4d13962790e6b9457727424c37b41879a3404a 100644
---- a/install/ui/login.html
-+++ b/install/ui/login.html
-@@ -2,7 +2,7 @@
- <html>
- <head>
      <meta charset="utf-8">
 -    <title>IPA: Identity Policy Audit</title>
 +    <title>Identity Management</title>
  
-     <link rel="stylesheet" type="text/css" href="ipa.css" />
- 
-diff --git a/install/ui/logout.html b/install/ui/logout.html
-index e356d2a5f9b59f0b516825fb039eaa4210dc5d98..80740069c9c3b3fa1b5ccbcf64487b4f1ab4a2cd 100644
---- a/install/ui/logout.html
-+++ b/install/ui/logout.html
-@@ -2,7 +2,7 @@
- <html>
- <head>
-     <meta charset="utf-8">
--    <title>IPA: Identity Policy Audit</title>
-+    <title>Identity Management</title>
- 
-     <link rel="stylesheet" type="text/css" href="ipa.css" />
- 
+     <!--[if IE]>
+     <meta id="ie-detector">
 diff --git a/install/ui/reset_password.html b/install/ui/reset_password.html
-index 4dbbb7aacd52fe4ab787a8db73ca780225a98307..2d9c7aa7e704fa76ad5e1a93672626ad71b78568 100644
+index ec09bbfafc1670df4bdb082c4f337be1ea81213f..998d796b7c1e6b8d3eb2e5273a897e99f1f56ca7 100644
 --- a/install/ui/reset_password.html
 +++ b/install/ui/reset_password.html
 @@ -2,7 +2,7 @@
+ <html class="login-pf">
+ <head>
+     <meta charset="utf-8">
+-    <title>IPA: Identity Policy Audit</title>
++    <title>Identity Management</title>
+     <script type="text/javascript" src="js/libs/loader.js"></script>
+     <script type="text/javascript">
+         (function() {
+diff --git a/install/ui/src/freeipa/widgets/App.js b/install/ui/src/freeipa/widgets/App.js
+index b70b14a94eadc3788ed6c31132476e53986b3e77..164b499e7ef43508af7a1c423ed9ab9f30217c16 100644
+--- a/install/ui/src/freeipa/widgets/App.js
++++ b/install/ui/src/freeipa/widgets/App.js
+@@ -188,7 +188,7 @@ define(['dojo/_base/declare',
+ 
+             construct.create('img', {
+                 src: 'images/header-logo.png',
+-                alt: 'FreeIPA' // TODO: replace with configuration value
++                alt: 'Identity Management' // TODO: replace with configuration value
+             }, this.brand_node);
+ 
+             return this.brand_node;
+diff --git a/install/ui/sync_otp.html b/install/ui/sync_otp.html
+index 5814b6c578c250d253c8eabeff7a787f1b24f10b..36a51ca62899790da3b8788fcd8a32ffc7407375 100644
+--- a/install/ui/sync_otp.html
++++ b/install/ui/sync_otp.html
+@@ -2,7 +2,7 @@
  <html>
  <head>
      <meta charset="utf-8">
 -    <title>IPA: Identity Policy Audit</title>
 +    <title>Identity Management</title>
  
-     <link rel="stylesheet" type="text/css" href="ipa.css" />
- 
+     <!--[if IE]>
+     <meta id="ie-detector">
 diff --git a/ipa-client/man/default.conf.5 b/ipa-client/man/default.conf.5
-index 9e87bb7c8b0b2767b590e0b920a752f83a2fde51..315f15d75ecb10a30690adb41fa12837ca32a6c6 100644
+index dbc8a5b4647439de4de7c01152d098eb0561e236..65dd5b1c233b664a853ee44fcc3c3f89b143be65 100644
 --- a/ipa-client/man/default.conf.5
 +++ b/ipa-client/man/default.conf.5
 @@ -16,7 +16,7 @@
@@ -508,7 +560,7 @@ index 5b60503f1304d0a0b03a8862708ba126c50c7eff..2e6f78aa659e90f879f66431c4e52e30
  ipa\-client\-automount \- Configure automount and NFS for IPA
  .SH "SYNOPSIS"
 diff --git a/ipa-client/man/ipa-client-install.1 b/ipa-client/man/ipa-client-install.1
-index bb19041b13622e3384fb800fca60b7b6f695e8f0..17b0666232d95e84692a7ecba7cd7b7e6117b2e7 100644
+index 726a6c133132dd2e3ba2fde43d8a2ec0549bfcef..400be7a4baadd455a370e00bca05ac4f445efbe7 100644
 --- a/ipa-client/man/ipa-client-install.1
 +++ b/ipa-client/man/ipa-client-install.1
 @@ -16,7 +16,7 @@
@@ -521,7 +573,7 @@ index bb19041b13622e3384fb800fca60b7b6f695e8f0..17b0666232d95e84692a7ecba7cd7b7e
  ipa\-client\-install \- Configure an IPA client
  .SH "SYNOPSIS"
 diff --git a/ipa-client/man/ipa-getkeytab.1 b/ipa-client/man/ipa-getkeytab.1
-index ce62d9d09df07401a4d067e9247035ca6f957b83..07f0f05b604a6bf50f6149e1d3699d4643013b82 100644
+index bb84ad8f2b29f0753d48f480fc571ed6122ba539..349da64c82cfc53549ef666074e89d83a24d74e0 100644
 --- a/ipa-client/man/ipa-getkeytab.1
 +++ b/ipa-client/man/ipa-getkeytab.1
 @@ -17,7 +17,7 @@
@@ -533,8 +585,17 @@ index ce62d9d09df07401a4d067e9247035ca6f957b83..07f0f05b604a6bf50f6149e1d3699d46
  .SH "NAME"
  ipa\-getkeytab \- Get a keytab for a Kerberos principal
  .SH "SYNOPSIS"
+@@ -99,7 +99,7 @@ The LDAP password to use when not binding with Kerberos.
+ \fB\-r\fR
+ Retrieve mode. Retrieve an existing key from the server instead of generating a
+ new one. This is incompatibile with the \-\-password option, and will work only
+-against a FreeIPA server more recent than version 3.3. The user requesting the
++against a IPA server more recent than version 3.3. The user requesting the
+ keytab must have access to the keys for this operation to succeed.
+ .SH "EXAMPLES"
+ Add and retrieve a keytab for the NFS service principal on
 diff --git a/ipa-client/man/ipa-join.1 b/ipa-client/man/ipa-join.1
-index 5dd4004b36c096bbccf1cd966e3f189fa2e356ca..86272b6409b8966348969e998848fac5039193db 100644
+index d881607842bb0227c2da863bd1674db01530e910..30b667558ba3105cf320896ef40b0661a18066f5 100644
 --- a/ipa-client/man/ipa-join.1
 +++ b/ipa-client/man/ipa-join.1
 @@ -16,7 +16,7 @@
@@ -559,6 +620,59 @@ index 4f4fcee2665c105c5cdab5f964e3295bea4b7997..84d8abd548b873213d165fe5fb012ec0
  .SH "NAME"
  ipa\-rmkeytab \- Remove a kerberos principal from a keytab
  .SH "SYNOPSIS"
+diff --git a/ipa.1 b/ipa.1
+index ec7e5da7077a41095fdaa75babb1b680f3522f7f..f53e815d26e5a3f4843a220012240a775387195e 100644
+--- a/ipa.1
++++ b/ipa.1
+@@ -16,7 +16,7 @@
+ .\"
+ .\" Author: Pavel Zuna <pzuna@redhat.com>
+ .\"
+-.TH "ipa" "1" "Jan 24 2012" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa" "1" "Jan 24 2012" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa \- IPA command\-line interface
+ .SH "SYNOPSIS"
+diff --git a/ipaserver/advise/plugins/legacy_clients.py b/ipaserver/advise/plugins/legacy_clients.py
+index 6d17f7ecaa5d022190a9f8983e3ea6ab9a66f694..7d5efe14ee70abd4e09eaddfacb23ca54d065c75 100644
+--- a/ipaserver/advise/plugins/legacy_clients.py
++++ b/ipaserver/advise/plugins/legacy_clients.py
+@@ -85,7 +85,7 @@ class config_redhat_sssd_before_1_9(config_base_legacy_client):
+     Legacy client configuration for Red Hat based systems, using SSSD.
+     """
+     description = ('Instructions for configuring a system with an old version '
+-                   'of SSSD (1.5-1.8) as a FreeIPA client. This set of '
++                   'of SSSD (1.5-1.8) as a IPA client. This set of '
+                    'instructions is targeted for platforms that include '
+                    'the authconfig utility, which are all Red Hat based '
+                    'platforms.')
+@@ -122,7 +122,7 @@ class config_generic_linux_sssd_before_1_9(config_base_legacy_client):
+     using SSSD.
+     """
+     description = ('Instructions for configuring a system with an old version '
+-                   'of SSSD (1.5-1.8) as a FreeIPA client. This set of '
++                   'of SSSD (1.5-1.8) as a IPA client. This set of '
+                    'instructions is targeted for linux systems that do not '
+                    'include the authconfig utility.')
+ 
+@@ -179,7 +179,7 @@ class config_redhat_nss_pam_ldapd(config_base_legacy_client):
+     using nss-pam-ldapd.
+     """
+     description = ('Instructions for configuring a system with nss-pam-ldapd '
+-                   'as a FreeIPA client. This set of instructions is targeted '
++                   'as a IPA client. This set of instructions is targeted '
+                    'for platforms that include the authconfig utility, which '
+                    'are all Red Hat based platforms.')
+ 
+@@ -352,7 +352,7 @@ class config_redhat_nss_ldap(config_base_legacy_client):
+     using nss-ldap.
+     """
+     description = ('Instructions for configuring a system with nss-ldap '
+-                   'as a FreeIPA client. This set of instructions is targeted '
++                   'as a IPA client. This set of instructions is targeted '
+                    'for platforms that include the authconfig utility, which '
+                    'are all Red Hat based platforms.')
+ 
 -- 
-1.8.3.1
+2.1.0
 

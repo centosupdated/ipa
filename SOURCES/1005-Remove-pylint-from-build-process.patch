@@ -1,7 +1,7 @@
-From d48ef24f108af76f950fc67cd728d5eeee1221c4 Mon Sep 17 00:00:00 2001
+From c920c528ba53161a8186b914da9f93b8cb5176fc Mon Sep 17 00:00:00 2001
 From: Martin Kosek <mkosek@redhat.com>
-Date: Wed, 22 May 2013 10:52:32 +0200
-Subject: [PATCH 1005/1006] Remove pylint from build process
+Date: Fri, 5 Sep 2014 11:48:20 +0200
+Subject: [PATCH] Remove pylint from build process
 
 pylint is not present in RHEL-7.0.
 ---
@@ -9,10 +9,10 @@ pylint is not present in RHEL-7.0.
  1 file changed, 4 deletions(-)
 
 diff --git a/Makefile b/Makefile
-index 484144fd6f2dfb905abfc96621fc03b306d2f230..0718367cd78e070e160d50f28006ded580be78cf 100644
+index 8fd0c60e392d720f47c8ee7c4b674727dc5eb789..29dc07c64b8e88caaa11764557af34fd53139274 100644
 --- a/Makefile
 +++ b/Makefile
-@@ -46,9 +46,6 @@ IPA_RPM_RELEASE=$(shell cat RELEASE)
+@@ -48,9 +48,6 @@ IPA_RPM_RELEASE=$(shell cat RELEASE)
  LIBDIR ?= /usr/lib
  
  DEVELOPER_MODE ?= 0
@@ -20,9 +20,9 @@ index 484144fd6f2dfb905abfc96621fc03b306d2f230..0718367cd78e070e160d50f28006ded5
 -LINT_OPTIONS=--no-fail
 -endif
  
- PYTHON ?= $(shell rpm -E %__python)
+ PYTHON ?= $(shell rpm -E %__python || echo /usr/bin/python2)
  
-@@ -97,7 +94,6 @@ client-dirs:
+@@ -115,7 +112,6 @@ client-dirs:
  	fi
  
  lint: bootstrap-autogen
@@ -31,5 +31,5 @@ index 484144fd6f2dfb905abfc96621fc03b306d2f230..0718367cd78e070e160d50f28006ded5
  
  
 -- 
-1.8.3.1
+2.1.0
 

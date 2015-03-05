@@ -1,7 +1,7 @@
-From 62b7d72f65ab8ac90a62486bb170133755764bc7 Mon Sep 17 00:00:00 2001
+From f7996d16d5a424f136d54a7dc190d4e6c5dad628 Mon Sep 17 00:00:00 2001
 From: Martin Kosek <mkosek@redhat.com>
-Date: Wed, 22 May 2013 09:40:39 +0200
-Subject: [PATCH 1002/1006] Remove pkinit plugin
+Date: Fri, 5 Sep 2014 11:26:18 +0200
+Subject: [PATCH] Remove pkinit plugin
 
 This patch completely removes any signs of pkinit in the IPA package. It
 should be used only as addition to the first patch attached to the
@@ -12,15 +12,15 @@ Rebased patch by Jan Zeleny and Rob Crittenden.
 https://fedorahosted.org/freeipa/ticket/616
 ---
  API.txt                  |   5 ---
- ipalib/plugins/pkinit.py | 101 -----------------------------------------------
- 2 files changed, 106 deletions(-)
+ ipalib/plugins/pkinit.py | 105 -----------------------------------------------
+ 2 files changed, 110 deletions(-)
  delete mode 100644 ipalib/plugins/pkinit.py
 
 diff --git a/API.txt b/API.txt
-index 5418f31dc8d936ee629155aff08c05577cf9c4ee..ec5b3c9f6459e048c516a64dbab2396306fa6a72 100644
+index 7949c49f9fb9e3cd7eceb64a05dd8e550eb48f8b..e573a2838777dc564fc8ef16f97b36fe17b67590 100644
 --- a/API.txt
 +++ b/API.txt
-@@ -2336,11 +2336,6 @@ command: ping
+@@ -2895,11 +2895,6 @@ command: ping
  args: 0,1,1
  option: Str('version?', exclude='webui')
  output: Output('summary', (<type 'unicode'>, <type 'NoneType'>), None)
@@ -34,10 +34,10 @@ index 5418f31dc8d936ee629155aff08c05577cf9c4ee..ec5b3c9f6459e048c516a64dbab23963
  option: Flag('all', autofill=True, cli_name='all', default=True, exclude='webui')
 diff --git a/ipalib/plugins/pkinit.py b/ipalib/plugins/pkinit.py
 deleted file mode 100644
-index 981e411df520e175fa88f1de02a4eae36d687ede..0000000000000000000000000000000000000000
+index 5f00b2b46ff94cca7f98876c0171f455c210d778..0000000000000000000000000000000000000000
 --- a/ipalib/plugins/pkinit.py
 +++ /dev/null
-@@ -1,101 +0,0 @@
+@@ -1,105 +0,0 @@
 -# Authors:
 -#   Simo Sorce <ssorce@redhat.com>
 -#
@@ -61,6 +61,7 @@ index 981e411df520e175fa88f1de02a4eae36d687ede..00000000000000000000000000000000
 -from ipalib import Int, Str
 -from ipalib import Object, Command
 -from ipalib import _
+-from ipalib.plugable import Registry
 -from ipapython.dn import DN
 -
 -__doc__ = _("""
@@ -83,6 +84,9 @@ index 981e411df520e175fa88f1de02a4eae36d687ede..00000000000000000000000000000000
 -http://k5wiki.kerberos.org/wiki/Projects/Anonymous_pkinit
 -""")
 -
+-register = Registry()
+-
+-@register()
 -class pkinit(Object):
 -    """
 -    PKINIT Options
@@ -91,7 +95,6 @@ index 981e411df520e175fa88f1de02a4eae36d687ede..00000000000000000000000000000000
 -
 -    label=_('PKINIT')
 -
--api.register(pkinit)
 -
 -def valid_arg(ugettext, action):
 -    """
@@ -104,6 +107,7 @@ index 981e411df520e175fa88f1de02a4eae36d687ede..00000000000000000000000000000000
 -            error=_('Unknown command %s') % action
 -        )
 -
+-@register()
 -class pkinit_anonymous(Command):
 -    __doc__ = _('Enable or Disable Anonymous PKINIT.')
 -
@@ -119,7 +123,7 @@ index 981e411df520e175fa88f1de02a4eae36d687ede..00000000000000000000000000000000
 -        set_lock = False
 -        lock = None
 -
--        (dn, entry_attrs) = ldap.get_entry(self.default_dn, ['nsaccountlock'])
+-        entry_attrs = ldap.get_entry(self.default_dn, ['nsaccountlock'])
 -
 -        if 'nsaccountlock' in entry_attrs:
 -            lock = entry_attrs['nsaccountlock'][0].lower()
@@ -134,11 +138,11 @@ index 981e411df520e175fa88f1de02a4eae36d687ede..00000000000000000000000000000000
 -                lock = 'TRUE'
 -
 -        if set_lock:
--            ldap.update_entry(dn, {'nsaccountlock':lock})
+-            entry_attrs['nsaccountlock'] = lock
+-            ldap.update_entry(entry_attrs)
 -
 -        return dict(result=True)
 -
--api.register(pkinit_anonymous)
 -- 
-1.8.3.1
+2.1.0
 

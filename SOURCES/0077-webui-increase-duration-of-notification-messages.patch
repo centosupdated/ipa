@@ -1,0 +1,30 @@
+From d6f71c1fc95f4d266d15e2f5e516f2947da97a25 Mon Sep 17 00:00:00 2001
+From: Petr Vobornik <pvoborni@redhat.com>
+Date: Fri, 5 Dec 2014 16:21:19 +0100
+Subject: [PATCH] webui: increase duration of notification messages
+
+by 66%
+
+https://fedorahosted.org/freeipa/ticket/4792
+
+Reviewed-By: Martin Basti <mbasti@redhat.com>
+---
+ install/ui/src/freeipa/ipa.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/install/ui/src/freeipa/ipa.js b/install/ui/src/freeipa/ipa.js
+index 137f11e832ff8d0b6dd1b50060f8537c7b117616..a78d1f0638ec5d750b5aee52197c5b04feae3f94 100644
+--- a/install/ui/src/freeipa/ipa.js
++++ b/install/ui/src/freeipa/ipa.js
+@@ -1198,7 +1198,7 @@ IPA.get_succeeded = function(data) {
+  */
+ IPA.config = {
+     default_priority: 500,
+-    message_timeout: 3000, // [ms]
++    message_timeout: 5000, // [ms]
+     message_timeout_length: 50 // [chars]
+ };
+ 
+-- 
+2.1.0
+

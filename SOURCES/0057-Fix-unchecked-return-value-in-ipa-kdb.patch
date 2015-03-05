@@ -1,0 +1,28 @@
+From 253b6378741d4de5ca68fb60351ae22156a96359 Mon Sep 17 00:00:00 2001
+From: Jan Cholasta <jcholast@redhat.com>
+Date: Mon, 10 Nov 2014 18:10:27 +0000
+Subject: [PATCH] Fix unchecked return value in ipa-kdb
+
+https://fedorahosted.org/freeipa/ticket/4713
+
+Reviewed-By: Alexander Bokovoy <abokovoy@redhat.com>
+---
+ daemons/ipa-kdb/ipa_kdb_mspac.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/daemons/ipa-kdb/ipa_kdb_mspac.c b/daemons/ipa-kdb/ipa_kdb_mspac.c
+index c8f6c76fb5b3bc7d47ec8a1551579d53d226027e..a4500070760e83994c8155a12ee6414b5ebee9e0 100644
+--- a/daemons/ipa-kdb/ipa_kdb_mspac.c
++++ b/daemons/ipa-kdb/ipa_kdb_mspac.c
+@@ -2070,7 +2070,7 @@ krb5_error_code ipadb_sign_authdata(krb5_context context,
+                             krb5_princ_component(context, ks_client_princ, 1)->length,
+                             ipactx->kdc_hostname, strlen(ipactx->kdc_hostname),
+                             NULL, NULL, &result) == 0) {
+-                kerr = ipadb_reinit_mspac(ipactx, true);
++                (void)ipadb_reinit_mspac(ipactx, true);
+             }
+         }
+ 
+-- 
+2.1.0
+
