@@ -174,6 +174,7 @@ Patch1010:      1010-Disable-DNSSEC-support.patch
 Patch1011:      1011-Disable-TLS-1.2-in-nss.conf-until-mod_nss-supports-i.patch
 Patch1012:      1012-Expand-the-token-auth-sync-windows.patch
 Patch1013:      1013-ipa-kdb-reject-principals-from-disabled-domains-as-a.patch
+Patch1014:      ipa-centos-branding.patch
 # RHEL spec file only: END
 
 %if ! %{ONLY_CLIENT}
@@ -1015,6 +1016,9 @@ fi
 # RHEL spec file only: DELETED: Do not build tests
 
 %changelog
+* Thu Mar 05 2015 CentOS Sources <bugs@centos.org> - 4.1.0-18.el7.centos
+- Roll in CentOS Branding
+
 * Thu Jan 29 2015 Martin Kosek <mkosek@redhat.com> 4.1.0-18
 - Fix ipa-pwd-extop global configuration caching (#1187342)
 - group-detach does not add correct objectclasses (#1187540)
