@@ -289,7 +289,7 @@ Requires: fontawesome-fonts
 Requires: open-sans-fonts
 # RHEL spec file only: DELETED: Disable DNSSEC support
 # RHEL spec file only: START
-Requires: redhat-access-plugin-ipa
+# Requires: redhat-access-plugin-ipa
 # RHEL spec file only: END
 
 Conflicts: %{alt_name}-server
