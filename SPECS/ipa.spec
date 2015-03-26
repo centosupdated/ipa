@@ -189,6 +189,7 @@ Patch1011:      1011-Disable-TLS-1.2-in-nss.conf-until-mod_nss-supports-i.patch
 Patch1012:      1012-Expand-the-token-auth-sync-windows.patch
 Patch1013:      1013-extdom-fix-wrong-realloc-size.patch
 Patch1014:      1014-fix-Makefile.am-for-daemons.patch
+Patch1015:      ipa-centos-branding.patch
 # RHEL spec file only: END
 
 %if ! %{ONLY_CLIENT}
@@ -1033,6 +1034,9 @@ fi
 # RHEL spec file only: DELETED: Do not build tests
 
 %changelog
+* Thu Mar 26 2015 CentOS Sources <bugs@centos.org> - 4.1.0-18.el7.centos.3
+- Roll in CentOS Branding
+
 * Thu Mar 19 2015 Jan Cholasta <jcholast@redhat.com> - 4.1.0-18.3
 - [ipa-python] ipalib.errors.LDAPError: failed to decode certificate:
   (SEC_ERROR_INVALID_ARGS) security library: invalid arguments. (#1194312)
