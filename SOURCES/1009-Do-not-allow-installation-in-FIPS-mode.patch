@@ -1,4 +1,4 @@
-From ec381c10fc6080b1e2594cbee857725c886566d4 Mon Sep 17 00:00:00 2001
+From d99f08c6b205edbbf5df68a088296b5fe029b049 Mon Sep 17 00:00:00 2001
 From: Jan Cholasta <jcholast@redhat.com>
 Date: Tue, 21 Oct 2014 14:56:28 +0200
 Subject: [PATCH] Do not allow installation in FIPS mode
@@ -61,10 +61,10 @@ index b1b0b6e26fa97cdc953c86eee22e160782b57379..56d24b0dab1770d23348f4c60db62bab
      try:
          check_IPA_configuration()
 diff --git a/ipa-client/ipa-install/ipa-client-install b/ipa-client/ipa-install/ipa-client-install
-index 75a1711a7e1fdc9359ad02d55ad94d65af51ea93..53d969ee0b607a4392a008daebaf3befc0785084 100755
+index b7b3d05b6b6d1c9635084e0c01aa7443bb559db2..82ac1d4db8bf969ba72113bc2802879fea5dcb01 100755
 --- a/ipa-client/ipa-install/ipa-client-install
 +++ b/ipa-client/ipa-install/ipa-client-install
-@@ -2865,6 +2865,10 @@ def main():
+@@ -2874,6 +2874,10 @@ def main():
  
      if not os.getegid() == 0:
          sys.exit("\nYou must be root to run ipa-client-install.\n")

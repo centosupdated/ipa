@@ -1,0 +1,25 @@
+From a19a8e4174560ca6c7a23aa821c14713415b4c5d Mon Sep 17 00:00:00 2001
+From: Sumit Bose <sbose@redhat.com>
+Date: Wed, 4 Mar 2015 17:53:08 +0100
+Subject: [PATCH] extdom: fix memory leak
+
+Reviewed-By: Alexander Bokovoy <abokovoy@redhat.com>
+---
+ daemons/ipa-slapi-plugins/ipa-extdom-extop/ipa_extdom_extop.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/daemons/ipa-slapi-plugins/ipa-extdom-extop/ipa_extdom_extop.c b/daemons/ipa-slapi-plugins/ipa-extdom-extop/ipa_extdom_extop.c
+index 1ea0c1320accc66235d6f1a41055de434aeacab7..dc7785877fc321ddaa5b6967d1c1b06cb454bbbf 100644
+--- a/daemons/ipa-slapi-plugins/ipa-extdom-extop/ipa_extdom_extop.c
++++ b/daemons/ipa-slapi-plugins/ipa-extdom-extop/ipa_extdom_extop.c
+@@ -154,6 +154,7 @@ done:
+         LOG("%s", err_msg);
+     }
+     slapi_send_ldap_result(pb, rc, NULL, err_msg, 0, NULL);
++    ber_bvfree(ret_val);
+     return SLAPI_PLUGIN_EXTENDED_SENT_RESULT;
+ }
+ 
+-- 
+2.1.0
+

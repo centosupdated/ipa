@@ -1,4 +1,4 @@
-From 80cae5f5ea38528caab01efae9100659e2ebb86e Mon Sep 17 00:00:00 2001
+From a19cb9b5477901efc08c00c122f08e3d5ed126ff Mon Sep 17 00:00:00 2001
 From: Jan Cholasta <jcholast@redhat.com>
 Date: Tue, 21 Oct 2014 14:25:50 +0200
 Subject: [PATCH] Disable DNSSEC support
@@ -373,10 +373,10 @@ index cd50edeecb055c71831fad806afde43c2779cdf8..cf85f58c26510fcd105b54126152a504
  
      if any(named_conf_changes):
 diff --git a/ipalib/plugins/dns.py b/ipalib/plugins/dns.py
-index 34afc189866993481229bb68a5edd77e0a4eaff3..d01dde31ad37f7d7aa4044de77704f4d560f0d30 100644
+index ea4c212b42631e8513a13d2a7f5a859b2176376b..60129f8b873fad1d3552ca749068f36db41108e9 100644
 --- a/ipalib/plugins/dns.py
 +++ b/ipalib/plugins/dns.py
-@@ -2362,7 +2362,9 @@ class dnszone(DNSZoneBase):
+@@ -2389,7 +2389,9 @@ class dnszone(DNSZoneBase):
              if options['idnssecinlinesigning'] is True:
                  messages.add_message(options['version'], result,
                      messages.DNSSECWarning(

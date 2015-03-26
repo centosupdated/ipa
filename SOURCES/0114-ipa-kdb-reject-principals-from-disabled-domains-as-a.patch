@@ -1,10 +1,13 @@
-From 50b420b5f8ec1c4a6696b387ee5f3378dd0257bc Mon Sep 17 00:00:00 2001
+From b46e3a309e8aa9a629037afb6ca7972d98e943e9 Mon Sep 17 00:00:00 2001
 From: Alexander Bokovoy <abokovoy@redhat.com>
 Date: Wed, 10 Dec 2014 14:59:38 +0200
 Subject: [PATCH] ipa-kdb: reject principals from disabled domains as a KDC
  policy
 
 Fixes https://fedorahosted.org/freeipa/ticket/4788
+
+Reviewed-By: Sumit Bose <sbose@redhat.com>
+Reviewed-By: Simo Sorce <ssorce@redhat.com>
 ---
  daemons/ipa-kdb/ipa_kdb_mspac.c | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)

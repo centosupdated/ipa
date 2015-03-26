@@ -32,7 +32,7 @@
 
 Name:           ipa
 Version:        4.1.0
-Release:        18%{?dist}
+Release:        18%{?dist}.3
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
@@ -40,10 +40,10 @@ License:        GPLv3+
 URL:            http://www.freeipa.org/
 Source0:        http://www.freeipa.org/downloads/src/freeipa-%{VERSION}.tar.gz
 # RHEL spec file only: START: Change branding to IPA and Identity-Management
-#Source1:        header-logo.png
-#Source2:        login-screen-background.jpg
-#Source3:        login-screen-logo.png
-#Source4:        product-name.png
+Source1:        header-logo.png
+Source2:        login-screen-background.jpg
+Source3:        login-screen-logo.png
+Source4:        product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity-Management
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
@@ -160,6 +160,20 @@ Patch0109:      0109-Do-not-crash-when-replica-is-unreachable-in-ipa-rest.patch
 Patch0110:      0110-idviews-Allow-setting-ssh-public-key-on-ipauseroverr.patch
 Patch0111:      0111-Fix-ipa-pwd-extop-global-configuration-caching.patch
 Patch0112:      0112-group-detach-does-not-add-correct-objectclasses.patch
+Patch0113:      0113-Always-return-absolute-idnsname-in-dnszone-commands.patch
+Patch0114:      0114-ipa-kdb-reject-principals-from-disabled-domains-as-a.patch
+Patch0115:      0115-ipalib-Make-sure-correct-attribute-name-is-reference.patch
+Patch0116:      0116-Restore-default.conf-and-use-it-to-build-API.patch
+Patch0117:      0117-Limit-deadlocks-between-DS-plugin-DNA-and-slapi-nis.patch
+Patch0118:      0118-Add-configure-check-for-cwrap-libraries.patch
+Patch0119:      0119-extdom-handle-ERANGE-return-code-for-getXXYYY_r-call.patch
+Patch0120:      0120-extdom-make-nss-buffer-configurable.patch
+Patch0121:      0121-extdom-return-LDAP_NO_SUCH_OBJECT-to-the-client.patch
+Patch0122:      0122-extdom-fix-memory-leak.patch
+Patch0123:      0123-certstore-Make-certificate-retrieval-more-robust.patch
+Patch0124:      0124-client-install-Do-not-crash-on-invalid-CA-certificat.patch
+Patch0125:      0125-client-Fix-ca_is_enabled-calls.patch
+Patch0126:      0126-upload_cacrt-Fix-empty-cACertificate-in-cn-CAcert.patch
 
 Patch1001:      1001-Hide-pkinit-functionality-from-production-version.patch
 Patch1002:      1002-Remove-pkinit-plugin.patch
@@ -173,8 +187,8 @@ Patch1009:      1009-Do-not-allow-installation-in-FIPS-mode.patch
 Patch1010:      1010-Disable-DNSSEC-support.patch
 Patch1011:      1011-Disable-TLS-1.2-in-nss.conf-until-mod_nss-supports-i.patch
 Patch1012:      1012-Expand-the-token-auth-sync-windows.patch
-Patch1013:      1013-ipa-kdb-reject-principals-from-disabled-domains-as-a.patch
-Patch1014:      ipa-centos-branding.patch
+Patch1013:      1013-extdom-fix-wrong-realloc-size.patch
+Patch1014:      1014-fix-Makefile.am-for-daemons.patch
 # RHEL spec file only: END
 
 %if ! %{ONLY_CLIENT}
@@ -277,6 +291,9 @@ Requires: selinux-policy >= %{selinux_policy_version}
 Requires(post): selinux-policy-base
 Requires: slapi-nis >= 0.54-2
 Requires: pki-ca >= 10.1.2-5
+%if 0%{?rhel}
+Requires: subscription-manager
+%endif
 Requires(preun): python systemd-units
 Requires(postun): python systemd-units
 Requires: python-dns >= 1.11.1-2
@@ -289,7 +306,7 @@ Requires: fontawesome-fonts
 Requires: open-sans-fonts
 # RHEL spec file only: DELETED: Disable DNSSEC support
 # RHEL spec file only: START
-# Requires: redhat-access-plugin-ipa
+Requires: redhat-access-plugin-ipa
 # RHEL spec file only: END
 
 Conflicts: %{alt_name}-server
@@ -463,10 +480,10 @@ for p in %patches ; do
 done
 
 # Red Hat's Identity Management branding
-#cp %SOURCE1 install/ui/images/header-logo.png
-#cp %SOURCE2 install/ui/images/login-screen-background.jpg
-#cp %SOURCE3 install/ui/images/login-screen-logo.png
-#cp %SOURCE4 install/ui/images/product-name.png
+cp %SOURCE1 install/ui/images/header-logo.png
+cp %SOURCE2 install/ui/images/login-screen-background.jpg
+cp %SOURCE3 install/ui/images/login-screen-logo.png
+cp %SOURCE4 install/ui/images/product-name.png
 # RHEL spec file only: END
 
 %build
@@ -492,6 +509,9 @@ rm -f ipaserver/install/opendnssecinstance.py
 make version-update
 cd ipa-client; ../autogen.sh --prefix=%{_usr} --sysconfdir=%{_sysconfdir} --localstatedir=%{_localstatedir} --libdir=%{_libdir} --mandir=%{_mandir}; cd ..
 %if ! %{ONLY_CLIENT}
+# RHEL SPEC file only: START: Force re-generation of the makefiles
+find daemons -name Makefile.in |egrep -v '(libotp|lockout|otp-counter|lasttoken)'|xargs rm -f
+# RHEL SPEC file only: END: Force re-generation of the makefiles
 cd daemons; ../autogen.sh --prefix=%{_usr} --sysconfdir=%{_sysconfdir} --localstatedir=%{_localstatedir} --libdir=%{_libdir} --mandir=%{_mandir} --with-openldap; cd ..
 cd install; ../autogen.sh --prefix=%{_usr} --sysconfdir=%{_sysconfdir} --localstatedir=%{_localstatedir} --libdir=%{_libdir} --mandir=%{_mandir}; cd ..
 %endif # ONLY_CLIENT
@@ -1013,11 +1033,25 @@ fi
 # RHEL spec file only: DELETED: Do not build tests
 
 %changelog
-* Thu Mar 05 2015 CentOS Sources <bugs@centos.org> - 4.1.0-18.el7.centos
-- Roll in CentOS Branding
-- Remove supscription-manager requires
+* Thu Mar 19 2015 Jan Cholasta <jcholast@redhat.com> - 4.1.0-18.3
+- [ipa-python] ipalib.errors.LDAPError: failed to decode certificate:
+  (SEC_ERROR_INVALID_ARGS) security library: invalid arguments. (#1194312)
 
-* Thu Jan 29 2015 Martin Kosek <mkosek@redhat.com> 4.1.0-18
+* Wed Mar 18 2015 Alexander Bokovoy <abokovoy@redhat.com> - 4.1.0-18.2
+- IPA extdom plugin fails when encountering large groups (#1193759)
+- CVE-2015-0283 ipa: slapi-nis: infinite loop in getgrnam_r() and getgrgid_r()
+  (#1202997)
+
+* Thu Mar  5 2015 Jan Cholasta <jcholast@redhat.com> - 4.1.0-18.1
+- "an internal error has occurred" during ipa host-del --updatedns (#1198431)
+- Renamed patch 1013 to 0114, as it was merged upstream
+- Fax number not displayed for user-show when kinit'ed as normal user.
+  (#1198430)
+- Replication agreement with replica not disabled when ipa-restore done without
+  IPA installed (#1199060)
+- Limit deadlocks between DS plugin DNA and slapi-nis (#1199128)
+
+* Thu Jan 29 2015 Martin Kosek <mkosek@redhat.com> - 4.1.0-18
 - Fix ipa-pwd-extop global configuration caching (#1187342)
 - group-detach does not add correct objectclasses (#1187540)
 
