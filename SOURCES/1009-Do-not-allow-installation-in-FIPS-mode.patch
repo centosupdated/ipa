@@ -1,53 +1,21 @@
-From d99f08c6b205edbbf5df68a088296b5fe029b049 Mon Sep 17 00:00:00 2001
+From e5e637ffe268e7a8d6fe893baac181bf1f74ee86 Mon Sep 17 00:00:00 2001
 From: Jan Cholasta <jcholast@redhat.com>
 Date: Tue, 21 Oct 2014 14:56:28 +0200
 Subject: [PATCH] Do not allow installation in FIPS mode
 
 https://bugzilla.redhat.com/show_bug.cgi?id=1131570
 ---
- install/tools/ipa-replica-install         | 5 +++++
- install/tools/ipa-server-install          | 5 +++++
- install/tools/ipactl                      | 6 ++++++
- ipa-client/ipa-install/ipa-client-install | 4 ++++
+ install/tools/ipactl                       | 6 ++++++
+ ipa-client/ipa-install/ipa-client-install  | 4 ++++
+ ipaserver/install/server/install.py        | 5 +++++
+ ipaserver/install/server/replicainstall.py | 5 +++++
  4 files changed, 20 insertions(+)
 
-diff --git a/install/tools/ipa-replica-install b/install/tools/ipa-replica-install
-index d3b520abf635ccc324b74bca31f241960a33d950..70190b718965518803b9767325d58f9526c32f7c 100755
---- a/install/tools/ipa-replica-install
-+++ b/install/tools/ipa-replica-install
-@@ -457,6 +457,11 @@ def main():
-     if os.geteuid() != 0:
-         sys.exit("\nYou must be root to run this script.\n")
- 
-+    if os.path.exists('/proc/sys/crypto/fips_enabled'):
-+        with open('/proc/sys/crypto/fips_enabled', 'r') as f:
-+            if f.read().strip() != '0':
-+                sys.exit("Cannot install IPA server in FIPS mode")
-+
-     standard_logging_setup(log_file_name, debug=options.debug)
-     root_logger.debug('%s was invoked with argument "%s" and options: %s' % (sys.argv[0], filename, safe_options))
-     root_logger.debug('IPA version %s' % version.VENDOR_VERSION)
-diff --git a/install/tools/ipa-server-install b/install/tools/ipa-server-install
-index 4fd4d8171ab89b805449a6625e9c5ea2d0921fa5..3b748aaab37fa8806ebc7a4983ed97cc8243a9c4 100755
---- a/install/tools/ipa-server-install
-+++ b/install/tools/ipa-server-install
-@@ -662,6 +662,11 @@ def main():
-     if os.getegid() != 0:
-         sys.exit("Must be root to set up server")
- 
-+    if os.path.exists('/proc/sys/crypto/fips_enabled'):
-+        with open('/proc/sys/crypto/fips_enabled', 'r') as f:
-+            if f.read().strip() != '0':
-+                sys.exit("Cannot install IPA server in FIPS mode")
-+
-     tasks.check_selinux_status()
- 
-     signal.signal(signal.SIGTERM, signal_handler)
 diff --git a/install/tools/ipactl b/install/tools/ipactl
-index b1b0b6e26fa97cdc953c86eee22e160782b57379..56d24b0dab1770d23348f4c60db62bab3bd508d4 100755
+index acad7ff3771561d5dce530317b65aaf117f153a1..cf906ccbbe5c98013a5f640e90e1f3c9052f19cb 100755
 --- a/install/tools/ipactl
 +++ b/install/tools/ipactl
-@@ -480,6 +480,12 @@ def main():
+@@ -532,6 +532,12 @@ def main():
      elif args[0] != "start" and args[0] != "stop" and args[0] != "restart" and args[0] != "status":
          raise IpactlError("Unrecognized action [" + args[0] + "]", 2)
  
@@ -61,10 +29,10 @@ index b1b0b6e26fa97cdc953c86eee22e160782b57379..56d24b0dab1770d23348f4c60db62bab
      try:
          check_IPA_configuration()
 diff --git a/ipa-client/ipa-install/ipa-client-install b/ipa-client/ipa-install/ipa-client-install
-index b7b3d05b6b6d1c9635084e0c01aa7443bb559db2..82ac1d4db8bf969ba72113bc2802879fea5dcb01 100755
+index 793de4fc950ad73b1d88f9ab4bd5178afc8b813d..37b1547b815cbf08b2e32c6266d073e1635a1c84 100755
 --- a/ipa-client/ipa-install/ipa-client-install
 +++ b/ipa-client/ipa-install/ipa-client-install
-@@ -2874,6 +2874,10 @@ def main():
+@@ -3047,6 +3047,10 @@ def main():
  
      if not os.getegid() == 0:
          sys.exit("\nYou must be root to run ipa-client-install.\n")
@@ -75,6 +43,38 @@ index b7b3d05b6b6d1c9635084e0c01aa7443bb559db2..82ac1d4db8bf969ba72113bc2802879f
      tasks.check_selinux_status()
      logging_setup(options)
      root_logger.debug(
+diff --git a/ipaserver/install/server/install.py b/ipaserver/install/server/install.py
+index f62874f085ee3ae478fc769465fe375abc4465e6..67af71011fe16d17ce1db857a1c99b2125a3590d 100644
+--- a/ipaserver/install/server/install.py
++++ b/ipaserver/install/server/install.py
+@@ -303,6 +303,11 @@ def install_check(installer):
+ 
+     dogtag_constants = dogtag.install_constants
+ 
++    if os.path.exists('/proc/sys/crypto/fips_enabled'):
++        with open('/proc/sys/crypto/fips_enabled', 'r') as f:
++            if f.read().strip() != '0':
++                sys.exit("Cannot install IPA server in FIPS mode")
++
+     tasks.check_selinux_status()
+ 
+     if options.master_password:
+diff --git a/ipaserver/install/server/replicainstall.py b/ipaserver/install/server/replicainstall.py
+index 55c58335c5bbc6993999da4c465e58f4ce3225aa..1994316c1ff066f7e7e615c51ea7157f55a75201 100644
+--- a/ipaserver/install/server/replicainstall.py
++++ b/ipaserver/install/server/replicainstall.py
+@@ -312,6 +312,11 @@ def install_check(installer):
+     options = installer
+     filename = installer.replica_file
+ 
++    if os.path.exists('/proc/sys/crypto/fips_enabled'):
++        with open('/proc/sys/crypto/fips_enabled', 'r') as f:
++            if f.read().strip() != '0':
++                sys.exit("Cannot install IPA server in FIPS mode")
++
+     tasks.check_selinux_status()
+ 
+     client_fstore = sysrestore.FileStore(paths.IPA_CLIENT_SYSRESTORE)
 -- 
-2.1.0
+2.5.1
 

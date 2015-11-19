@@ -1,0 +1,31 @@
+From c6c3ee0658fcda223bd98fed8d696bdb26add4ac Mon Sep 17 00:00:00 2001
+From: Christian Heimes <cheimes@redhat.com>
+Date: Thu, 23 Jul 2015 18:22:19 +0200
+Subject: [PATCH] certprofile-import: improve profile format documentation
+
+The certprofile-import plugin expects a raw Dogtag config file. The XML
+format is not supported. --help gives a hint about the correct file format.
+
+https://fedorahosted.org/freeipa/ticket/5089
+
+Reviewed-By: Fraser Tweedale <ftweedal@redhat.com>
+---
+ ipalib/plugins/certprofile.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/ipalib/plugins/certprofile.py b/ipalib/plugins/certprofile.py
+index b0b76ca8e78f2482b5c08dad21d9161fd4c2c2d0..658fbca3b4eb851eb5a22190c443044f6ceb8491 100644
+--- a/ipalib/plugins/certprofile.py
++++ b/ipalib/plugins/certprofile.py
+@@ -221,7 +221,7 @@ class certprofile_import(LDAPCreate):
+     msg_summary = _('Imported profile "%(value)s"')
+     takes_options = (
+         File('file',
+-            label=_('Filename'),
++            label=_('Filename of a raw profile. The XML format is not supported.'),
+             cli_name='file',
+             flags=('virtual_attribute',),
+         ),
+-- 
+2.4.3
+

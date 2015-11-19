@@ -1,0 +1,27 @@
+From 89b5a01486f8a5200323c753f6ac278d089ba05e Mon Sep 17 00:00:00 2001
+From: Martin Basti <mbasti@redhat.com>
+Date: Tue, 1 Sep 2015 16:24:44 +0200
+Subject: [PATCH] Backup: back up the hosts file
+
+https://fedorahosted.org/freeipa/ticket/5275
+
+Reviewed-By: Martin Babinsky <mbabinsk@redhat.com>
+---
+ ipaserver/install/ipa_backup.py | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/ipaserver/install/ipa_backup.py b/ipaserver/install/ipa_backup.py
+index 0ba44b280dfb7c9d9cbbe2470392c3c98ef35bcc..8df1005a222220a0ece95a3691766ed3cd00a0d9 100644
+--- a/ipaserver/install/ipa_backup.py
++++ b/ipaserver/install/ipa_backup.py
+@@ -178,6 +178,7 @@ class Backup(admintool.AdminTool):
+         paths.DNSSEC_SOFTHSM_PIN_SO,
+         paths.IPA_ODS_EXPORTER_KEYTAB,
+         paths.IPA_DNSKEYSYNCD_KEYTAB,
++        paths.HOSTS,
+     ) + tuple(
+         os.path.join(base, file)
+         for base in (paths.NSS_DB_DIR, paths.IPA_NSSDB_DIR)
+-- 
+2.5.1
+

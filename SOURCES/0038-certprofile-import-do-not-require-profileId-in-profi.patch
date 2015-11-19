@@ -1,0 +1,58 @@
+From ae5939600d367172a1e830c87254d2fc1bb56fe8 Mon Sep 17 00:00:00 2001
+From: Christian Heimes <cheimes@redhat.com>
+Date: Thu, 23 Jul 2015 17:48:56 +0200
+Subject: [PATCH] certprofile-import: do not require profileId in profile data
+
+certprofile-import no longer requires profileId in profile data. Instead
+the profile ID from the command line is taken and added to the profile
+data internally.
+
+If profileId is set in the profile, then it still has to match the CLI
+option.
+
+https://fedorahosted.org/freeipa/ticket/5090
+
+Reviewed-By: Martin Basti <mbasti@redhat.com>
+---
+ ipalib/plugins/certprofile.py | 8 +++++---
+ 1 file changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/ipalib/plugins/certprofile.py b/ipalib/plugins/certprofile.py
+index 5550ed942521dbab2e783fba1570520268f9b378..b0b76ca8e78f2482b5c08dad21d9161fd4c2c2d0 100644
+--- a/ipalib/plugins/certprofile.py
++++ b/ipalib/plugins/certprofile.py
+@@ -11,6 +11,7 @@ from ipalib.plugins.virtual import VirtualCommand
+ from ipalib.plugins.baseldap import (
+     LDAPObject, LDAPSearch, LDAPCreate,
+     LDAPDelete, LDAPUpdate, LDAPRetrieve)
++from ipalib.request import context
+ from ipalib import ngettext
+ from ipalib.text import _
+ from ipapython.version import API_VERSION
+@@ -230,11 +231,12 @@ class certprofile_import(LDAPCreate):
+ 
+     def pre_callback(self, ldap, dn, entry, entry_attrs, *keys, **options):
+         ca_enabled_check()
++        context.profile = options['file']
+ 
+         match = self.PROFILE_ID_PATTERN.search(options['file'])
+         if match is None:
+-            raise errors.ValidationError(name='file',
+-                error=_("Profile ID is not present in profile data"))
++            # no profileId found, use CLI value as profileId.
++            context.profile = u'profileId=%s\n%s' % (keys[0], context.profile)
+         elif keys[0] != match.group(1):
+             raise errors.ValidationError(name='file',
+                 error=_("Profile ID '%(cli_value)s' does not match profile data '%(file_value)s'")
+@@ -250,7 +252,7 @@ class certprofile_import(LDAPCreate):
+         """
+         try:
+             with self.api.Backend.ra_certprofile as profile_api:
+-                profile_api.create_profile(options['file'])
++                profile_api.create_profile(context.profile)
+                 profile_api.enable_profile(keys[0])
+         except:
+             # something went wrong ; delete entry
+-- 
+2.4.3
+

@@ -1,4 +1,4 @@
-From 55cacef4a5b893b59e4d29e5d02a2af7e6c88c7e Mon Sep 17 00:00:00 2001
+From ad9590192b9cb29aaa79cbc003aec1cb1ac6031f Mon Sep 17 00:00:00 2001
 From: Martin Kosek <mkosek@redhat.com>
 Date: Wed, 22 May 2013 11:55:06 +0200
 Subject: [PATCH] Remove i18test from build process
@@ -9,10 +9,10 @@ Required package python-polib is not present in RHEL-7.0.
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/Makefile b/Makefile
-index 29dc07c64b8e88caaa11764557af34fd53139274..8c2237b94183c44bf8aa2aa39fecef252e1860e8 100644
+index 7a91fbe233d588c3c8dda1bff2daf2bdd5e7717c..9bf0a8ab1ea33777e6810a87748fc36a0e199d0a 100644
 --- a/Makefile
 +++ b/Makefile
-@@ -112,7 +112,7 @@ client-dirs:
+@@ -113,7 +113,7 @@ client-dirs:
  	fi
  
  lint: bootstrap-autogen

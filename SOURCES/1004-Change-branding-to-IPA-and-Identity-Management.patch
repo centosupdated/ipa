@@ -1,4 +1,4 @@
-From 7e7a531e1b503c6fe5e4ac0389591c546071411b Mon Sep 17 00:00:00 2001
+From b8aa1e36a06ec183709933e51ef105d7b4a96d6d Mon Sep 17 00:00:00 2001
 From: Martin Kosek <mkosek@redhat.com>
 Date: Fri, 5 Sep 2014 11:46:59 +0200
 Subject: [PATCH] Change branding to IPA and Identity Management
@@ -10,17 +10,17 @@ Subject: [PATCH] Change branding to IPA and Identity Management
  install/migration/error.html               | 4 ++--
  install/migration/index.html               | 2 +-
  install/migration/invalid.html             | 2 +-
- install/tools/ipa-adtrust-install          | 6 +++---
- install/tools/ipa-dns-install              | 2 +-
+ install/tools/ipa-adtrust-install          | 4 ++--
  install/tools/ipa-replica-conncheck        | 2 +-
- install/tools/ipa-server-install           | 2 +-
  install/tools/man/ipa-adtrust-install.1    | 2 +-
  install/tools/man/ipa-advise.1             | 4 ++--
  install/tools/man/ipa-backup.1             | 2 +-
  install/tools/man/ipa-ca-install.1         | 2 +-
+ install/tools/man/ipa-cacert-manage.1      | 2 +-
  install/tools/man/ipa-compat-manage.1      | 2 +-
  install/tools/man/ipa-csreplica-manage.1   | 2 +-
  install/tools/man/ipa-dns-install.1        | 2 +-
+ install/tools/man/ipa-kra-install.1        | 2 +-
  install/tools/man/ipa-ldap-updater.1       | 2 +-
  install/tools/man/ipa-managed-entries.1    | 2 +-
  install/tools/man/ipa-nis-manage.1         | 2 +-
@@ -32,12 +32,14 @@ Subject: [PATCH] Change branding to IPA and Identity Management
  install/tools/man/ipa-restore.1            | 2 +-
  install/tools/man/ipa-server-certinstall.1 | 2 +-
  install/tools/man/ipa-server-install.1     | 2 +-
+ install/tools/man/ipa-server-upgrade.1     | 2 +-
  install/tools/man/ipactl.8                 | 2 +-
  install/ui/index.html                      | 2 +-
  install/ui/reset_password.html             | 2 +-
  install/ui/src/freeipa/widgets/App.js      | 2 +-
  install/ui/sync_otp.html                   | 2 +-
  ipa-client/man/default.conf.5              | 2 +-
+ ipa-client/man/ipa-certupdate.1            | 2 +-
  ipa-client/man/ipa-client-automount.1      | 2 +-
  ipa-client/man/ipa-client-install.1        | 2 +-
  ipa-client/man/ipa-getkeytab.1             | 4 ++--
@@ -45,7 +47,11 @@ Subject: [PATCH] Change branding to IPA and Identity Management
  ipa-client/man/ipa-rmkeytab.1              | 2 +-
  ipa.1                                      | 2 +-
  ipaserver/advise/plugins/legacy_clients.py | 8 ++++----
- 41 files changed, 52 insertions(+), 52 deletions(-)
+ ipaserver/install/dns.py                   | 2 +-
+ ipaserver/install/ipa_kra_install.py       | 2 +-
+ ipaserver/install/server/install.py        | 2 +-
+ ipaserver/install/server/replicainstall.py | 2 +-
+ 47 files changed, 57 insertions(+), 57 deletions(-)
 
 diff --git a/install/html/browserconfig.html b/install/html/browserconfig.html
 index d721a4ad2a3b684a4bf45602584fee78f4613360..b0cd570403b1604449887302844c43b1e89b80e2 100644
@@ -70,7 +76,7 @@ index d721a4ad2a3b684a4bf45602584fee78f4613360..b0cd570403b1604449887302844c43b1
      </nav>
  
 diff --git a/install/html/ssbrowser.html b/install/html/ssbrowser.html
-index d90103228150a60bd49e91ea8c64891d53d75d7b..d066d9c26694d4f0637bccf5dd4e869db7f6da41 100644
+index 685800e16e6e77c70adf905acfca2996513d1e1d..8595f82ead70c8e6b2fcd38e2e290bd126d32e70 100644
 --- a/install/html/ssbrowser.html
 +++ b/install/html/ssbrowser.html
 @@ -2,7 +2,7 @@
@@ -162,10 +168,10 @@ index f75b0bdc7d00d54d801ef66f373a09e89ead3251..16c455ca12e922ece1ea49813071fc2d
      <link rel="stylesheet" type="text/css" href="../ui/css/patternfly.css" />
      <link rel="stylesheet" type="text/css" href="../ui/css/ipa.css" />
 diff --git a/install/tools/ipa-adtrust-install b/install/tools/ipa-adtrust-install
-index 6e55bbe3e57f1c609398dc571e90cb8677d91a33..2e235262ee1ed3aa084459a243c41a49f79b68fd 100755
+index 21e58dd9f25e82429ce8d0c776d1b512c2661809..45b75a36d855ad11a5ac8c0358127a6726ff6ef2 100755
 --- a/install/tools/ipa-adtrust-install
 +++ b/install/tools/ipa-adtrust-install
-@@ -227,11 +227,11 @@ def main():
+@@ -228,11 +228,11 @@ def main():
  
      print "=============================================================================="
      print "This program will setup components needed to establish trust to AD domains for"
@@ -179,28 +185,6 @@ index 6e55bbe3e57f1c609398dc571e90cb8677d91a33..2e235262ee1ed3aa084459a243c41a49
      #TODO:
      #print "  * Add a SID to all users and Posix groups"
      print ""
-@@ -429,7 +429,7 @@ You must make sure these network ports are open:
- \t  * 389: (C)LDAP
- \t  * 445: microsoft-ds
- 
--Additionally you have to make sure the FreeIPA LDAP server is not reachable
-+Additionally you have to make sure the IPA LDAP server is not reachable
- by any domain controller in the Active Directory domain by closing down
- the following ports for these servers:
- \tTCP Ports:
-diff --git a/install/tools/ipa-dns-install b/install/tools/ipa-dns-install
-index 1d4db5f1fdff373bc0af725ee50f1210f3195b7d..cbf3faeef3644870b6978e02c95f67354cc7e61b 100755
---- a/install/tools/ipa-dns-install
-+++ b/install/tools/ipa-dns-install
-@@ -97,7 +97,7 @@ def main():
-     fstore = sysrestore.FileStore(paths.SYSRESTORE)
- 
-     print "=============================================================================="
--    print "This program will setup DNS for the FreeIPA Server."
-+    print "This program will setup DNS for the IPA Server."
-     print ""
-     print "This includes:"
-     print "  * Configure DNS (bind)"
 diff --git a/install/tools/ipa-replica-conncheck b/install/tools/ipa-replica-conncheck
 index 22348fc2158e59afc2e1aa51e3d3f51e90b99e39..e26e878c5b82b4e1e8a172a217b3225dcea642c4 100755
 --- a/install/tools/ipa-replica-conncheck
@@ -214,21 +198,8 @@ index 22348fc2158e59afc2e1aa51e3d3f51e90b99e39..e26e878c5b82b4e1e8a172a217b3225d
              except socket.timeout:
                  pass
              except socket.error, e:
-diff --git a/install/tools/ipa-server-install b/install/tools/ipa-server-install
-index 8f4cf457af54d47dbeda48f24a1b607e61106497..4fd4d8171ab89b805449a6625e9c5ea2d0921fa5 100755
---- a/install/tools/ipa-server-install
-+++ b/install/tools/ipa-server-install
-@@ -830,7 +830,7 @@ def main():
-         external = 0
- 
-     print "=============================================================================="
--    print "This program will set up the FreeIPA Server."
-+    print "This program will set up the IPA Server."
-     print ""
-     print "This includes:"
-     if setup_ca:
 diff --git a/install/tools/man/ipa-adtrust-install.1 b/install/tools/man/ipa-adtrust-install.1
-index b0aa8ceefc34698329b2a13d3adbcb204f08b3a9..fe22b69ad7730b9c07c0e4cc8f8326b80738fe62 100644
+index 2658f1957d1161963bf6af75e5a086a01b95c52f..7639a0b8e94c64180a05777c1cb117c74c49806b 100644
 --- a/install/tools/man/ipa-adtrust-install.1
 +++ b/install/tools/man/ipa-adtrust-install.1
 @@ -16,7 +16,7 @@
@@ -286,6 +257,19 @@ index aa186987a15b5203607ac76e63751f01811c4bd7..c110db03ff48fd80b4dc70cf9d1c32d5
  .SH "NAME"
  ipa\-ca\-install \- Install a CA on a server
  .SH "SYNOPSIS"
+diff --git a/install/tools/man/ipa-cacert-manage.1 b/install/tools/man/ipa-cacert-manage.1
+index 1f37788336048e412eee71757f236c9944860514..0b927716797068ab4f5632292615a43748eee35c 100644
+--- a/install/tools/man/ipa-cacert-manage.1
++++ b/install/tools/man/ipa-cacert-manage.1
+@@ -16,7 +16,7 @@
+ .\"
+ .\" Author: Jan Cholasta <jcholast@redhat.com>
+ .\"
+-.TH "ipa-cacert-manage" "1" "Aug 12 2013" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-cacert-manage" "1" "Aug 12 2013" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-cacert\-manage \- Manage CA certificates in IPA
+ .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipa-compat-manage.1 b/install/tools/man/ipa-compat-manage.1
 index f22b1743e31c3b07132acfcfdd8600544f9ace6c..26470331a127af9445c4473525434c237e23dbcf 100644
 --- a/install/tools/man/ipa-compat-manage.1
@@ -313,7 +297,7 @@ index 3164ea60d67db99445dac168fad967cb48be428e..bdf70302e1743d0d94c0acad7e83b5a1
  ipa\-csreplica\-manage \- Manage an IPA CS replica
  .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipa-dns-install.1 b/install/tools/man/ipa-dns-install.1
-index bde30cadba9b8b461f5373b734c3edf2faf9d0af..0e12918e5d906f0606e7fb6e19f2da25c91e2a3c 100644
+index 23427b1b15ddf21ff1aba5617adab395d2f25112..b05c328e31b8672a22d060bd23d8e8d2a79353ba 100644
 --- a/install/tools/man/ipa-dns-install.1
 +++ b/install/tools/man/ipa-dns-install.1
 @@ -16,7 +16,7 @@
@@ -325,8 +309,21 @@ index bde30cadba9b8b461f5373b734c3edf2faf9d0af..0e12918e5d906f0606e7fb6e19f2da25
  .SH "NAME"
  ipa\-dns\-install \- Add DNS as a service to an IPA server
  .SH "SYNOPSIS"
+diff --git a/install/tools/man/ipa-kra-install.1 b/install/tools/man/ipa-kra-install.1
+index e3133eee188af0b613fca76b51d2f5b4f8d1ba7d..4a34e46fa7e5c7bf65e7cb41c011dc19e751434d 100644
+--- a/install/tools/man/ipa-kra-install.1
++++ b/install/tools/man/ipa-kra-install.1
+@@ -16,7 +16,7 @@
+ .\"
+ .\" Author: Ade Lee <alee@redhat.com>
+ .\"
+-.TH "ipa-kra-install" "1" "Aug 24 2014" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-kra-install" "1" "Aug 24 2014" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-kra\-install \- Install a KRA on a server
+ .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipa-ldap-updater.1 b/install/tools/man/ipa-ldap-updater.1
-index 79cc316501512879fa39ba4c15fd898b976eb25e..6d819cb531372e58c81eeb7e01ebfb9bb574169b 100644
+index 4893802c2f73af177857e61135626753289ce35f..7ead55bd9708ed322083abd6c3cb9e7694850c27 100644
 --- a/install/tools/man/ipa-ldap-updater.1
 +++ b/install/tools/man/ipa-ldap-updater.1
 @@ -16,7 +16,7 @@
@@ -391,7 +388,7 @@ index 566322cf035bbb51d1ba8b14166a1b61375015da..7f220de96cc03a1f883f585740a82bff
  ipa\-replica\-conncheck \- Check a replica\-master network connection before installation
  .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipa-replica-install.1 b/install/tools/man/ipa-replica-install.1
-index 993606d83c8117b47b73bb13ac1e7431ba03f369..4452c807d963a4a501eeb802f1d96e5761e0c0f3 100644
+index ab8a428da4047db4655dbe8b3c5488f1292f8982..e00aae357ad3dc7a97a0b516bf5e005953824d1b 100644
 --- a/install/tools/man/ipa-replica-install.1
 +++ b/install/tools/man/ipa-replica-install.1
 @@ -16,7 +16,7 @@
@@ -404,7 +401,7 @@ index 993606d83c8117b47b73bb13ac1e7431ba03f369..4452c807d963a4a501eeb802f1d96e57
  ipa\-replica\-install \- Create an IPA replica
  .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipa-replica-manage.1 b/install/tools/man/ipa-replica-manage.1
-index 8a7c78f39eeb6c7902ed99e7bed37e32eb0e92dc..2c162928dc7fa1567703019e2722a1c63914876d 100644
+index c09ed362f3143e6e38716e1b3a96e90001a64674..2cdaf59984868c98e02321cf73eed016b4e478a6 100644
 --- a/install/tools/man/ipa-replica-manage.1
 +++ b/install/tools/man/ipa-replica-manage.1
 @@ -16,7 +16,7 @@
@@ -417,7 +414,7 @@ index 8a7c78f39eeb6c7902ed99e7bed37e32eb0e92dc..2c162928dc7fa1567703019e2722a1c6
  ipa\-replica\-manage \- Manage an IPA replica
  .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipa-replica-prepare.1 b/install/tools/man/ipa-replica-prepare.1
-index 7931b71ed6fceab059a51496d9289ce25eb86b4e..fd07aa55c3d107378733d0eb3c1a6f0467182d2a 100644
+index afc5408ef87ec5cf967d00dd21aa848584c7eb1e..fb68af5e1dc311ec7a6aa1e53b616bd3b4273e3f 100644
 --- a/install/tools/man/ipa-replica-prepare.1
 +++ b/install/tools/man/ipa-replica-prepare.1
 @@ -16,7 +16,7 @@
@@ -430,7 +427,7 @@ index 7931b71ed6fceab059a51496d9289ce25eb86b4e..fd07aa55c3d107378733d0eb3c1a6f04
  ipa\-replica\-prepare \- Create an IPA replica file
  .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipa-restore.1 b/install/tools/man/ipa-restore.1
-index 31734b259524e4b07312a4009184e725aafc3728..689dc133fc4f526bffac0458b0c5c25ff5a8f674 100644
+index 5f401818a47b64854c2f25fcab4ebb8f96cd3b9e..80a1e70bff1871678259c8436915420c70d475b1 100644
 --- a/install/tools/man/ipa-restore.1
 +++ b/install/tools/man/ipa-restore.1
 @@ -16,7 +16,7 @@
@@ -456,7 +453,7 @@ index d23bbd490e2b0454b8fb908e22f33c7a611c8874..d87b6bc16cfbea8f260d2767bf20eaac
  ipa\-server\-certinstall \- Install new SSL server certificates
  .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipa-server-install.1 b/install/tools/man/ipa-server-install.1
-index 7343f323e5447c028bba36564172524690059342..1389f80f2e13f382b08b5b718b2d7eb46d3ff58e 100644
+index 3cea9fd66c133a25a611fa72a00d60a279da1b2a..a1fd6ea76926cae8db9ebeb6c92b03b8087eb3a2 100644
 --- a/install/tools/man/ipa-server-install.1
 +++ b/install/tools/man/ipa-server-install.1
 @@ -16,7 +16,7 @@
@@ -468,8 +465,21 @@ index 7343f323e5447c028bba36564172524690059342..1389f80f2e13f382b08b5b718b2d7eb4
  .SH "NAME"
  ipa\-server\-install \- Configure an IPA server
  .SH "SYNOPSIS"
+diff --git a/install/tools/man/ipa-server-upgrade.1 b/install/tools/man/ipa-server-upgrade.1
+index cbbdc590171bff0a88b67bcf1de961fd783ac35c..3db19b0f13da1f5a36bd6e8df23fc916d0401a6d 100644
+--- a/install/tools/man/ipa-server-upgrade.1
++++ b/install/tools/man/ipa-server-upgrade.1
+@@ -2,7 +2,7 @@
+ .\" Copyright (C) 2015  FreeIPA Contributors see COPYING for license
+ .\"
+ 
+-.TH "ipa-server-upgrade" "1" "April 02 2015" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-server-upgrade" "1" "April 02 2015" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-server\-upgrade \- upgrade IPA server
+ .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipactl.8 b/install/tools/man/ipactl.8
-index 5a1fd27ad6cb88877589173709c6cf0afa357fe1..0e6e339cef0a97c27b9e992a5082b2e47f00e7bd 100644
+index 136fe9ac6fe7dbff5618543c1958565bab87502a..88dad986330c327a3f1c1f8be114f7d3e158ea9c 100644
 --- a/install/tools/man/ipactl.8
 +++ b/install/tools/man/ipactl.8
 @@ -16,7 +16,7 @@
@@ -482,7 +492,7 @@ index 5a1fd27ad6cb88877589173709c6cf0afa357fe1..0e6e339cef0a97c27b9e992a5082b2e4
  ipactl \- IPA Server Control Interface
  .SH "SYNOPSIS"
 diff --git a/install/ui/index.html b/install/ui/index.html
-index ce9859074d52dd67a13afe823f2b0860eb9db8af..1ed43b0ca940d0ed8369e59cecac57cd236d8e58 100644
+index f4fe06d0bf25cad1f68e8450d4cc2787eaf0de4e..cbdf97aa59f7b9ed01ff11de17e1f9f2a868b65b 100644
 --- a/install/ui/index.html
 +++ b/install/ui/index.html
 @@ -2,7 +2,7 @@
@@ -534,7 +544,7 @@ index 5814b6c578c250d253c8eabeff7a787f1b24f10b..36a51ca62899790da3b8788fcd8a32ff
      <!--[if IE]>
      <meta id="ie-detector">
 diff --git a/ipa-client/man/default.conf.5 b/ipa-client/man/default.conf.5
-index dbc8a5b4647439de4de7c01152d098eb0561e236..65dd5b1c233b664a853ee44fcc3c3f89b143be65 100644
+index 75b9f86bcf4fe065c65f0a1b115976fc1cec13bd..6c13b9d1f288f337924f8e2251c4efbe513bdaf6 100644
 --- a/ipa-client/man/default.conf.5
 +++ b/ipa-client/man/default.conf.5
 @@ -16,7 +16,7 @@
@@ -545,6 +555,19 @@ index dbc8a5b4647439de4de7c01152d098eb0561e236..65dd5b1c233b664a853ee44fcc3c3f89
 +.TH "default.conf" "5" "Feb 21 2011" "IPA" "IPA Manual Pages"
  .SH "NAME"
  default.conf \- IPA configuration file
+ .SH "SYNOPSIS"
+diff --git a/ipa-client/man/ipa-certupdate.1 b/ipa-client/man/ipa-certupdate.1
+index d95790a366aac4635e32bbc6bc81773bb9a52e68..431b395a907b6978d9e0dba9870ed0bd0c54f07b 100644
+--- a/ipa-client/man/ipa-certupdate.1
++++ b/ipa-client/man/ipa-certupdate.1
+@@ -16,7 +16,7 @@
+ .\"
+ .\" Author: Jan Cholasta <jcholast@redhat.com>
+ .\"
+-.TH "ipa-certupdate" "1" "Jul 2 2014" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-certupdate" "1" "Jul 2 2014" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-certupdate \- Update local IPA certificate databases with certificates from the server
  .SH "SYNOPSIS"
 diff --git a/ipa-client/man/ipa-client-automount.1 b/ipa-client/man/ipa-client-automount.1
 index 5b60503f1304d0a0b03a8862708ba126c50c7eff..2e6f78aa659e90f879f66431c4e52e303a4c9b15 100644
@@ -560,7 +583,7 @@ index 5b60503f1304d0a0b03a8862708ba126c50c7eff..2e6f78aa659e90f879f66431c4e52e30
  ipa\-client\-automount \- Configure automount and NFS for IPA
  .SH "SYNOPSIS"
 diff --git a/ipa-client/man/ipa-client-install.1 b/ipa-client/man/ipa-client-install.1
-index 726a6c133132dd2e3ba2fde43d8a2ec0549bfcef..400be7a4baadd455a370e00bca05ac4f445efbe7 100644
+index 0fafd8a3f2ee24b400b1cbeada4ddf7cea9493b0..46362345de78c5f107a806be0ee3a1176df790f5 100644
 --- a/ipa-client/man/ipa-client-install.1
 +++ b/ipa-client/man/ipa-client-install.1
 @@ -16,7 +16,7 @@
@@ -608,7 +631,7 @@ index d881607842bb0227c2da863bd1674db01530e910..30b667558ba3105cf320896ef40b0661
  ipa\-join \- Join a machine to an IPA realm and get a keytab for the host service principal
  .SH "SYNOPSIS"
 diff --git a/ipa-client/man/ipa-rmkeytab.1 b/ipa-client/man/ipa-rmkeytab.1
-index 4f4fcee2665c105c5cdab5f964e3295bea4b7997..84d8abd548b873213d165fe5fb012ec018a8424a 100644
+index 53f775439dbdb5a4b9dfee7fe6c7277fce10893c..2c8218c94996b1411637a7c53f2f5bc5612f3ea3 100644
 --- a/ipa-client/man/ipa-rmkeytab.1
 +++ b/ipa-client/man/ipa-rmkeytab.1
 @@ -17,7 +17,7 @@
@@ -634,10 +657,10 @@ index ec7e5da7077a41095fdaa75babb1b680f3522f7f..f53e815d26e5a3f4843a220012240a77
  ipa \- IPA command\-line interface
  .SH "SYNOPSIS"
 diff --git a/ipaserver/advise/plugins/legacy_clients.py b/ipaserver/advise/plugins/legacy_clients.py
-index 6d17f7ecaa5d022190a9f8983e3ea6ab9a66f694..7d5efe14ee70abd4e09eaddfacb23ca54d065c75 100644
+index e673cb45f58901ddee70a0ec6cea62531bba965b..d026fb0a356d7ac49d26ef96fe602f2b8cb82230 100644
 --- a/ipaserver/advise/plugins/legacy_clients.py
 +++ b/ipaserver/advise/plugins/legacy_clients.py
-@@ -85,7 +85,7 @@ class config_redhat_sssd_before_1_9(config_base_legacy_client):
+@@ -89,7 +89,7 @@ class config_redhat_sssd_before_1_9(config_base_legacy_client):
      Legacy client configuration for Red Hat based systems, using SSSD.
      """
      description = ('Instructions for configuring a system with an old version '
@@ -646,7 +669,7 @@ index 6d17f7ecaa5d022190a9f8983e3ea6ab9a66f694..7d5efe14ee70abd4e09eaddfacb23ca5
                     'instructions is targeted for platforms that include '
                     'the authconfig utility, which are all Red Hat based '
                     'platforms.')
-@@ -122,7 +122,7 @@ class config_generic_linux_sssd_before_1_9(config_base_legacy_client):
+@@ -124,7 +124,7 @@ class config_generic_linux_sssd_before_1_9(config_base_legacy_client):
      using SSSD.
      """
      description = ('Instructions for configuring a system with an old version '
@@ -664,7 +687,7 @@ index 6d17f7ecaa5d022190a9f8983e3ea6ab9a66f694..7d5efe14ee70abd4e09eaddfacb23ca5
                     'for platforms that include the authconfig utility, which '
                     'are all Red Hat based platforms.')
  
-@@ -352,7 +352,7 @@ class config_redhat_nss_ldap(config_base_legacy_client):
+@@ -347,7 +347,7 @@ class config_redhat_nss_ldap(config_base_legacy_client):
      using nss-ldap.
      """
      description = ('Instructions for configuring a system with nss-ldap '
@@ -673,6 +696,58 @@ index 6d17f7ecaa5d022190a9f8983e3ea6ab9a66f694..7d5efe14ee70abd4e09eaddfacb23ca5
                     'for platforms that include the authconfig utility, which '
                     'are all Red Hat based platforms.')
  
+diff --git a/ipaserver/install/dns.py b/ipaserver/install/dns.py
+index 099e35dc331722607c8ca02cdbc7a0e66f8c4754..d2d611e4d0662c6475bcacfcbbd768ee07e25bba 100644
+--- a/ipaserver/install/dns.py
++++ b/ipaserver/install/dns.py
+@@ -104,7 +104,7 @@ def install_check(standalone, replica, options, hostname):
+ 
+     if standalone:
+         print "=============================================================================="
+-        print "This program will setup DNS for the FreeIPA Server."
++        print "This program will setup DNS for the IPA Server."
+         print ""
+         print "This includes:"
+         print "  * Configure DNS (bind)"
+diff --git a/ipaserver/install/ipa_kra_install.py b/ipaserver/install/ipa_kra_install.py
+index d75a2427352851fecc045707a8cf73f99d05843b..2a42272ef433a1ddb7a040143ff63a31c12f03d0 100644
+--- a/ipaserver/install/ipa_kra_install.py
++++ b/ipaserver/install/ipa_kra_install.py
+@@ -108,7 +108,7 @@ class KRAInstaller(KRAInstall):
+ 
+     INSTALLER_START_MESSAGE = '''
+         ===================================================================
+-        This program will setup Dogtag KRA for the FreeIPA Server.
++        This program will setup Dogtag KRA for the IPA Server.
+ 
+     '''
+ 
+diff --git a/ipaserver/install/server/install.py b/ipaserver/install/server/install.py
+index 95a9b560843cfea9b4f7b2718e4e943548cd9a30..f62874f085ee3ae478fc769465fe375abc4465e6 100644
+--- a/ipaserver/install/server/install.py
++++ b/ipaserver/install/server/install.py
+@@ -368,7 +368,7 @@ def install_check(installer):
+ 
+     print("======================================="
+           "=======================================")
+-    print "This program will set up the FreeIPA Server."
++    print "This program will set up the IPA Server."
+     print ""
+     print "This includes:"
+     if setup_ca:
+diff --git a/ipaserver/install/server/replicainstall.py b/ipaserver/install/server/replicainstall.py
+index 2d34fdd02b57eb962cdffba508e53cfea0c922e1..55c58335c5bbc6993999da4c465e58f4ce3225aa 100644
+--- a/ipaserver/install/server/replicainstall.py
++++ b/ipaserver/install/server/replicainstall.py
+@@ -435,7 +435,7 @@ def install_check(installer):
+         above_upper_bound = current > constants.MAX_DOMAIN_LEVEL
+ 
+         if under_lower_bound or above_upper_bound:
+-            message = ("This version of FreeIPA does not support "
++            message = ("This version of IPA does not support "
+                        "the Domain Level which is currently set for "
+                        "this domain. The Domain Level needs to be "
+                        "raised before installing a replica with "
 -- 
-2.1.0
+2.5.1
 

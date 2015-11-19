@@ -1,4 +1,4 @@
-From f7996d16d5a424f136d54a7dc190d4e6c5dad628 Mon Sep 17 00:00:00 2001
+From 414c1303d60e6e7ca46b29e0e2e066bca03c9e0b Mon Sep 17 00:00:00 2001
 From: Martin Kosek <mkosek@redhat.com>
 Date: Fri, 5 Sep 2014 11:26:18 +0200
 Subject: [PATCH] Remove pkinit plugin
@@ -17,10 +17,10 @@ https://fedorahosted.org/freeipa/ticket/616
  delete mode 100644 ipalib/plugins/pkinit.py
 
 diff --git a/API.txt b/API.txt
-index 7949c49f9fb9e3cd7eceb64a05dd8e550eb48f8b..e573a2838777dc564fc8ef16f97b36fe17b67590 100644
+index 5253e1585e000f39d6e185a94548037dfe54d4d8..0b626cb0db44ec9adfb688bd5afddb4b17d950d6 100644
 --- a/API.txt
 +++ b/API.txt
-@@ -2895,11 +2895,6 @@ command: ping
+@@ -3199,11 +3199,6 @@ command: ping
  args: 0,1,1
  option: Str('version?', exclude='webui')
  output: Output('summary', (<type 'unicode'>, <type 'NoneType'>), None)
@@ -144,5 +144,5 @@ index 5f00b2b46ff94cca7f98876c0171f455c210d778..00000000000000000000000000000000
 -        return dict(result=True)
 -
 -- 
-2.1.0
+2.5.1
 

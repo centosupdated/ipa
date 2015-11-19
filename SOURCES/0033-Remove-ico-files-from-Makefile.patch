@@ -1,0 +1,32 @@
+From 56cdac487c35623b89881df4dd39713fdd36cb7c Mon Sep 17 00:00:00 2001
+From: Martin Basti <mbasti@redhat.com>
+Date: Mon, 27 Jul 2015 16:06:39 +0200
+Subject: [PATCH] Remove ico files from Makefile
+
+Icons were removed in a4be844809179ff0a05286606df1487d81a70022 but still
+persist in Makefile. This patch fixes Makefile.
+
+https://fedorahosted.org/freeipa/ticket/823
+
+Reviewed-By: Martin Babinsky <mbabinsk@redhat.com>
+---
+ install/ui/images/Makefile.am | 2 --
+ 1 file changed, 2 deletions(-)
+
+diff --git a/install/ui/images/Makefile.am b/install/ui/images/Makefile.am
+index e74d747b79ad14ef2f5b9e539c348670796fec8a..7d85d7e8203ca54f5b8fddeb55d86e106f077140 100644
+--- a/install/ui/images/Makefile.am
++++ b/install/ui/images/Makefile.am
+@@ -4,9 +4,7 @@ appdir = $(IPA_DATA_DIR)/ui/images
+ app_DATA =                              \
+ 	facet-tab-off.png		\
+ 	facet-tab-on.png		\
+-	firefox-icon.png		\
+ 	header-logo.png			\
+-	ie-icon.png 			\
+ 	login-screen-background.jpg	\
+ 	login-screen-logo.png	\
+ 	product-name.png		\
+-- 
+2.4.3
+

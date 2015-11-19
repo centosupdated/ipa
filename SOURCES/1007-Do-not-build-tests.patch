@@ -1,4 +1,4 @@
-From a9fb3ae5890086ab09ed88aa99410eb09d5812c2 Mon Sep 17 00:00:00 2001
+From 5050e68b0102249a7f49d2e6887edd5a7fbc9e8e Mon Sep 17 00:00:00 2001
 From: Martin Kosek <mkosek@redhat.com>
 Date: Mon, 15 Sep 2014 10:21:40 +0200
 Subject: [PATCH] Do not build tests
@@ -9,10 +9,10 @@ Tests have been moved to other SRPM.
  1 file changed, 2 insertions(+), 2 deletions(-)
 
 diff --git a/Makefile b/Makefile
-index 8c2237b94183c44bf8aa2aa39fecef252e1860e8..04e28ec3e2f1c4b68bb0416dc61f2d17b563c739 100644
+index 9bf0a8ab1ea33777e6810a87748fc36a0e199d0a..7ad0340a4ddd509c757bd2d126bdb74998a0c549 100644
 --- a/Makefile
 +++ b/Makefile
-@@ -59,7 +59,7 @@ export CFLAGS
+@@ -60,7 +60,7 @@ export CFLAGS
  #JAVA_STACK_SIZE ?= 8m
  #export JAVA_STACK_SIZE
  
@@ -21,7 +21,7 @@ index 8c2237b94183c44bf8aa2aa39fecef252e1860e8..04e28ec3e2f1c4b68bb0416dc61f2d17
  	@for subdir in $(SUBDIRS); do \
  		(cd $$subdir && $(MAKE) $@) || exit 1; \
  	done
-@@ -84,7 +84,7 @@ client-autogen: version-update
+@@ -85,7 +85,7 @@ client-autogen: version-update
  tests-man-autogen: version-update
  	cd ipatests/man; if [ ! -e Makefile ]; then ../../autogen.sh --prefix=/usr --sysconfdir=/etc --localstatedir=/var --libdir=$(LIBDIR); fi
  

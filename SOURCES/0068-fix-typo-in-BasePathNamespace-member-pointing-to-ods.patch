@@ -1,0 +1,55 @@
+From e106329ac5dbbbcf1e303d1311cd0d742f5d8803 Mon Sep 17 00:00:00 2001
+From: Martin Babinsky <mbabinsk@redhat.com>
+Date: Thu, 13 Aug 2015 15:03:05 +0200
+Subject: [PATCH] fix typo in BasePathNamespace member pointing to ods exporter
+ config
+
+Reviewed-By: Martin Basti <mbasti@redhat.com>
+---
+ ipaplatform/base/paths.py                | 2 +-
+ ipaserver/install/ipa_backup.py          | 2 +-
+ ipaserver/install/odsexporterinstance.py | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/ipaplatform/base/paths.py b/ipaplatform/base/paths.py
+index 4c93c1f7162b0aeb4f798ef84e1ac8db4573518b..0dd3c7fda3020264a1ace8f2d13557cfddf18c2d 100644
+--- a/ipaplatform/base/paths.py
++++ b/ipaplatform/base/paths.py
+@@ -119,7 +119,7 @@ class BasePathNamespace(object):
+     SYSCONFIG_DIRSRV_PKI_IPA_DIR = "/etc/sysconfig/dirsrv-PKI-IPA"
+     SYSCONFIG_DIRSRV_SYSTEMD = "/etc/sysconfig/dirsrv.systemd"
+     SYSCONFIG_IPA_DNSKEYSYNCD = "/etc/sysconfig/ipa-dnskeysyncd"
+-    SYSOCNFIG_IPA_ODS_EXPORTER = "/etc/sysconfig/ipa-ods-exporter"
++    SYSCONFIG_IPA_ODS_EXPORTER = "/etc/sysconfig/ipa-ods-exporter"
+     SYSCONFIG_HTTPD = "/etc/sysconfig/httpd"
+     SYSCONFIG_KRB5KDC_DIR = "/etc/sysconfig/krb5kdc"
+     SYSCONFIG_NAMED = "/etc/sysconfig/named"
+diff --git a/ipaserver/install/ipa_backup.py b/ipaserver/install/ipa_backup.py
+index f7e032ae572f404f84ce48c1a5d72e78c31b4766..1bb6f810b16c8344ab957dd6259983189a88e89f 100644
+--- a/ipaserver/install/ipa_backup.py
++++ b/ipaserver/install/ipa_backup.py
+@@ -132,7 +132,7 @@ class Backup(admintool.AdminTool):
+         paths.SYSCONFIG_KRB5KDC_DIR,
+         paths.SYSCONFIG_PKI_CA_PKI_CA_DIR,
+         paths.SYSCONFIG_IPA_DNSKEYSYNCD,
+-        paths.SYSOCNFIG_IPA_ODS_EXPORTER,
++        paths.SYSCONFIG_IPA_ODS_EXPORTER,
+         paths.SYSCONFIG_NAMED,
+         paths.SYSCONFIG_ODS,
+         paths.ETC_SYSCONFIG_AUTHCONFIG,
+diff --git a/ipaserver/install/odsexporterinstance.py b/ipaserver/install/odsexporterinstance.py
+index c37095cfc3bba8c6724f45d23293bdf6f4a200ee..248943d6c0ca4b71815bcf7526d575842f6ce426 100644
+--- a/ipaserver/install/odsexporterinstance.py
++++ b/ipaserver/install/odsexporterinstance.py
+@@ -86,7 +86,7 @@ class ODSExporterInstance(service.Service):
+             root_logger.error("DNSKeyExporter service already exists")
+ 
+     def __setup_key_exporter(self):
+-        installutils.set_directive(paths.SYSOCNFIG_IPA_ODS_EXPORTER,
++        installutils.set_directive(paths.SYSCONFIG_IPA_ODS_EXPORTER,
+                                    'SOFTHSM2_CONF',
+                                    paths.DNSSEC_SOFTHSM2_CONF,
+                                    quotes=False, separator='=')
+-- 
+2.4.3
+

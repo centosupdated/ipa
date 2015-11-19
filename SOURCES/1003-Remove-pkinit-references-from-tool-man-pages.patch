@@ -1,4 +1,4 @@
-From c86d432ab449d86860ad6436684caa2af30da99f Mon Sep 17 00:00:00 2001
+From b3173293d8b580beb4ffd8c3e05561f670387c04 Mon Sep 17 00:00:00 2001
 From: Martin Kosek <mkosek@redhat.com>
 Date: Wed, 22 May 2013 09:59:12 +0200
 Subject: [PATCH] Remove pkinit references from tool man pages
@@ -10,10 +10,10 @@ Subject: [PATCH] Remove pkinit references from tool man pages
  3 files changed, 27 deletions(-)
 
 diff --git a/install/tools/man/ipa-replica-install.1 b/install/tools/man/ipa-replica-install.1
-index b7a55cb748dfd5536d86e1b2634df34fd43f319b..993606d83c8117b47b73bb13ac1e7431ba03f369 100644
+index 780febf9d597d7d36b6104c0fc1be8f3d1f8fdee..ab8a428da4047db4655dbe8b3c5488f1292f8982 100644
 --- a/install/tools/man/ipa-replica-install.1
 +++ b/install/tools/man/ipa-replica-install.1
-@@ -76,9 +76,6 @@ An unattended installation that will never prompt for user input
+@@ -77,9 +77,6 @@ An unattended installation that will never prompt for user input
  
  .SS "CERTIFICATE SYSTEM OPTIONS"
  .TP
@@ -24,10 +24,10 @@ index b7a55cb748dfd5536d86e1b2634df34fd43f319b..993606d83c8117b47b73bb13ac1e7431
  Skip check for updated CA DS schema on the remote master
  
 diff --git a/install/tools/man/ipa-replica-prepare.1 b/install/tools/man/ipa-replica-prepare.1
-index a0d47c9add145b8840065f64b79443ade504d9db..7931b71ed6fceab059a51496d9289ce25eb86b4e 100644
+index 2063657f8eb4e97fc11b1abb95a892e26b4344e6..afc5408ef87ec5cf967d00dd21aa848584c7eb1e 100644
 --- a/install/tools/man/ipa-replica-prepare.1
 +++ b/install/tools/man/ipa-replica-prepare.1
-@@ -41,27 +41,18 @@ File containing the Directory Server SSL certificate and private key. The files
+@@ -43,27 +43,18 @@ File containing the Directory Server SSL certificate and private key. The files
  \fB\-\-http\-cert\-file\fR=\fIFILE\fR
  File containing the Apache Server SSL certificate and private key. The files are accepted in PEM and DER certificate, PKCS#7 certificate chain, PKCS#8 and raw private key and PKCS#12 formats. This option may be used multiple times.
  .TP
@@ -55,7 +55,7 @@ index a0d47c9add145b8840065f64b79443ade504d9db..7931b71ed6fceab059a51496d9289ce2
  \fB\-p\fR \fIDM_PASSWORD\fR, \fB\-\-password\fR=\fIDM_PASSWORD\fR
  Directory Manager (existing master) password
  .TP
-@@ -77,9 +68,6 @@ Do not create reverse DNS zone
+@@ -81,9 +72,6 @@ Do not create reverse DNS zone
  \fB\-\-ca\fR=\fICA_FILE\fR
  Location of CA PKCS#12 file, default /root/cacert.p12
  .TP
@@ -66,10 +66,10 @@ index a0d47c9add145b8840065f64b79443ade504d9db..7931b71ed6fceab059a51496d9289ce2
  Prints info log messages to the output
  .SH "EXIT STATUS"
 diff --git a/install/tools/man/ipa-server-install.1 b/install/tools/man/ipa-server-install.1
-index e5c9c319b95268af091287a7be14df6a2d06a6e0..7343f323e5447c028bba36564172524690059342 100644
+index 1eaed72119a9cd2f9876d3dc3c4a662782c18a36..3cea9fd66c133a25a611fa72a00d60a279da1b2a 100644
 --- a/install/tools/man/ipa-server-install.1
 +++ b/install/tools/man/ipa-server-install.1
-@@ -93,36 +93,24 @@ Type of the external CA. Possible values are "generic", "ms-cs". Default value i
+@@ -91,36 +91,24 @@ Type of the external CA. Possible values are "generic", "ms-cs". Default value i
  \fB\-\-external\-cert\-file\fR=\fIFILE\fR
  File containing the IPA CA certificate and the external CA certificate chain. The file is accepted in PEM and DER certificate and PKCS#7 certificate chain formats. This option may be used multiple times.
  .TP
@@ -107,5 +107,5 @@ index e5c9c319b95268af091287a7be14df6a2d06a6e0..7343f323e5447c028bba365641725246
  File containing the CA certificate of the CA which issued the Directory Server, Apache Server and Kerberos KDC certificates. The file is accepted in PEM and DER certificate and PKCS#7 certificate chain formats. This option may be used multiple times. Use this option if the CA certificate is not present in the certificate files.
  .TP
 -- 
-1.9.3
+2.1.0
 

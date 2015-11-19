@@ -1,0 +1,27 @@
+From be295102c07510a8136e016c0af0e67363d513c2 Mon Sep 17 00:00:00 2001
+From: Martin Babinsky <mbabinsk@redhat.com>
+Date: Wed, 16 Sep 2015 18:35:21 +0200
+Subject: [PATCH] destroy httpd ccache after stopping the service
+
+This will force recreation of the file-based ccache after IPA restore and
+prevent a mismatch between cached and restored Kerberos keys.
+
+https://fedorahosted.org/freeipa/ticket/5296
+
+Reviewed-By: Martin Basti <mbasti@redhat.com>
+---
+ init/systemd/httpd.service | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/init/systemd/httpd.service b/init/systemd/httpd.service
+index e68f39eca759db50ad18d8db1faa3b704cb15ede..7ce8f04d8b9bb3663e59d4fdc610af0eb4478178 100644
+--- a/init/systemd/httpd.service
++++ b/init/systemd/httpd.service
+@@ -4,3 +4,4 @@
+ Environment=KRB5CCNAME=/var/run/httpd/ipa/krbcache/krb5ccache
+ Environment=KDCPROXY_CONFIG=/etc/ipa/kdcproxy/kdcproxy.conf
+ ExecStartPre=/usr/libexec/ipa/ipa-httpd-kdcproxy
++ExecStopPost=-/usr/bin/kdestroy -A
+-- 
+2.4.3
+
