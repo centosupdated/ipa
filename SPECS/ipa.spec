@@ -35,7 +35,7 @@
 
 Name:           ipa
 Version:        4.2.0
-Release:        15%{?dist}
+Release:        15%{?dist}.3
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
@@ -43,10 +43,10 @@ License:        GPLv3+
 URL:            http://www.freeipa.org/
 Source0:        http://www.freeipa.org/downloads/src/freeipa-%{VERSION}.tar.gz
 # RHEL spec file only: START: Change branding to IPA and Identity-Management
-#Source1:        header-logo.png
-#Source2:        login-screen-background.jpg
-#Source3:        login-screen-logo.png
-#Source4:        product-name.png
+Source1:        header-logo.png
+Source2:        login-screen-background.jpg
+Source3:        login-screen-logo.png
+Source4:        product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity-Management
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
@@ -194,6 +194,22 @@ Patch0140:      0140-vault-select-a-server-with-KRA-for-vault-operations.patch
 Patch0141:      0141-schema-do-not-derive-ipaVaultPublicKey-from-ipaPubli.patch
 Patch0142:      0142-upgrade-make-sure-ldap2-is-connected-in-export_kra_a.patch
 Patch0143:      0143-vault-fix-private-service-vault-creation.patch
+Patch0144:      0144-install-fix-command-line-option-validation.patch
+Patch0145:      0145-install-export-KRA-agent-PEM-file-in-ipa-kra-install.patch
+Patch0146:      0146-cert-renewal-make-renewal-of-ipaCert-atomic.patch
+Patch0147:      0147-suppress-errors-arising-from-adding-existing-LDAP-en.patch
+Patch0148:      0148-fix-caching-in-get_ipa_config.patch
+Patch0149:      0149-client-install-do-not-corrupt-OpenSSH-config-with-Ma.patch
+Patch0150:      0150-upgrade-fix-migration-of-old-dns-forward-zones.patch
+Patch0151:      0151-TLS-and-Dogtag-HTTPS-request-logging-improvements.patch
+Patch0152:      0152-Avoid-race-condition-caused-by-profile-delete-and-re.patch
+Patch0153:      0153-ipa-cacert-renew-Fix-connection-to-ldap.patch
+Patch0154:      0154-ipa-otptoken-import-Fix-connection-to-ldap.patch
+Patch0155:      0155-Do-not-erroneously-reinit-NSS-in-Dogtag-interface.patch
+Patch0156:      0156-Add-profiles-and-default-CA-ACL-on-migration.patch
+Patch0157:      0157-disconnect-ldap2-backend-after-adding-default-CA-ACL.patch
+Patch0158:      0158-do-not-disconnect-when-using-existing-connection-to-.patch
+Patch0159:      0159-Fix-upgrade-of-forwardzones-when-zone-is-in-realmdom.patch
 
 Patch1001:      1001-Hide-pkinit-functionality-from-production-version.patch
 Patch1002:      1002-Remove-pkinit-plugin.patch
@@ -205,7 +221,6 @@ Patch1007:      1007-Do-not-build-tests.patch
 Patch1008:      1008-RCUE.patch
 Patch1009:      1009-Do-not-allow-installation-in-FIPS-mode.patch
 Patch1010:      1010-WebUI-add-API-browser-is-experimental-warning.patch
-Patch1011:      ipa-centos-branding.patch
 # RHEL spec file only: END
 
 %if ! %{ONLY_CLIENT}
@@ -337,7 +352,7 @@ Requires: systemd-python
 Requires: %{etc_systemd_dir}
 Requires: gzip
 # RHEL spec file only: START
-# Requires: redhat-access-plugin-ipa
+Requires: redhat-access-plugin-ipa
 # RHEL spec file only: END
 
 Conflicts: %{alt_name}-server
@@ -546,10 +561,10 @@ for p in %patches ; do
 done
 
 # Red Hat's Identity Management branding
-#cp %SOURCE1 install/ui/images/header-logo.png
-#cp %SOURCE2 install/ui/images/login-screen-background.jpg
-#cp %SOURCE3 install/ui/images/login-screen-logo.png
-#cp %SOURCE4 install/ui/images/product-name.png
+cp %SOURCE1 install/ui/images/header-logo.png
+cp %SOURCE2 install/ui/images/login-screen-background.jpg
+cp %SOURCE3 install/ui/images/login-screen-logo.png
+cp %SOURCE4 install/ui/images/product-name.png
 # RHEL spec file only: END
 
 %build
@@ -1146,8 +1161,51 @@ fi
 # RHEL spec file only: DELETED: Do not build tests
 
 %changelog
-* Thu Nov 19 2015 CentOS Sources <bugs@centos.org> - 4.2.0-15.el7.centos
-- Roll in CentOS Branding
+* Wed Nov 25 2015 Jan Cholasta <jcholast@redhat.com> - 4.2.0-15.3
+- Resolves: #1284052 IPA DNS Zone/DNS Forward Zone details missing after
+  upgrade from RHEL 7.0 to RHEL 7.2
+  - Fix upgrade of forwardzones when zone is in realmdomains
+
+* Tue Nov 24 2015 Jan Cholasta <jcholast@redhat.com> - 4.2.0-15.2
+- Resolves: #1283890 installer options are not validated at the beginning of
+  installation
+  - Fix incorrectly rebased patch 0144
+- Resolves: #1284803 Default CA ACL rule is not created during
+  ipa-replica-install
+  - disconnect ldap2 backend after adding default CA ACL profiles
+  - do not disconnect when using existing connection to check default CA ACLs
+
+* Tue Nov 24 2015 Jan Cholasta <jcholast@redhat.com> - 4.2.0-15.1
+- Resolves: #1283882 IPA certificate auto renewal fail with "Invalid
+  Credential"
+  - cert renewal: make renewal of ipaCert atomic
+- Resolves: #1283883 ipa upgrade causes vault internal error
+  - install: export KRA agent PEM file in ipa-kra-install
+- Resolves: #1283884 ipa-kra-install: fails to apply updates
+  - suppress errors arising from adding existing LDAP entries during KRA
+    install
+- Resolves: #1283890 installer options are not validated at the beginning of
+  installation
+  - install: fix command line option validation
+- Resolves: #1283915 Caching of ipaconfig does not work in framework
+  - fix caching in get_ipa_config
+- Resolves: #1284025 sshd_config change on ipa-client-install can prevent sshd
+  from starting up
+  - client install: do not corrupt OpenSSH config with Match sections
+- Resolves: #1284052 IPA DNS Zone/DNS Forward Zone details missing after
+  upgrade from RHEL 7.0 to RHEL 7.2
+  - upgrade: fix migration of old dns forward zones
+- Resolves: #1284803 Default CA ACL rule is not created during
+  ipa-replica-install
+  - TLS and Dogtag HTTPS request logging improvements
+  - Avoid race condition caused by profile delete and recreate
+  - Do not erroneously reinit NSS in Dogtag interface
+  - Add profiles and default CA ACL on migration
+- Resolves: #1284811 ipa-cacert-manage renew fails on nonexistent ldap
+  connection
+  - ipa-cacert-renew: Fix connection to ldap.
+- Resolves: #1284813 ipa-otptoken-import fails on nonexistent ldap connection
+  - ipa-otptoken-import: Fix connection to ldap.
 
 * Tue Oct 13 2015 Jan Cholasta <jcholast@redhat.com> - 4.2.0-15
 - Resolves: #1252556 Missing CLI param and ACL for vault service operations

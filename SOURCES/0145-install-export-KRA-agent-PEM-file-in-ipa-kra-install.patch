@@ -1,0 +1,28 @@
+From 11856273c3819b58f8b5aa28aab2046ff113ffbe Mon Sep 17 00:00:00 2001
+From: Jan Cholasta <jcholast@redhat.com>
+Date: Thu, 19 Nov 2015 08:50:05 +0100
+Subject: [PATCH] install: export KRA agent PEM file in ipa-kra-install
+
+https://fedorahosted.org/freeipa/ticket/5462
+
+Reviewed-By: Martin Babinsky <mbabinsk@redhat.com>
+---
+ ipaserver/install/krainstance.py | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/ipaserver/install/krainstance.py b/ipaserver/install/krainstance.py
+index 69fe636732e6d3a8c1e0c460b641f061e519df92..0000192745b6d7f9f402267e435f7223f1bf8849 100644
+--- a/ipaserver/install/krainstance.py
++++ b/ipaserver/install/krainstance.py
+@@ -262,6 +262,8 @@ class KRAInstance(DogtagInstance):
+ 
+         shutil.move(paths.KRA_BACKUP_KEYS_P12, paths.KRACERT_P12)
+ 
++        export_kra_agent_pem()
++
+         self.log.debug("completed creating KRA instance")
+ 
+     def __create_kra_agent(self):
+-- 
+2.4.3
+
