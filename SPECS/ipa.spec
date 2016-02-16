@@ -35,7 +35,7 @@
 
 Name:           ipa
 Version:        4.2.0
-Release:        15%{?dist}.3
+Release:        15%{?dist}.6
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
@@ -43,10 +43,10 @@ License:        GPLv3+
 URL:            http://www.freeipa.org/
 Source0:        http://www.freeipa.org/downloads/src/freeipa-%{VERSION}.tar.gz
 # RHEL spec file only: START: Change branding to IPA and Identity-Management
-#Source1:        header-logo.png
-#Source2:        login-screen-background.jpg
-#Source3:        login-screen-logo.png
-#Source4:        product-name.png
+Source1:        header-logo.png
+Source2:        login-screen-background.jpg
+Source3:        login-screen-logo.png
+Source4:        product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity-Management
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
@@ -210,6 +210,27 @@ Patch0156:      0156-Add-profiles-and-default-CA-ACL-on-migration.patch
 Patch0157:      0157-disconnect-ldap2-backend-after-adding-default-CA-ACL.patch
 Patch0158:      0158-do-not-disconnect-when-using-existing-connection-to-.patch
 Patch0159:      0159-Fix-upgrade-of-forwardzones-when-zone-is-in-realmdom.patch
+Patch0160:      0160-Fix-version-comparison.patch
+Patch0161:      0161-DNS-fix-file-permissions.patch
+Patch0162:      0162-Explicitly-call-chmod-on-newly-created-directories.patch
+Patch0163:      0163-Fix-replace-mkdir-with-chmod.patch
+Patch0164:      0164-DNSSEC-Improve-error-reporting-from-ipa-ods-exporter.patch
+Patch0165:      0165-DNSSEC-Make-sure-that-current-state-in-OpenDNSSEC-ma.patch
+Patch0166:      0166-DNSSEC-Make-sure-that-current-key-state-in-LDAP-matc.patch
+Patch0167:      0167-DNSSEC-remove-obsolete-TODO-note.patch
+Patch0168:      0168-DNSSEC-add-debug-mode-to-ldapkeydb.py.patch
+Patch0169:      0169-DNSSEC-logging-improvements-in-ipa-ods-exporter.patch
+Patch0170:      0170-DNSSEC-remove-keys-purged-by-OpenDNSSEC-from-master-.patch
+Patch0171:      0171-DNSSEC-ipa-dnskeysyncd-Skip-zones-with-old-DNSSEC-me.patch
+Patch0172:      0172-DNSSEC-ipa-ods-exporter-add-ldap-cleanup-command.patch
+Patch0173:      0173-DNSSEC-ipa-dnskeysyncd-call-ods-signer-ldap-cleanup-.patch
+Patch0174:      0174-DNSSEC-Log-debug-messages-at-log-level-DEBUG.patch
+Patch0175:      0175-Allow-to-used-mixed-case-for-sysrestore.patch
+Patch0176:      0176-prevent-crash-of-CA-less-server-upgrade-due-to-absen.patch
+Patch0177:      0177-Upgrade-Fix-upgrade-of-NIS-Server-configuration.patch
+Patch0178:      0178-use-FFI-call-to-rpmvercmp-function-for-version-compa.patch
+Patch0179:      0179-ipalib-assume-version-2.0-when-skip_version_check-is.patch
+Patch0180:      0180-always-start-certmonger-during-IPA-server-configurat.patch
 
 Patch1001:      1001-Hide-pkinit-functionality-from-production-version.patch
 Patch1002:      1002-Remove-pkinit-plugin.patch
@@ -221,7 +242,6 @@ Patch1007:      1007-Do-not-build-tests.patch
 Patch1008:      1008-RCUE.patch
 Patch1009:      1009-Do-not-allow-installation-in-FIPS-mode.patch
 Patch1010:      1010-WebUI-add-API-browser-is-experimental-warning.patch
-Patch1011:      ipa-centos-branding.patch
 # RHEL spec file only: END
 
 %if ! %{ONLY_CLIENT}
@@ -346,14 +366,17 @@ Requires(pre): certmonger >= 0.78
 Requires(pre): 389-ds-base >= 1.3.4.0
 Requires: fontawesome-fonts
 Requires: open-sans-fonts
-Requires: openssl
+# RHEL spec file only: START
+Requires(pre): openssl >= 1:1.0.1e-42
+# RHEL spec file only: END
+Requires: openssl >= 1:1.0.1e-42
 Requires: softhsm >= 2.0.0rc1-1
 Requires: p11-kit
 Requires: systemd-python
 Requires: %{etc_systemd_dir}
 Requires: gzip
 # RHEL spec file only: START
-# Requires: redhat-access-plugin-ipa
+Requires: redhat-access-plugin-ipa
 # RHEL spec file only: END
 
 Conflicts: %{alt_name}-server
@@ -562,10 +585,10 @@ for p in %patches ; do
 done
 
 # Red Hat's Identity Management branding
-#cp %SOURCE1 install/ui/images/header-logo.png
-#cp %SOURCE2 install/ui/images/login-screen-background.jpg
-#cp %SOURCE3 install/ui/images/login-screen-logo.png
-#cp %SOURCE4 install/ui/images/product-name.png
+cp %SOURCE1 install/ui/images/header-logo.png
+cp %SOURCE2 install/ui/images/login-screen-background.jpg
+cp %SOURCE3 install/ui/images/login-screen-logo.png
+cp %SOURCE4 install/ui/images/product-name.png
 # RHEL spec file only: END
 
 %build
@@ -1162,8 +1185,50 @@ fi
 # RHEL spec file only: DELETED: Do not build tests
 
 %changelog
-* Tue Dec 08 2015 CentOS Sources <bugs@centos.org> - 4.2.0-15.el7.centos.3
-- Roll in CentOS Branding
+* Tue Feb  2 2016 Jan Cholasta <jcholast@redhat.com> - 4.2.0-15.6
+- Resolves: #1298103 ipa-server-upgrade fails if certmonger is not running
+  - always start certmonger during IPA server configuration upgrade
+
+* Wed Jan 27 2016 Jan Cholasta <jcholast@redhat.com> - 4.2.0-15.5
+- Resolves: #1298097 IPA server upgrade fails from RHEL 7.0 to RHEL 7.2 using
+  "yum update ipa* sssd"
+  - Set minimal required version for openssl
+
+* Tue Jan 12 2016 Jan Cholasta <jcholast@redhat.com> - 4.2.0-15.4
+- Resolves: #1298097 IPA server upgrade fails from RHEL 7.0 to RHEL 7.2 using
+  "yum update ipa* sssd"
+  - Set minimal required version for openssl
+- Resolves: #1298098 ipa-nis-manage does not update ldap with all NIS maps
+  - Upgrade: Fix upgrade of NIS Server configuration
+- Resolves: #1298099 umask setting causes named-pkcs11 issue with directory
+  permissions on /var/lib/ipa/dnssec
+  - DNS: fix file permissions
+  - Explicitly call chmod on newly created directories
+  - Fix: replace mkdir with chmod
+- Resolves: #1298100 Broken 7.2.0 to 7.2.z upgrade - flawed version comparison
+  - Fix version comparison
+  - use FFI call to rpmvercmp function for version comparison
+- Resolves: #1298101 Sysrestore did not restore state if a key is specified in
+  mixed case
+  - Allow to used mixed case for sysrestore
+- Resolves: #1298102 DNSSEC key purging is not handled properly
+  - DNSSEC: Improve error reporting from ipa-ods-exporter
+  - DNSSEC: Make sure that current state in OpenDNSSEC matches key state in
+    LDAP
+  - DNSSEC: Make sure that current key state in LDAP matches key state in BIND
+  - DNSSEC: remove obsolete TODO note
+  - DNSSEC: add debug mode to ldapkeydb.py
+  - DNSSEC: logging improvements in ipa-ods-exporter
+  - DNSSEC: remove keys purged by OpenDNSSEC from master HSM from LDAP
+  - DNSSEC: ipa-dnskeysyncd: Skip zones with old DNSSEC metadata in LDAP
+  - DNSSEC: ipa-ods-exporter: add ldap-cleanup command
+  - DNSSEC: ipa-dnskeysyncd: call ods-signer ldap-cleanup on zone removal
+  - DNSSEC: Log debug messages at log level DEBUG
+- Resolves: #1298103 ipa-server-upgrade fails if certmonger is not running
+  - prevent crash of CA-less server upgrade due to absent certmonger
+- Resolves: #1298104 The ipa -e skip_version_check=1 still issues
+  incompatibility error when called against RHEL 6 server
+  - ipalib: assume version 2.0 when skip_version_check is enabled
 
 * Wed Nov 25 2015 Jan Cholasta <jcholast@redhat.com> - 4.2.0-15.3
 - Resolves: #1284052 IPA DNS Zone/DNS Forward Zone details missing after
