@@ -35,7 +35,7 @@
 
 Name:           ipa
 Version:        4.2.0
-Release:        15%{?dist}.6
+Release:        15.0.1%{?dist}.6
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
@@ -1186,6 +1186,10 @@ fi
 # RHEL spec file only: DELETED: Do not build tests
 
 %changelog
+* Thu Mar 10 2016 Johnny Hughes <johnny@centos.org> 4.2.0-15.0.1.el7.centos.6
+- Increment version to change dist tag from .el7_2 to .el7.centos as this
+  is a modified centos package.
+
 * Tue Feb 16 2016 CentOS Sources <bugs@centos.org> - 4.2.0-15.el7.centos.6
 - Roll in CentOS Branding
 
