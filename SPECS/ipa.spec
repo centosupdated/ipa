@@ -13,10 +13,10 @@
 
 %global alt_name freeipa
 %if 0%{?rhel}
-%global samba_version 4.0.5-1
+%global samba_version 4.2.10-1
 %global selinux_policy_version 3.13.1-32
 %else
-%global samba_version 2:4.0.5-1
+%global samba_version 2:4.2.10-1
 %global selinux_policy_version 3.13.1-128.6
 %endif
 
@@ -35,7 +35,7 @@
 
 Name:           ipa
 Version:        4.2.0
-Release:        15.0.1%{?dist}.6
+Release:        15%{?dist}.6.1
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
@@ -43,10 +43,10 @@ License:        GPLv3+
 URL:            http://www.freeipa.org/
 Source0:        http://www.freeipa.org/downloads/src/freeipa-%{VERSION}.tar.gz
 # RHEL spec file only: START: Change branding to IPA and Identity-Management
-#Source1:        header-logo.png
-#Source2:        login-screen-background.jpg
-#Source3:        login-screen-logo.png
-#Source4:        product-name.png
+Source1:        header-logo.png
+Source2:        login-screen-background.jpg
+Source3:        login-screen-logo.png
+Source4:        product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity-Management
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
@@ -242,7 +242,6 @@ Patch1007:      1007-Do-not-build-tests.patch
 Patch1008:      1008-RCUE.patch
 Patch1009:      1009-Do-not-allow-installation-in-FIPS-mode.patch
 Patch1010:      1010-WebUI-add-API-browser-is-experimental-warning.patch
-Patch1011:      ipa-centos-branding.patch
 # RHEL spec file only: END
 
 %if ! %{ONLY_CLIENT}
@@ -377,7 +376,7 @@ Requires: systemd-python
 Requires: %{etc_systemd_dir}
 Requires: gzip
 # RHEL spec file only: START
-# Requires: redhat-access-plugin-ipa
+Requires: redhat-access-plugin-ipa
 # RHEL spec file only: END
 
 Conflicts: %{alt_name}-server
@@ -586,10 +585,10 @@ for p in %patches ; do
 done
 
 # Red Hat's Identity Management branding
-#cp %SOURCE1 install/ui/images/header-logo.png
-#cp %SOURCE2 install/ui/images/login-screen-background.jpg
-#cp %SOURCE3 install/ui/images/login-screen-logo.png
-#cp %SOURCE4 install/ui/images/product-name.png
+cp %SOURCE1 install/ui/images/header-logo.png
+cp %SOURCE2 install/ui/images/login-screen-background.jpg
+cp %SOURCE3 install/ui/images/login-screen-logo.png
+cp %SOURCE4 install/ui/images/product-name.png
 # RHEL spec file only: END
 
 %build
@@ -1186,12 +1185,9 @@ fi
 # RHEL spec file only: DELETED: Do not build tests
 
 %changelog
-* Thu Mar 10 2016 Johnny Hughes <johnny@centos.org> 4.2.0-15.0.1.el7.centos.6
-- Increment version to change dist tag from .el7_2 to .el7.centos as this
-  is a modified centos package.
-
-* Tue Feb 16 2016 CentOS Sources <bugs@centos.org> - 4.2.0-15.el7.centos.6
-- Roll in CentOS Branding
+* Wed Apr 06 2016 Alexander Bokovoy <abokovoy@redhat.com> - 4.2.0-15.6.1
+- Rebuild against newer Samba version
+- Related: #1322690
 
 * Tue Feb  2 2016 Jan Cholasta <jcholast@redhat.com> - 4.2.0-15.6
 - Resolves: #1298103 ipa-server-upgrade fails if certmonger is not running
