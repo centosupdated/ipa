@@ -35,7 +35,7 @@
 
 Name:           ipa
 Version:        4.2.0
-Release:        15%{?dist}.6.1
+Release:        15.0.1%{?dist}.6.1
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
@@ -1188,6 +1188,7 @@ fi
 %changelog
 * Tue Apr 12 2016 CentOS Sources <bugs@centos.org> - 4.2.0-15.el7.centos.6.1
 - Roll in CentOS Branding
+- add .0.1 to release for dist tag change to .el7.centos  
 
 * Wed Apr 06 2016 Alexander Bokovoy <abokovoy@redhat.com> - 4.2.0-15.6.1
 - Rebuild against newer Samba version
