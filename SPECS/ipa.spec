@@ -35,7 +35,7 @@
 
 Name:           ipa
 Version:        4.2.0
-Release:        15.0.1%{?dist}.6.1
+Release:        15%{?dist}.15
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
@@ -43,10 +43,10 @@ License:        GPLv3+
 URL:            http://www.freeipa.org/
 Source0:        http://www.freeipa.org/downloads/src/freeipa-%{VERSION}.tar.gz
 # RHEL spec file only: START: Change branding to IPA and Identity-Management
-#Source1:        header-logo.png
-#Source2:        login-screen-background.jpg
-#Source3:        login-screen-logo.png
-#Source4:        product-name.png
+Source1:        header-logo.png
+Source2:        login-screen-background.jpg
+Source3:        login-screen-logo.png
+Source4:        product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity-Management
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
@@ -231,6 +231,27 @@ Patch0177:      0177-Upgrade-Fix-upgrade-of-NIS-Server-configuration.patch
 Patch0178:      0178-use-FFI-call-to-rpmvercmp-function-for-version-compa.patch
 Patch0179:      0179-ipalib-assume-version-2.0-when-skip_version_check-is.patch
 Patch0180:      0180-always-start-certmonger-during-IPA-server-configurat.patch
+Patch0181:      0181-ipa-kdb-map_groups-consider-all-results.patch
+Patch0182:      0182-ipa-ca-install-print-more-specific-errors-when-CA-is.patch
+Patch0183:      0183-installer-Propagate-option-values-from-components-in.patch
+Patch0184:      0184-installer-Fix-logic-of-reading-option-values-from-ca.patch
+Patch0185:      0185-Fixed-login-error-message-box-in-LoginScreen-page.patch
+Patch0186:      0186-cert-renewal-import-all-external-CA-certs-on-IPA-CA-.patch
+Patch0187:      0187-CA-install-explicitly-set-dogtag_version-to-10.patch
+Patch0188:      0188-fix-standalone-installation-of-externally-signed-CA-.patch
+Patch0189:      0189-replica-install-validate-DS-and-HTTP-server-certific.patch
+Patch0190:      0190-Do-not-decode-HTTP-reason-phrase-from-Dogtag.patch
+Patch0191:      0191-upgrade-unconditional-import-of-certificate-profiles.patch
+Patch0192:      0192-upgrade-fix-config-of-sidgen-and-extdom-plugins.patch
+Patch0193:      0193-trusts-use-ipaNTTrustPartner-attribute-to-detect-tru.patch
+Patch0194:      0194-Warn-user-if-trust-is-broken.patch
+Patch0195:      0195-fix-upgrade-wait-for-proper-DS-socket-after-DS-resta.patch
+Patch0196:      0196-slapi-nis-update-configuration-to-allow-external-mem.patch
+Patch0197:      0197-Insure-the-admin_conn-is-disconnected-on-stop.patch
+Patch0198:      0198-Fix-connections-to-DS-during-installation.patch
+Patch0199:      0199-Fix-broken-trust-warnings.patch
+Patch0200:      0200-replica-install-improvements-in-the-handling-of-CA-r.patch
+Patch0201:      0201-certdb-never-use-the-r-option-of-certutil.patch
 
 Patch1001:      1001-Hide-pkinit-functionality-from-production-version.patch
 Patch1002:      1002-Remove-pkinit-plugin.patch
@@ -242,7 +263,6 @@ Patch1007:      1007-Do-not-build-tests.patch
 Patch1008:      1008-RCUE.patch
 Patch1009:      1009-Do-not-allow-installation-in-FIPS-mode.patch
 Patch1010:      1010-WebUI-add-API-browser-is-experimental-warning.patch
-Patch1011:      ipa-centos-branding.patch
 # RHEL spec file only: END
 
 %if ! %{ONLY_CLIENT}
@@ -353,7 +373,7 @@ Requires(pre): systemd-units
 Requires(post): systemd-units
 Requires: selinux-policy >= %{selinux_policy_version}
 Requires(post): selinux-policy-base >= %{selinux_policy_version}
-Requires: slapi-nis >= 0.54-3
+Requires: slapi-nis >= 0.54-8
 Requires: pki-ca >= 10.2.5-5
 Requires: pki-kra >= 10.2.5-5
 Requires(preun): python systemd-units
@@ -377,7 +397,7 @@ Requires: systemd-python
 Requires: %{etc_systemd_dir}
 Requires: gzip
 # RHEL spec file only: START
-# Requires: redhat-access-plugin-ipa
+Requires: redhat-access-plugin-ipa
 # RHEL spec file only: END
 
 Conflicts: %{alt_name}-server
@@ -480,7 +500,7 @@ Requires: pam_krb5
 Requires: wget
 Requires: libcurl >= 7.21.7-2
 Requires: xmlrpc-c >= 1.27.4
-Requires: sssd >= 1.13.0-6
+Requires: sssd >= 1.13.0-40.el7_2.2
 Requires: python-sssdconfig
 Requires: certmonger >= 0.78
 Requires: nss-tools
@@ -586,10 +606,10 @@ for p in %patches ; do
 done
 
 # Red Hat's Identity Management branding
-#cp %SOURCE1 install/ui/images/header-logo.png
-#cp %SOURCE2 install/ui/images/login-screen-background.jpg
-#cp %SOURCE3 install/ui/images/login-screen-logo.png
-#cp %SOURCE4 install/ui/images/product-name.png
+cp %SOURCE1 install/ui/images/header-logo.png
+cp %SOURCE2 install/ui/images/login-screen-background.jpg
+cp %SOURCE3 install/ui/images/login-screen-logo.png
+cp %SOURCE4 install/ui/images/product-name.png
 # RHEL spec file only: END
 
 %build
@@ -1186,13 +1206,72 @@ fi
 # RHEL spec file only: DELETED: Do not build tests
 
 %changelog
-* Tue Apr 12 2016 CentOS Sources <bugs@centos.org> - 4.2.0-15.el7.centos.6.1
-- Roll in CentOS Branding
-- add .0.1 to release for dist tag change to .el7.centos  
+* Mon Apr 18 2016 Jan Cholasta <jcholast@redhat.com> - 4.2.0-15.15
+- Related: #1327197 Crash during IPA upgrade due to slapd
+  - spec file: update minimum required version of slapi-nis
 
-* Wed Apr 06 2016 Alexander Bokovoy <abokovoy@redhat.com> - 4.2.0-15.6.1
+* Wed Apr 06 2016 Alexander Bokovoy <abokovoy@redhat.com> - 4.2.0-15.14
 - Rebuild against newer Samba version
 - Related: #1322690
+
+* Tue Apr  5 2016 Jan Cholasta <jcholast@redhat.com> - 4.2.0-15.13
+- Resolves: #1324060 Installers fail when there are multiple versions of the
+  same certificate
+  - certdb: never use the -r option of certutil
+
+* Thu Mar 17 2016 Jan Cholasta <jcholast@redhat.com> - 4.2.0-15.12
+- Resolves: #1309382 issues with migration from RHEL 6 self-signed to RHEL 7 CA
+  IPA setup
+  - replica install: improvements in the handling of CA-related IPA config
+    entries
+
+* Thu Mar 17 2016 Jan Cholasta <jcholast@redhat.com> - 4.2.0-15.11
+- Resolves: #1311470 ipa trust-add succeded but after that ipa trust-find
+  returns "0 trusts matched"
+  - Fix broken trust warnings
+
+* Wed Mar  2 2016 Jan Cholasta <jcholast@redhat.com> - 4.2.0-15.10
+- Resolves: #1311470 ipa trust-add succeded but after that ipa trust-find
+  returns "0 trusts matched"
+  - Insure the admin_conn is disconnected on stop
+  - Fix connections to DS during installation
+- Renamed patch 1011 to 0196, as it was merged upstream
+
+* Wed Feb 24 2016 Jan Cholasta <jcholast@redhat.com> - 4.2.0-15.9
+- Resolves: #1311468 shared certificateProfiles container is missing on a
+  freshly installed RHEL7.2 system
+  - upgrade: unconditional import of certificate profiles into LDAP
+- Resolves: #1311470 ipa trust-add succeded but after that ipa trust-find
+  returns "0 trusts matched"
+  - upgrade: fix config of sidgen and extdom plugins
+  - trusts: use ipaNTTrustPartner attribute to detect trust entries
+  - Warn user if trust is broken
+  - fix upgrade: wait for proper DS socket after DS restart
+- Resolves: #1311502 [RFE] compat tree: show AD members of IPA groups
+  - slapi-nis: update configuration to allow external members of IPA groups
+
+* Tue Feb 23 2016 Jan Cholasta <jcholast@redhat.com> - 4.2.0-15.8
+- Resolves: #1303052 install fails when locale is "fr_FR.UTF-8"
+  - Do not decode HTTP reason phrase from Dogtag
+- Resolves: #1303059 --setup-dns and other options is forgotten for using an
+  external PKI
+  - installer: Propagate option values from components instead of copying them.
+  - installer: Fix logic of reading option values from cache.
+- Resolves: #1309362 User should be notified for wrong password in password
+  reset page
+  - Fixed login error message box in LoginScreen page
+- Resolves: #1309382 issues with migration from RHEL 6 self-signed to RHEL 7 CA
+  IPA setup
+  - ipa-ca-install: print more specific errors when CA is already installed
+  - cert renewal: import all external CA certs on IPA CA cert renewal
+  - CA install: explicitly set dogtag_version to 10
+  - fix standalone installation of externally signed CA on IPA master
+  - replica install: validate DS and HTTP server certificates
+
+* Mon Feb  8 2016 Jan Cholasta <jcholast@redhat.com> - 4.2.0-15.7
+- Resolves: #1304333 In IPA-AD trust environment some secondary IPA based Posix
+  groups are missing
+  - ipa-kdb: map_groups() consider all results
 
 * Tue Feb  2 2016 Jan Cholasta <jcholast@redhat.com> - 4.2.0-15.6
 - Resolves: #1298103 ipa-server-upgrade fails if certmonger is not running

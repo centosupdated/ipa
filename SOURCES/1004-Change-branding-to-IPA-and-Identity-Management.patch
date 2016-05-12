@@ -1,4 +1,4 @@
-From b8aa1e36a06ec183709933e51ef105d7b4a96d6d Mon Sep 17 00:00:00 2001
+From 5e341cea66938c8dfd99d83c869a1f2ba71479be Mon Sep 17 00:00:00 2001
 From: Martin Kosek <mkosek@redhat.com>
 Date: Fri, 5 Sep 2014 11:46:59 +0200
 Subject: [PATCH] Change branding to IPA and Identity Management
@@ -54,7 +54,7 @@ Subject: [PATCH] Change branding to IPA and Identity Management
  47 files changed, 57 insertions(+), 57 deletions(-)
 
 diff --git a/install/html/browserconfig.html b/install/html/browserconfig.html
-index d721a4ad2a3b684a4bf45602584fee78f4613360..b0cd570403b1604449887302844c43b1e89b80e2 100644
+index 9c5cf68211281723e12b518f346aac43c1541cdc..14c4ca1f98a60cd8dfe486f8b942fcf9ae9de4c0 100644
 --- a/install/html/browserconfig.html
 +++ b/install/html/browserconfig.html
 @@ -2,7 +2,7 @@
@@ -723,10 +723,10 @@ index d75a2427352851fecc045707a8cf73f99d05843b..2a42272ef433a1ddb7a040143ff63a31
      '''
  
 diff --git a/ipaserver/install/server/install.py b/ipaserver/install/server/install.py
-index 95a9b560843cfea9b4f7b2718e4e943548cd9a30..f62874f085ee3ae478fc769465fe375abc4465e6 100644
+index a2a22c6334edf442e07ff3a1b4b9b309de2bc8a5..0534be818ecf950d9a9dab8f8a1797209d2dfc7d 100644
 --- a/ipaserver/install/server/install.py
 +++ b/ipaserver/install/server/install.py
-@@ -368,7 +368,7 @@ def install_check(installer):
+@@ -366,7 +366,7 @@ def install_check(installer):
  
      print("======================================="
            "=======================================")
@@ -736,10 +736,10 @@ index 95a9b560843cfea9b4f7b2718e4e943548cd9a30..f62874f085ee3ae478fc769465fe375a
      print "This includes:"
      if setup_ca:
 diff --git a/ipaserver/install/server/replicainstall.py b/ipaserver/install/server/replicainstall.py
-index 2d34fdd02b57eb962cdffba508e53cfea0c922e1..55c58335c5bbc6993999da4c465e58f4ce3225aa 100644
+index b000e8ce84df3cb2a6bc90520cb4713ab416f4da..3c13a3e743074e01ca952e114c2374205bdd68f8 100644
 --- a/ipaserver/install/server/replicainstall.py
 +++ b/ipaserver/install/server/replicainstall.py
-@@ -435,7 +435,7 @@ def install_check(installer):
+@@ -467,7 +467,7 @@ def install_check(installer):
          above_upper_bound = current > constants.MAX_DOMAIN_LEVEL
  
          if under_lower_bound or above_upper_bound:
@@ -749,5 +749,5 @@ index 2d34fdd02b57eb962cdffba508e53cfea0c922e1..55c58335c5bbc6993999da4c465e58f4
                         "this domain. The Domain Level needs to be "
                         "raised before installing a replica with "
 -- 
-2.5.1
+2.5.0
 

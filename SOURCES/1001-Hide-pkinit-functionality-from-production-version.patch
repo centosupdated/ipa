@@ -1,4 +1,4 @@
-From 38e9b66a161f8e5c540c69f46a8bc699d0906636 Mon Sep 17 00:00:00 2001
+From b30152e2225fed9a991423c35506f3aa62b38350 Mon Sep 17 00:00:00 2001
 From: Martin Kosek <mkosek@redhat.com>
 Date: Fri, 5 Sep 2014 11:24:27 +0200
 Subject: [PATCH] Hide pkinit functionality from production version
@@ -13,7 +13,7 @@ https://fedorahosted.org/freeipa/ticket/616
  3 files changed, 8 insertions(+), 17 deletions(-)
 
 diff --git a/ipaserver/install/ipa_replica_prepare.py b/ipaserver/install/ipa_replica_prepare.py
-index 5246f5f5469c85571d04c99d872f38018802abaa..3ecf44fffad22e11b5008dadc24c9933eac965cf 100644
+index b9ae60e9bc9d40be5f86e312980846b2ad80f67d..62cc8368abd999bec07154dc2c715431ff0c3b1a 100644
 --- a/ipaserver/install/ipa_replica_prepare.py
 +++ b/ipaserver/install/ipa_replica_prepare.py
 @@ -65,9 +65,6 @@ class ReplicaPrepare(admintool.AdminTool):
@@ -72,10 +72,10 @@ index 5246f5f5469c85571d04c99d872f38018802abaa..3ecf44fffad22e11b5008dadc24c9933
          # If any of the PKCS#12 options are selected, all are required.
          cert_file_req = (options.dirsrv_cert_files, options.http_cert_files)
 diff --git a/ipaserver/install/server/install.py b/ipaserver/install/server/install.py
-index 9d7036a7786a35e6aa2429254d62c8afb30970db..95a9b560843cfea9b4f7b2718e4e943548cd9a30 100644
+index 01dffd08d4c929ebc5ecb6e6b0a8b685c1320dbd..a2a22c6334edf442e07ff3a1b4b9b309de2bc8a5 100644
 --- a/ipaserver/install/server/install.py
 +++ b/ipaserver/install/server/install.py
-@@ -1173,6 +1173,7 @@ class ServerCA(common.Installable, core.Group, core.Composite):
+@@ -1172,6 +1172,7 @@ class ServerCA(common.Installable, core.Group, core.Composite):
  
      no_pkinit = Knob(
          bool, False,
@@ -83,7 +83,7 @@ index 9d7036a7786a35e6aa2429254d62c8afb30970db..95a9b560843cfea9b4f7b2718e4e9435
          description="disables pkinit setup steps",
      )
  
-@@ -1196,6 +1197,7 @@ class ServerCA(common.Installable, core.Group, core.Composite):
+@@ -1195,6 +1196,7 @@ class ServerCA(common.Installable, core.Group, core.Composite):
  
      pkinit_cert_files = Knob(
          (list, str), None,
@@ -91,7 +91,7 @@ index 9d7036a7786a35e6aa2429254d62c8afb30970db..95a9b560843cfea9b4f7b2718e4e9435
          description=("File containing the Kerberos KDC SSL certificate and "
                       "private key"),
          cli_name='pkinit-cert-file',
-@@ -1221,6 +1223,7 @@ class ServerCA(common.Installable, core.Group, core.Composite):
+@@ -1220,6 +1222,7 @@ class ServerCA(common.Installable, core.Group, core.Composite):
  
      pkinit_pin = Knob(
          str, None,
@@ -99,7 +99,7 @@ index 9d7036a7786a35e6aa2429254d62c8afb30970db..95a9b560843cfea9b4f7b2718e4e9435
          sensitive=True,
          description="The password to unlock the Kerberos KDC private key",
          cli_aliases=['pkinit_pin'],
-@@ -1241,6 +1244,7 @@ class ServerCA(common.Installable, core.Group, core.Composite):
+@@ -1240,6 +1243,7 @@ class ServerCA(common.Installable, core.Group, core.Composite):
  
      pkinit_cert_name = Knob(
          str, None,
@@ -108,10 +108,10 @@ index 9d7036a7786a35e6aa2429254d62c8afb30970db..95a9b560843cfea9b4f7b2718e4e9435
          cli_metavar='NAME',
      )
 diff --git a/ipaserver/install/server/replicainstall.py b/ipaserver/install/server/replicainstall.py
-index 6e9157cabc49161ba27983cbf1de1428d1b48b7d..2544db2875cc29b1c0f6f8acd855bcfa02fc645a 100644
+index 2ab95add90d33eb191d4e75b62cb4eceac40551b..b000e8ce84df3cb2a6bc90520cb4713ab416f4da 100644
 --- a/ipaserver/install/server/replicainstall.py
 +++ b/ipaserver/install/server/replicainstall.py
-@@ -658,6 +658,7 @@ class ReplicaCA(common.Installable, core.Group, core.Composite):
+@@ -690,6 +690,7 @@ class ReplicaCA(common.Installable, core.Group, core.Composite):
  
      no_pkinit = Knob(
          bool, False,
@@ -120,5 +120,5 @@ index 6e9157cabc49161ba27983cbf1de1428d1b48b7d..2544db2875cc29b1c0f6f8acd855bcfa
      )
  
 -- 
-2.4.3
+2.5.0
 
