@@ -1,4 +1,4 @@
-From 414c1303d60e6e7ca46b29e0e2e066bca03c9e0b Mon Sep 17 00:00:00 2001
+From 4d7f256b83522de2046bcf783cd6bb2a4a025b29 Mon Sep 17 00:00:00 2001
 From: Martin Kosek <mkosek@redhat.com>
 Date: Fri, 5 Sep 2014 11:26:18 +0200
 Subject: [PATCH] Remove pkinit plugin
@@ -11,31 +11,40 @@ Rebased patch by Jan Zeleny and Rob Crittenden.
 
 https://fedorahosted.org/freeipa/ticket/616
 ---
- API.txt                  |   5 ---
- ipalib/plugins/pkinit.py | 105 -----------------------------------------------
- 2 files changed, 110 deletions(-)
- delete mode 100644 ipalib/plugins/pkinit.py
+ API.txt                     |   7 ---
+ ipaserver/plugins/pkinit.py | 105 --------------------------------------------
+ 2 files changed, 112 deletions(-)
+ delete mode 100644 ipaserver/plugins/pkinit.py
 
 diff --git a/API.txt b/API.txt
-index 5253e1585e000f39d6e185a94548037dfe54d4d8..0b626cb0db44ec9adfb688bd5afddb4b17d950d6 100644
+index fb5bf83cea0633130217cf1327481c8e9b11c4fc..ab2262966d113fd91d13f36f73e691ce5178b50f 100644
 --- a/API.txt
 +++ b/API.txt
-@@ -3199,11 +3199,6 @@ command: ping
+@@ -3583,11 +3583,6 @@ command: ping/1
  args: 0,1,1
- option: Str('version?', exclude='webui')
- output: Output('summary', (<type 'unicode'>, <type 'NoneType'>), None)
--command: pkinit_anonymous
+ option: Str('version?')
+ output: Output('summary', type=[<type 'unicode'>, <type 'NoneType'>])
+-command: pkinit_anonymous/1
 -args: 1,1,1
 -arg: Str('action')
--option: Str('version?', exclude='webui')
--output: Output('result', None, None)
- command: plugins
+-option: Str('version?')
+-output: Output('result')
+ command: plugins/1
  args: 0,3,3
- option: Flag('all', autofill=True, cli_name='all', default=True, exclude='webui')
-diff --git a/ipalib/plugins/pkinit.py b/ipalib/plugins/pkinit.py
+ option: Flag('all', autofill=True, cli_name='all', default=True)
+@@ -6526,8 +6521,6 @@ default: permission_mod/1
+ default: permission_remove_member/1
+ default: permission_show/1
+ default: ping/1
+-default: pkinit/1
+-default: pkinit_anonymous/1
+ default: plugins/1
+ default: privilege/1
+ default: privilege_add/1
+diff --git a/ipaserver/plugins/pkinit.py b/ipaserver/plugins/pkinit.py
 deleted file mode 100644
-index 5f00b2b46ff94cca7f98876c0171f455c210d778..0000000000000000000000000000000000000000
---- a/ipalib/plugins/pkinit.py
+index 9aa101063705f54509d3de42c1acd23ca96f4a37..0000000000000000000000000000000000000000
+--- a/ipaserver/plugins/pkinit.py
 +++ /dev/null
 @@ -1,105 +0,0 @@
 -# Authors:
@@ -58,7 +67,7 @@ index 5f00b2b46ff94cca7f98876c0171f455c210d778..00000000000000000000000000000000
 -# along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -
 -from ipalib import api, errors
--from ipalib import Int, Str
+-from ipalib import Str
 -from ipalib import Object, Command
 -from ipalib import _
 -from ipalib.plugable import Registry
@@ -144,5 +153,5 @@ index 5f00b2b46ff94cca7f98876c0171f455c210d778..00000000000000000000000000000000
 -        return dict(result=True)
 -
 -- 
-2.5.1
+2.7.4
 
