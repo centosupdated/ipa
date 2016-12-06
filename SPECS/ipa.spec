@@ -43,7 +43,7 @@
 
 Name:           ipa
 Version:        4.4.0
-Release:        12%{?dist}
+Release:        14%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
@@ -51,10 +51,10 @@ License:        GPLv3+
 URL:            http://www.freeipa.org/
 Source0:        http://www.freeipa.org/downloads/src/freeipa-%{VERSION}.tar.gz
 # RHEL spec file only: START: Change branding to IPA and Identity-Management
-#Source1:        header-logo.png
-#Source2:        login-screen-background.jpg
-#Source3:        login-screen-logo.png
-#Source4:        product-name.png
+Source1:        header-logo.png
+Source2:        login-screen-background.jpg
+Source3:        login-screen-logo.png
+Source4:        product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity-Management
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
@@ -193,6 +193,16 @@ Patch0131:      0131-Fix-regression-introduced-in-ipa-certupdate.patch
 Patch0132:      0132-Start-named-during-configuration-upgrade.patch
 Patch0133:      0133-Catch-DNS-exceptions-during-emptyzones-named.conf-up.patch
 Patch0134:      0134-trust-fetch-domains-contact-forest-DCs-when-fetching.patch
+Patch0135:      0135-ipa-passwd-use-correct-normalizer-for-user-principal.patch
+Patch0136:      0136-Keep-NSS-trust-flags-of-existing-certificates.patch
+Patch0137:      0137-Properly-handle-LDAP-socket-closures-in-ipa-otpd.patch
+Patch0138:      0138-cert-add-revocation-reason-back-to-cert-find-output.patch
+Patch0139:      0139-Make-httpd-publish-its-CA-certificate-on-DL1.patch
+Patch0140:      0140-Add-cert-checks-in-ipa-server-certinstall.patch
+Patch0141:      0141-WebUI-services-without-canonical-name-are-shown-corr.patch
+Patch0142:      0142-Fix-missing-file-that-fails-DL1-replica-installation.patch
+Patch0143:      0143-trustdomain-del-fix-the-way-how-subdomain-is-searche.patch
+Patch0144:      0144-spec-file-bump-minimal-required-version-of-389-ds-ba.patch
 
 Patch1001:      1001-Hide-pkinit-functionality-from-production-version.patch
 Patch1002:      1002-Remove-pkinit-plugin.patch
@@ -204,7 +214,6 @@ Patch1007:      1007-Do-not-build-tests.patch
 Patch1008:      1008-RCUE.patch
 Patch1009:      1009-Revert-Increased-mod_wsgi-socket-timeout.patch
 Patch1010:      1010-WebUI-add-API-browser-is-tech-preview-warning.patch
-Patch1011:      ipa-centos-branding.patch
 # RHEL spec file only: END
 
 %if ! %{ONLY_CLIENT}
@@ -300,7 +309,7 @@ Requires: %{name}-client = %{version}-%{release}
 Requires: %{name}-admintools = %{version}-%{release}
 Requires: %{name}-common = %{version}-%{release}
 Requires: python2-ipaserver = %{version}-%{release}
-Requires: 389-ds-base >= 1.3.5.6
+Requires: 389-ds-base >= 1.3.5.10-12
 Requires: openldap-clients > 2.4.35-4
 Requires: nss >= 3.14.3-12.0
 Requires: nss-tools >= 3.14.3-12.0
@@ -332,7 +341,7 @@ Requires: zip
 Requires: policycoreutils >= 2.1.14-37
 Requires: tar
 Requires(pre): certmonger >= 0.78
-Requires(pre): 389-ds-base >= 1.3.5.6
+Requires(pre): 389-ds-base >= 1.3.5.10-12
 Requires: fontawesome-fonts
 Requires: open-sans-fonts
 Requires: openssl >= 1:1.0.1e-42
@@ -784,10 +793,10 @@ for p in %patches ; do
 done
 
 # Red Hat's Identity Management branding
-#cp %SOURCE1 install/ui/images/header-logo.png
-#cp %SOURCE2 install/ui/images/login-screen-background.jpg
-#cp %SOURCE3 install/ui/images/login-screen-logo.png
-#cp %SOURCE4 install/ui/images/product-name.png
+cp %SOURCE1 install/ui/images/header-logo.png
+cp %SOURCE2 install/ui/images/login-screen-background.jpg
+cp %SOURCE3 install/ui/images/login-screen-logo.png
+cp %SOURCE4 install/ui/images/product-name.png
 # RHEL spec file only: END
 
 
@@ -1523,8 +1532,32 @@ fi
 
 
 %changelog
-* Thu Nov 03 2016 CentOS Sources <bugs@centos.org> - 4.4.0-12.el7.centos
-- Roll in CentOS Branding
+* Tue Nov  1 2016 Jan Cholasta <jcholast@redhat.com> - 4.4.0-14
+- Resolves: #1378353 Replica install fails with old IPA master sometimes during
+  replication process
+  - spec file: bump minimal required version of 389-ds-base
+- Resolves: #1387779 Make httpd publish CA certificate on Domain Level 1
+  - Fix missing file that fails DL1 replica installation
+- Resolves: #1387782 WebUI: Services are not displayed correctly after upgrade
+  - WebUI: services without canonical name are shown correctly
+- Resolves: #1389709 Traceback seen in error_log when trustdomain-del is run
+  - trustdomain-del: fix the way how subdomain is searched
+
+* Mon Oct 31 2016 Jan Cholasta <jcholast@redhat.com> - 4.4.0-13
+- Resolves: #1318616 CA fails to start after doing ipa-ca-install --external-ca
+  - Keep NSS trust flags of existing certificates
+- Resolves: #1360813 ipa-server-certinstall does not update all certificate
+  stores and doesn't set proper trust permissions
+  - Add cert checks in ipa-server-certinstall
+- Resolves: #1371479 cert-find --all does not show information about revocation
+  - cert: add revocation reason back to cert-find output
+- Resolves: #1375133 WinSync users who have First.Last casing creates users who
+  can have their password set
+  - ipa passwd: use correct normalizer for user principals
+- Resolves: #1377858 Users with 2FA tokens are not able to login to IPA servers
+  - Properly handle LDAP socket closures in ipa-otpd
+- Resolves: #1387779 Make httpd publish CA certificate on Domain Level 1
+  - Make httpd publish its CA certificate on DL1
 
 * Fri Sep 16 2016 Petr Vobornik <pvoborni@redhat.com> - 4.4.0-12
 - Resolves: #1373910 IPA server upgrade fails with DNS timed out errors.
