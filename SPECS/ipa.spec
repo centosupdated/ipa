@@ -43,7 +43,7 @@
 
 Name:           ipa
 Version:        4.4.0
-Release:        14%{?dist}
+Release:        14%{?dist}.1.1
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
@@ -51,10 +51,10 @@ License:        GPLv3+
 URL:            http://www.freeipa.org/
 Source0:        http://www.freeipa.org/downloads/src/freeipa-%{VERSION}.tar.gz
 # RHEL spec file only: START: Change branding to IPA and Identity-Management
-#Source1:        header-logo.png
-#Source2:        login-screen-background.jpg
-#Source3:        login-screen-logo.png
-#Source4:        product-name.png
+Source1:        header-logo.png
+Source2:        login-screen-background.jpg
+Source3:        login-screen-logo.png
+Source4:        product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity-Management
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
@@ -203,6 +203,9 @@ Patch0141:      0141-WebUI-services-without-canonical-name-are-shown-corr.patch
 Patch0142:      0142-Fix-missing-file-that-fails-DL1-replica-installation.patch
 Patch0143:      0143-trustdomain-del-fix-the-way-how-subdomain-is-searche.patch
 Patch0144:      0144-spec-file-bump-minimal-required-version-of-389-ds-ba.patch
+Patch0145:      0145-certprofile-mod-correctly-authorise-config-update.patch
+Patch0146:      0146-password-policy-Add-explicit-default-password-policy.patch
+Patch0147:      0147-ipa-kdb-search-for-password-policies-globally.patch
 
 Patch1001:      1001-Hide-pkinit-functionality-from-production-version.patch
 Patch1002:      1002-Remove-pkinit-plugin.patch
@@ -214,7 +217,6 @@ Patch1007:      1007-Do-not-build-tests.patch
 Patch1008:      1008-RCUE.patch
 Patch1009:      1009-Revert-Increased-mod_wsgi-socket-timeout.patch
 Patch1010:      1010-WebUI-add-API-browser-is-tech-preview-warning.patch
-Patch1011:      ipa-centos-branding.patch
 # RHEL spec file only: END
 
 %if ! %{ONLY_CLIENT}
@@ -794,10 +796,10 @@ for p in %patches ; do
 done
 
 # Red Hat's Identity Management branding
-#cp %SOURCE1 install/ui/images/header-logo.png
-#cp %SOURCE2 install/ui/images/login-screen-background.jpg
-#cp %SOURCE3 install/ui/images/login-screen-logo.png
-#cp %SOURCE4 install/ui/images/product-name.png
+cp %SOURCE1 install/ui/images/header-logo.png
+cp %SOURCE2 install/ui/images/login-screen-background.jpg
+cp %SOURCE3 install/ui/images/login-screen-logo.png
+cp %SOURCE4 install/ui/images/product-name.png
 # RHEL spec file only: END
 
 
@@ -1533,8 +1535,20 @@ fi
 
 
 %changelog
-* Tue Dec 06 2016 CentOS Sources <bugs@centos.org> - 4.4.0-14.el7.centos
-- Roll in CentOS Branding
+* Fri Dec 16 2016 Jan Cholasta <jcholast@redhat.com> - 4.4.0-14.1.1
+- Resolves: #1370493 CVE-2016-7030 ipa: DoS attack against kerberized services
+  by abusing password policy
+  - ipa-kdb: search for password policies globally
+- Renamed patches 1011 and 1012 to 0146 and 0145, as they were merged upstream
+
+* Mon Dec 12 2016 Jan Cholasta <jcholast@redhat.com> - 4.4.0-14.1
+- Resolves: #1370493 CVE-2016-7030 ipa: DoS attack against kerberized services
+  by abusing password policy
+  - password policy: Add explicit default password policy for hosts and
+    services
+- Resolves: #1395311 CVE-2016-9575 ipa: Insufficient permission check in
+  certprofile-mod
+  - certprofile-mod: correctly authorise config update
 
 * Tue Nov  1 2016 Jan Cholasta <jcholast@redhat.com> - 4.4.0-14
 - Resolves: #1378353 Replica install fails with old IPA master sometimes during
