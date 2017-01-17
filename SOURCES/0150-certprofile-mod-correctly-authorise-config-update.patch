@@ -1,4 +1,4 @@
-From 8de62d5187f54b0e994c160a1d39dbece4615aa5 Mon Sep 17 00:00:00 2001
+From 59e072eab0d58af195a14d53240de20ee4a3171f Mon Sep 17 00:00:00 2001
 From: Fraser Tweedale <ftweedal@redhat.com>
 Date: Tue, 15 Nov 2016 14:02:54 +1000
 Subject: [PATCH] certprofile-mod: correctly authorise config update
@@ -39,5 +39,5 @@ index f4466077484591c8e941027fa8e4897602384f7c..2bd3311e3b729b768188d537bf7f675a
                  profile_api.disable_profile(keys[0])
                  try:
 -- 
-2.10.2
+2.7.4
 
