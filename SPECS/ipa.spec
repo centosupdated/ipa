@@ -51,10 +51,10 @@ License:        GPLv3+
 URL:            http://www.freeipa.org/
 Source0:        http://www.freeipa.org/downloads/src/freeipa-%{VERSION}.tar.gz
 # RHEL spec file only: START: Change branding to IPA and Identity-Management
-Source1:        header-logo.png
-Source2:        login-screen-background.jpg
-Source3:        login-screen-logo.png
-Source4:        product-name.png
+#Source1:        header-logo.png
+#Source2:        login-screen-background.jpg
+#Source3:        login-screen-logo.png
+#Source4:        product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity-Management
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
@@ -228,6 +228,7 @@ Patch1009:      1009-Revert-Increased-mod_wsgi-socket-timeout.patch
 Patch1010:      1010-WebUI-add-API-browser-is-tech-preview-warning.patch
 Patch1011:      1011-ca-correctly-authorise-ca-del-ca-enable-and-ca-disab.patch
 Patch1012:      1012-Do-not-configure-PKI-ajp-redirection-to-use-1.patch
+Patch1013:      ipa-centos-branding.patch
 # RHEL spec file only: END
 
 %if ! %{ONLY_CLIENT}
@@ -807,10 +808,10 @@ for p in %patches ; do
 done
 
 # Red Hat's Identity Management branding
-cp %SOURCE1 install/ui/images/header-logo.png
-cp %SOURCE2 install/ui/images/login-screen-background.jpg
-cp %SOURCE3 install/ui/images/login-screen-logo.png
-cp %SOURCE4 install/ui/images/product-name.png
+#cp %SOURCE1 install/ui/images/header-logo.png
+#cp %SOURCE2 install/ui/images/login-screen-background.jpg
+#cp %SOURCE3 install/ui/images/login-screen-logo.png
+#cp %SOURCE4 install/ui/images/product-name.png
 # RHEL spec file only: END
 
 
@@ -1546,6 +1547,9 @@ fi
 
 
 %changelog
+* Thu Mar 02 2017 CentOS Sources <bugs@centos.org> - 4.4.0-14.el7.centos.6
+- Roll in CentOS Branding
+
 * Tue Jan 31 2017 Jan Cholasta <jcholast@redhat.com> - 4.4.0-14.6
 - Resolves: #1416488 replication race condition prevents IPA to install
   - wait_for_entry: use only DN as parameter
