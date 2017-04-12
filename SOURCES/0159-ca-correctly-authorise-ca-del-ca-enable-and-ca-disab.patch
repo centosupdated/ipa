@@ -1,4 +1,4 @@
-From e4cee2aa50396b18713092ba7f4a9b4f232a3ea0 Mon Sep 17 00:00:00 2001
+From 61156c5157ec3f8982f4f6efdbf8dfa281cb5a11 Mon Sep 17 00:00:00 2001
 From: Fraser Tweedale <ftweedal@redhat.com>
 Date: Fri, 13 Jan 2017 20:33:45 +1000
 Subject: [PATCH] ca: correctly authorise ca-del, ca-enable and ca-disable
@@ -16,6 +16,10 @@ additional check to prevent deletion or disablement).
 
 Add the proper authorisation checks to the ca-del, ca-enable and
 ca-disable commands.
+
+https://pagure.io/freeipa/issue/6713
+
+Reviewed-By: Jan Cholasta <jcholast@redhat.com>
 ---
  ipaserver/plugins/ca.py | 6 ++++++
  1 file changed, 6 insertions(+)

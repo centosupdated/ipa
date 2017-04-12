@@ -1,15 +1,15 @@
-From 1de12ed5ec503708454e76227d646e4bd63802f7 Mon Sep 17 00:00:00 2001
+From 036d6fbf3d2af9f805f28f03679afc6ae1c25282 Mon Sep 17 00:00:00 2001
 From: Florence Blanc-Renaud <flo@redhat.com>
-Date: Thu, 12 Jan 2017 18:17:15 +0100
+Date: Fri, 17 Feb 2017 15:59:57 +0100
 Subject: [PATCH] Do not configure PKI ajp redirection to use "::1"
 
 When ipa-server-install configures PKI, it provides a configuration file
 with the parameter pki_ajp_host set to ::1. This parameter is used to configure
 Tomcat redirection in /etc/pki/pki-tomcat/server.xml:
     <Connector port="8009"
-            protocol="AJP/1.3"
-            redirectPort="8443"
-            address="::1" />
+        protocol="AJP/1.3"
+        redirectPort="8443"
+        address="::1" />
 ie all requests to port 8009 are redirected to port 8443 on address ::1.
 
 If the /etc/hosts config file does not define ::1 for localhost, then AJP
@@ -19,6 +19,8 @@ for the replica.
 Since PKI has been fixed (see PKI ticket 2570) to configure by default the AJP
 redirection with "localhost", FreeIPA does not need any more to override
 this setting.
+The code now depends on pki 10.3.5-11 which provides the fix in the template
+and the upgrade.
 
 https://fedorahosted.org/freeipa/ticket/6575
 
