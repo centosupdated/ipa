@@ -68,7 +68,7 @@
 
 Name:           ipa
 Version:        %{IPA_VERSION}
-Release:        20%{?dist}
+Release:        21%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
@@ -76,10 +76,10 @@ License:        GPLv3+
 URL:            http://www.freeipa.org/
 Source0:        https://releases.pagure.org/freeipa/freeipa-%{version}.tar.gz
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#Source1:        header-logo.png
-#Source2:        login-screen-background.jpg
-#Source3:        login-screen-logo.png
-#Source4:        product-name.png
+Source1:        header-logo.png
+Source2:        login-screen-background.jpg
+Source3:        login-screen-logo.png
+Source4:        product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
@@ -287,12 +287,12 @@ Patch0200:      0200-Remove-network-and-broadcast-address-warnings.patch
 Patch0201:      0201-ipa-sam-replace-encode_nt_key-with-E_md4hash.patch
 Patch0202:      0202-ipa_pwd_extop-do-not-generate-NT-hashes-in-FIPS-mode.patch
 Patch0203:      0203-Make-sure-we-check-ccaches-in-all-rpcserver-paths.patch
+Patch0204:      0204-replica-install-drop-in-IPA-specific-config-to-tmpfi.patch
 
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1002:      1002-Package-copy-schema-to-ca.py.patch
 Patch1003:      1003-Revert-Increased-mod_wsgi-socket-timeout.patch
 Patch1004:      1004-Remove-csrgen.patch
-Patch1005:      ipa-centos-branding.patch
 # RHEL spec file only: END
 
 BuildRequires:  openldap-devel
@@ -664,11 +664,12 @@ Summary: IPA integrated DNS server with support for automatic DNSSEC signing
 Group: System Environment/Base
 BuildArch: noarch
 Requires: %{name}-server = %{version}-%{release}
-Requires: bind-dyndb-ldap >= 11.1-1
-Requires: bind >= 9.9.4-44
-Requires: bind-utils >= 9.9.4-44
-Requires: bind-pkcs11 >= 9.9.4-44
-Requires: bind-pkcs11-utils >= 9.9.4-44
+# bumped because of https://bugzilla.redhat.com/show_bug.cgi?id=1469480
+Requires: bind-dyndb-ldap >= 11.1-4
+Requires: bind >= 9.9.4-51
+Requires: bind-utils >= 9.9.4-51
+Requires: bind-pkcs11 >= 9.9.4-51
+Requires: bind-pkcs11-utils >= 9.9.4-51
 Requires: opendnssec >= 1.4.6-4
 
 Provides: %{alt_name}-server-dns = %{version}
@@ -1086,10 +1087,10 @@ cp -r %{_builddir}/freeipa-%{version} %{_builddir}/freeipa-%{version}-python3
 %endif # with_python3
 
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#cp %SOURCE1 install/ui/images/header-logo.png
-#cp %SOURCE2 install/ui/images/login-screen-background.jpg
-#cp %SOURCE3 install/ui/images/login-screen-logo.png
-#cp %SOURCE4 install/ui/images/product-name.png
+cp %SOURCE1 install/ui/images/header-logo.png
+cp %SOURCE2 install/ui/images/login-screen-background.jpg
+cp %SOURCE3 install/ui/images/login-screen-logo.png
+cp %SOURCE4 install/ui/images/product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 
 
@@ -1837,8 +1838,13 @@ fi
 
 
 %changelog
-* Mon Jul 31 2017 CentOS Sources <bugs@centos.org> - 4.5.0-20.el7.centos
-- Roll in CentOS Branding
+* Wed Jul 12 2017 Pavel Vomacka <pvomacka@redhat.com> - 4.5.0-21.el7
+- Resolves: #1470125 Replica install fails to configure IPA-specific
+  temporary files/directories
+  - replica install: drop-in IPA specific config to tmpfiles.d
+- Resolves: #1469978 bind package is not automatically updated during
+  ipa-server upgrade process
+  - Bumped Required version of bind-dyndb-ldap and bind package
 
 * Tue Jun 27 2017 Pavel Vomacka <pvomacka@redhat.com> - 4.5.0-20.el7
 - Resolves: #1452216 Replica installation grants HTTP principal
