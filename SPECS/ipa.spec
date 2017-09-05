@@ -68,7 +68,7 @@
 
 Name:           ipa
 Version:        %{IPA_VERSION}
-Release:        21%{?dist}
+Release:        21%{?dist}.1.2
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
@@ -76,10 +76,10 @@ License:        GPLv3+
 URL:            http://www.freeipa.org/
 Source0:        https://releases.pagure.org/freeipa/freeipa-%{version}.tar.gz
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#Source1:        header-logo.png
-#Source2:        login-screen-background.jpg
-#Source3:        login-screen-logo.png
-#Source4:        product-name.png
+Source1:        header-logo.png
+Source2:        login-screen-background.jpg
+Source3:        login-screen-logo.png
+Source4:        product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
@@ -288,6 +288,21 @@ Patch0201:      0201-ipa-sam-replace-encode_nt_key-with-E_md4hash.patch
 Patch0202:      0202-ipa_pwd_extop-do-not-generate-NT-hashes-in-FIPS-mode.patch
 Patch0203:      0203-Make-sure-we-check-ccaches-in-all-rpcserver-paths.patch
 Patch0204:      0204-replica-install-drop-in-IPA-specific-config-to-tmpfi.patch
+Patch0205:      0205-Add-CommonNameToSANDefault-to-default-cert-profile.patch
+Patch0206:      0206-smart-card-advises-configure-systemwide-NSS-DB-also-.patch
+Patch0207:      0207-smart-card-advises-add-steps-to-store-smart-card-sig.patch
+Patch0208:      0208-Allow-to-pass-in-multiple-CA-cert-paths-to-the-smart.patch
+Patch0209:      0209-add-a-class-that-tracks-the-indentation-in-the-gener.patch
+Patch0210:      0210-delegate-the-indentation-handling-in-advises-to-dedi.patch
+Patch0211:      0211-advise-add-an-infrastructure-for-formatting-Bash-com.patch
+Patch0212:      0212-delegate-formatting-of-compound-Bash-statements-to-d.patch
+Patch0213:      0213-Fix-indentation-of-statements-in-Smart-card-advises.patch
+Patch0214:      0214-Use-the-compound-statement-formatting-API-for-config.patch
+Patch0215:      0215-smart-card-advises-use-a-wrapper-around-Bash-for-loo.patch
+Patch0216:      0216-smart-card-advise-use-password-when-changing-trust-f.patch
+Patch0217:      0217-smart-card-advises-ensure-that-krb5-pkinit-is-instal.patch
+Patch0218:      0218-NULL-LDAP-context-in-call-to-ldap_search_ext_s-durin.patch
+Patch0219:      0219-Restore-old-version-of-caIPAserviceCert-for-upgrade-.patch
 
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1002:      1002-Package-copy-schema-to-ca.py.patch
@@ -514,8 +529,10 @@ Requires(post): systemd-units
 Requires: selinux-policy >= %{selinux_policy_version}
 Requires(post): selinux-policy-base >= %{selinux_policy_version}
 Requires: slapi-nis >= %{slapi_nis_version}
-Requires: pki-ca >= 10.3.5-11
-Requires: pki-kra >= 10.3.5-11
+# Required because of: https://bugzilla.redhat.com/show_bug.cgi?id=1475238
+# related pki-core update: https://bugzilla.redhat.com/show_bug.cgi?id=1305993
+Requires: pki-ca >= 10.4.0-1
+Requires: pki-kra >= 10.4.0-1
 Requires(preun): python systemd-units
 Requires(postun): python systemd-units
 Requires: policycoreutils >= 2.1.14-37
@@ -1087,10 +1104,10 @@ cp -r %{_builddir}/freeipa-%{version} %{_builddir}/freeipa-%{version}-python3
 %endif # with_python3
 
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#cp %SOURCE1 install/ui/images/header-logo.png
-#cp %SOURCE2 install/ui/images/login-screen-background.jpg
-#cp %SOURCE3 install/ui/images/login-screen-logo.png
-#cp %SOURCE4 install/ui/images/product-name.png
+cp %SOURCE1 install/ui/images/header-logo.png
+cp %SOURCE2 install/ui/images/login-screen-background.jpg
+cp %SOURCE3 install/ui/images/login-screen-logo.png
+cp %SOURCE4 install/ui/images/product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 
 
@@ -1114,8 +1131,7 @@ find \
 %configure --with-vendor-suffix=-%{release} \
            %{enable_server_option} \
            %{with_ipatests_option} \
-           %{linter_options} \
-           --with-ipaplatform=rhel
+           %{linter_options}
 
 %make_build
 
@@ -1839,9 +1855,35 @@ fi
 
 
 %changelog
-* Mon Jul 31 2017 CentOS Sources <bugs@centos.org> - 4.5.0-21.el7.centos
-- Roll in CentOS Branding
-- set ipaplatform to rhel for compatibilty for updates
+* Wed Aug 16 2017 Pavel Vomacka <pvomacka@redhat.com> - 4.5.0-21.el7.1.2
+- Fixing issues reported by Errata tool
+
+* Tue Aug 15 2017 Pavel Vomacka <pvomacka@redhat.com> - 4.5.0-21.el7.1.1
+- Resolves: #1477046 Use CommonNameToSANDefault in default profile
+  (new installs only)
+  - Restore old version of caIPAserviceCert for upgrade only
+
+* Tue Aug 1 2017 Pavel Vomacka <pvomacka@redhat.com> - 4.5.0-21.el7.1
+- Resolves: #1473272 Provide a tooling automating the configuration
+  of Smart Card authentication on a FreeIPA master
+  - smart-card advises: configure systemwide NSS DB also on master
+  - smart-card advises: add steps to store smart card signing CA cert
+  - Allow to pass in multiple CA cert paths to the smart card advises
+  - add a class that tracks the indentation in the generated advises
+  - delegate the indentation handling in advises to dedicated class
+  - advise: add an infrastructure for formatting Bash compound statements
+  - delegate formatting of compound Bash statements to dedicated classes
+  - Fix indentation of statements in Smart card advises
+  - Use the compound statement formatting API for configuring PKINIT
+  - smart card advises: use a wrapper around Bash `for` loops
+  - smart card advise: use password when changing trust flags on HTTP cert
+  - smart-card-advises: ensure that krb5-pkinit is installed on client
+- Resolves: #1477046 Use CommonNameToSANDefault in default profile 
+  (new installs only)
+  - Add CommonNameToSANDefault to default cert profile
+- Resolves: #1475664 NULL LDAP context in call to ldap_search_ext_s
+  during search in cn=ad,cn=trusts,dc=example,dc=com
+  - NULL LDAP context in call to ldap_search_ext_s during search
 
 * Wed Jul 12 2017 Pavel Vomacka <pvomacka@redhat.com> - 4.5.0-21.el7
 - Resolves: #1470125 Replica install fails to configure IPA-specific

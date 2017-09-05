@@ -1,4 +1,4 @@
-From c211f36d3cc765379ff0ae324dfb052d7ce13b99 Mon Sep 17 00:00:00 2001
+From 12d2356795d64089ce2578031a1297d56c8048ce Mon Sep 17 00:00:00 2001
 From: Jan Cholasta <jcholast@redhat.com>
 Date: Thu, 16 Mar 2017 09:44:21 +0000
 Subject: [PATCH] Remove csrgen
@@ -75,7 +75,7 @@ https://bugzilla.redhat.com/show_bug.cgi?id=1432630
  delete mode 100644 ipatests/test_ipaclient/test_csrgen.py
 
 diff --git a/freeipa.spec.in b/freeipa.spec.in
-index a075cbb4e2bd6fb0fecfca96a1568c07a27080af..f4576927c9be3d7c7b7f971f0184cad3166083b7 100644
+index 99e69d81dd4104063ac68a9429eeb53ee1d36245..3892e502c0c64cca25e2e50a0ff53a15a556d2f3 100644
 --- a/freeipa.spec.in
 +++ b/freeipa.spec.in
 @@ -194,7 +194,6 @@ BuildRequires:  python-sssdconfig
