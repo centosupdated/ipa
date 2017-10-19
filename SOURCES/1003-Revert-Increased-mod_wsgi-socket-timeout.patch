@@ -1,4 +1,4 @@
-From e419842024b0fc9a774988972fadcbaf4650c395 Mon Sep 17 00:00:00 2001
+From 3faf68ad37710c6650fdb12fc1b5751896a6e7e0 Mon Sep 17 00:00:00 2001
 From: Jan Cholasta <jcholast@redhat.com>
 Date: Wed, 22 Jun 2016 13:53:46 +0200
 Subject: [PATCH] Revert "Increased mod_wsgi socket-timeout"
@@ -24,5 +24,5 @@ index 01bf9a4f97fc0cf197c0ad12743affa597b54911..d3389ec5d34dba6429986b1c2a6dfb21
  WSGIScriptAlias /ipa /usr/share/ipa/wsgi.py
  WSGIScriptReloading Off
 -- 
-2.9.4
+2.13.5
 

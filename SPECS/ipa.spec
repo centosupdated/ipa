@@ -68,7 +68,7 @@
 
 Name:           ipa
 Version:        %{IPA_VERSION}
-Release:        21%{?dist}.1.2
+Release:        21%{?dist}.2.2
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
@@ -76,10 +76,10 @@ License:        GPLv3+
 URL:            http://www.freeipa.org/
 Source0:        https://releases.pagure.org/freeipa/freeipa-%{version}.tar.gz
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#Source1:        header-logo.png
-#Source2:        login-screen-background.jpg
-#Source3:        login-screen-logo.png
-#Source4:        product-name.png
+Source1:        header-logo.png
+Source2:        login-screen-background.jpg
+Source3:        login-screen-logo.png
+Source4:        product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
@@ -303,6 +303,19 @@ Patch0216:      0216-smart-card-advise-use-password-when-changing-trust-f.patch
 Patch0217:      0217-smart-card-advises-ensure-that-krb5-pkinit-is-instal.patch
 Patch0218:      0218-NULL-LDAP-context-in-call-to-ldap_search_ext_s-durin.patch
 Patch0219:      0219-Restore-old-version-of-caIPAserviceCert-for-upgrade-.patch
+Patch0220:      0220-ipa-otptoken-import-Make-PBKDF2-refer-to-the-pkcs5-n.patch
+Patch0221:      0221-Adds-whoami-DS-plugin-in-case-that-plugin-is-missing.patch
+Patch0222:      0222-Fix-ipa-config-mod-ca-renewal-master.patch
+Patch0223:      0223-Backport-PR-988-to-ipa-4-5-Fix-Certificate-renewal-w.patch
+Patch0224:      0224-Backport-PR-1008-to-ipa-4-5-Fix-ipa-server-upgrade-T.patch
+Patch0225:      0225-Fixing-how-sssd.conf-is-updated-when-promoting-a-cli.patch
+Patch0226:      0226-Backport-4-5-Fix-ipa-server-upgrade-with-server-cert.patch
+Patch0227:      0227-Always-check-peer-has-keys-before-connecting.patch
+Patch0228:      0228-Make-sure-upgrade-also-checks-for-IPv6-stack.patch
+Patch0229:      0229-control-logging-of-host_port_open-from-caller.patch
+Patch0230:      0230-log-progress-of-wait_for_open_ports.patch
+Patch0231:      0231-Store-help-in-Schema-before-writing-to-disk.patch
+Patch0232:      0232-Disable-pylint-in-get_help-function-because-of-type-.patch
 
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1002:      1002-Package-copy-schema-to-ca.py.patch
@@ -1104,10 +1117,10 @@ cp -r %{_builddir}/freeipa-%{version} %{_builddir}/freeipa-%{version}-python3
 %endif # with_python3
 
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#cp %SOURCE1 install/ui/images/header-logo.png
-#cp %SOURCE2 install/ui/images/login-screen-background.jpg
-#cp %SOURCE3 install/ui/images/login-screen-logo.png
-#cp %SOURCE4 install/ui/images/product-name.png
+cp %SOURCE1 install/ui/images/header-logo.png
+cp %SOURCE2 install/ui/images/login-screen-background.jpg
+cp %SOURCE3 install/ui/images/login-screen-logo.png
+cp %SOURCE4 install/ui/images/product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 
 
@@ -1131,8 +1144,7 @@ find \
 %configure --with-vendor-suffix=-%{release} \
            %{enable_server_option} \
            %{with_ipatests_option} \
-           %{linter_options} \
-           --with-ipaplatform=rhel
+           %{linter_options}
 
 %make_build
 
@@ -1856,11 +1868,41 @@ fi
 
 
 %changelog
-* Wed Sep 06 2017 Johnny Hughes <johnny@centos.org> - 4.5.0-21.el7.centos.1.2
-- set ipaplatform to rhel for compatibilty for updates
+* Wed Sep 20 2017 Felipe Barreto <fbarreto@redhat.com> - 4.5.0-21.el7.2.2
+- Resolves: #1493410 ipa-server-upgrade timeouts on wait_for_open ports
+  expecting IPA services listening on IPv6 ports
+    - Make sure upgrade also checks for IPv6 stack
+    - control logging of host_port_open from caller
+    - log progress of wait_for_open_ports
+- Resolves: #1493411 ipa help command returns traceback when no cache
+  is present
+    - Store help in Schema before writing to disk
+    - Disable pylint in get_help function because of type confusion.
 
-* Tue Sep 05 2017 CentOS Sources <bugs@centos.org> - 4.5.0-21.el7.centos.1.2
-- Roll in CentOS Branding
+* Tue Sep 19 2017 Felipe Barreto <fbarreto@redhat.com> - 4.5.0-21.el7.2
+- Resolves: #1486794 - [ipa-replica-install] - 406 Client Error: Failed to
+  validate message: Incorrect number of results (0) searching forpublic
+  key for host
+    - Always check peer has keys before connecting
+- Resolves: #1489300 - Unable to set ca renewal master on replica
+    - Fix ipa config-mod --ca-renewal-master
+- Resolves: #1489815 - TypeError in renew_ca_cert prevents from swiching
+  back to self-signed CA
+    - Backport PR 988 to ipa-4-5 Fix Certificate renewal (with ext ca)
+- Resolves: #1489817 - ipa-server-upgrade failes with "This entry already exists"
+    - Backport PR 1008 to ipa-4-5 Fix ipa-server-upgrade: This entry already exists
+- Resolves: #1490331 - FreeIPA/IdM installations which were upgraded from
+  versions with 389 DS prior to 1.3.3.0 doesn't have whomai plugin enabled and
+  thus startup of Web UI fails
+    - Adds whoami DS plugin in case that plugin is missing
+- Resolves: #1491545 - IPA WebUI does not work after upgrade from IPA 4.4 to 4.5
+    - Fixing how sssd.conf is updated when promoting a client to replica
+- Resolves: #1492616 - ipa-otptoken-import - XML file is missing PBKDF2
+  parameters!
+    - ipa-otptoken-import: Make PBKDF2 refer to the pkcs5 namespace
+- Resolves: #1493153 - Updating from RHEL 7.3 fails with Server-Cert not found
+  (ipa-server-upgrade)
+    - Backport 4-5: Fix ipa-server-upgrade with server cert tracking
 
 * Wed Aug 16 2017 Pavel Vomacka <pvomacka@redhat.com> - 4.5.0-21.el7.1.2
 - Fixing issues reported by Errata tool
