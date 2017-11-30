@@ -1,0 +1,44 @@
+From 647e23eb307e09597f355fb10abfd4c74a4b6f84 Mon Sep 17 00:00:00 2001
+From: Petr Vobornik <pvoborni@redhat.com>
+Date: Thu, 3 Aug 2017 16:03:29 +0200
+Subject: [PATCH] log progress of wait_for_open_ports
+
+To know what to focus on when some check fail. E.g. to detect that
+IPv6 address or its resolution for localhost is misconfigured.
+
+https://pagure.io/freeipa/issue/7083
+
+Reviewed-By: Tomas Krizek <tkrizek@redhat.com>
+---
+ ipapython/ipautil.py | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/ipapython/ipautil.py b/ipapython/ipautil.py
+index e1e6e32b15559486caecb070627db82e14a57bdf..59ea84da4ac667a39bdaa9a6fd7d87ab1b6e658d 100644
+--- a/ipapython/ipautil.py
++++ b/ipapython/ipautil.py
+@@ -1213,15 +1213,20 @@ def wait_for_open_ports(host, ports, timeout=0):
+     op_timeout = time.time() + timeout
+ 
+     for port in ports:
++        root_logger.debug('waiting for port: %s', port)
++        log_error = True
+         while True:
+-            port_open = host_port_open(host, port)
++            port_open = host_port_open(host, port, log_errors=log_error)
++            log_error = False  # Log only first err so that the log is readable
+ 
+             if port_open:
++                root_logger.debug('SUCCESS: port: %s', port)
+                 break
+             if timeout and time.time() > op_timeout: # timeout exceeded
+                 raise socket.timeout("Timeout exceeded")
+             time.sleep(1)
+ 
++
+ def wait_for_open_socket(socket_name, timeout=0):
+     """
+     Wait until the specified socket on the local host is open. Timeout
+-- 
+2.13.5
+

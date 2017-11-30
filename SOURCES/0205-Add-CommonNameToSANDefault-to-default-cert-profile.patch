@@ -1,0 +1,62 @@
+From bf0a34b06e4a44b71b5a9b5f7b7537d3d99e0441 Mon Sep 17 00:00:00 2001
+From: Fraser Tweedale <ftweedal@redhat.com>
+Date: Wed, 7 Jun 2017 19:41:26 +1000
+Subject: [PATCH] Add CommonNameToSANDefault to default cert profile
+
+The CommonNameToSANDefault component was added to Dogtag 10.4.  When
+a profile is configured to use it, this profile copies the CN in the
+certificate to the Subject Alternative Name extension as a dNSName
+(if and only if it does look like a DNS name).
+
+It is desirable that the default service profile use this component.
+Add it to the default profile, for new installations only.  For
+existing installations, until a proper profile update mechanism is
+implemented, administrators who wish to use it must configure it via
+the 'certprofile-mod' command.
+
+Fixes: https://pagure.io/freeipa/issue/7007
+Reviewed-By: Jan Cholasta <jcholast@redhat.com>
+---
+ freeipa.spec.in                             | 4 ++--
+ install/share/profiles/caIPAserviceCert.cfg | 6 +++++-
+ 2 files changed, 7 insertions(+), 3 deletions(-)
+
+diff --git a/freeipa.spec.in b/freeipa.spec.in
+index d7f8d11ec553cfe299937e1e5f8cc27caed32b08..721e512039a4d7f9d2ed94d7620b083732c56304 100644
+--- a/freeipa.spec.in
++++ b/freeipa.spec.in
+@@ -291,8 +291,8 @@ Requires(post): systemd-units
+ Requires: selinux-policy >= %{selinux_policy_version}
+ Requires(post): selinux-policy-base >= %{selinux_policy_version}
+ Requires: slapi-nis >= %{slapi_nis_version}
+-Requires: pki-ca >= 10.3.5-11
+-Requires: pki-kra >= 10.3.5-11
++Requires: pki-ca >= 10.4.0-1
++Requires: pki-kra >= 10.4.0-1
+ Requires(preun): python systemd-units
+ Requires(postun): python systemd-units
+ Requires: policycoreutils >= 2.1.12-5
+diff --git a/install/share/profiles/caIPAserviceCert.cfg b/install/share/profiles/caIPAserviceCert.cfg
+index 6c5102f0dbd6bd6c6eaf2fa22e87ed4a5f34553c..3bec9ed10c7c053a67271de52dd95e71fe1fb6b8 100644
+--- a/install/share/profiles/caIPAserviceCert.cfg
++++ b/install/share/profiles/caIPAserviceCert.cfg
+@@ -12,7 +12,7 @@ input.i2.class_id=submitterInfoInputImpl
+ output.list=o1
+ output.o1.class_id=certOutputImpl
+ policyset.list=serverCertSet
+-policyset.serverCertSet.list=1,2,3,4,5,6,7,8,9,10,11
++policyset.serverCertSet.list=1,2,3,4,5,6,7,8,9,10,11,12
+ policyset.serverCertSet.1.constraint.class_id=subjectNameConstraintImpl
+ policyset.serverCertSet.1.constraint.name=Subject Name Constraint
+ policyset.serverCertSet.1.constraint.params.pattern=CN=[^,]+,.+
+@@ -107,3 +107,7 @@ policyset.serverCertSet.11.constraint.name=No Constraint
+ policyset.serverCertSet.11.default.class_id=userExtensionDefaultImpl
+ policyset.serverCertSet.11.default.name=User Supplied Extension Default
+ policyset.serverCertSet.11.default.params.userExtOID=2.5.29.17
++policyset.serverCertSet.12.constraint.class_id=noConstraintImpl
++policyset.serverCertSet.12.constraint.name=No Constraint
++policyset.serverCertSet.12.default.class_id=commonNameToSANDefaultImpl
++policyset.serverCertSet.12.default.name=Copy Common Name to Subject Alternative Name
+-- 
+2.9.4
+
