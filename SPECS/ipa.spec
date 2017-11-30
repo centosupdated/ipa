@@ -68,7 +68,7 @@
 
 Name:           ipa
 Version:        %{IPA_VERSION}
-Release:        21%{?dist}.2.2
+Release:        22%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
@@ -76,10 +76,10 @@ License:        GPLv3+
 URL:            http://www.freeipa.org/
 Source0:        https://releases.pagure.org/freeipa/freeipa-%{version}.tar.gz
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#Source1:        header-logo.png
-#Source2:        login-screen-background.jpg
-#Source3:        login-screen-logo.png
-#Source4:        product-name.png
+Source1:        header-logo.png
+Source2:        login-screen-background.jpg
+Source3:        login-screen-logo.png
+Source4:        product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
@@ -316,6 +316,10 @@ Patch0229:      0229-control-logging-of-host_port_open-from-caller.patch
 Patch0230:      0230-log-progress-of-wait_for_open_ports.patch
 Patch0231:      0231-Store-help-in-Schema-before-writing-to-disk.patch
 Patch0232:      0232-Disable-pylint-in-get_help-function-because-of-type-.patch
+Patch0233:      0233-Less-confusing-message-for-PKINIT-configuration-duri.patch
+Patch0234:      0234-server.py-Removes-dns-server-configuration-from-ldap.patch
+Patch0235:      0235-Include-the-CA-basic-constraint-in-CSRs-when-renewin.patch
+Patch0236:      0236-Checks-if-replica-s4u2proxy.ldif-should-be-applied.patch
 
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1002:      1002-Package-copy-schema-to-ca.py.patch
@@ -1117,10 +1121,10 @@ cp -r %{_builddir}/freeipa-%{version} %{_builddir}/freeipa-%{version}-python3
 %endif # with_python3
 
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#cp %SOURCE1 install/ui/images/header-logo.png
-#cp %SOURCE2 install/ui/images/login-screen-background.jpg
-#cp %SOURCE3 install/ui/images/login-screen-logo.png
-#cp %SOURCE4 install/ui/images/product-name.png
+cp %SOURCE1 install/ui/images/header-logo.png
+cp %SOURCE2 install/ui/images/login-screen-background.jpg
+cp %SOURCE3 install/ui/images/login-screen-logo.png
+cp %SOURCE4 install/ui/images/product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 
 
@@ -1144,8 +1148,7 @@ find \
 %configure --with-vendor-suffix=-%{release} \
            %{enable_server_option} \
            %{with_ipatests_option} \
-           %{linter_options} \
-           --with-ipaplatform=rhel
+           %{linter_options}
 
 %make_build
 
@@ -1869,11 +1872,19 @@ fi
 
 
 %changelog
-* Thu Oct 19 2017 Johnny Hughes <johnny@centos.org> - 4.5.0-21.el7.centos.2.2
-- set ipaplatform to rhel for compatibilty for updates
-
-* Thu Oct 19 2017 CentOS Sources <bugs@centos.org> - 4.5.0-21.el7.centos.2.2
-- Roll in CentOS Branding
+* Fri Oct 27 2017 Felipe Barreto <fbarreto@redhat.com> - 4.5.0-22.el7
+- Resolves: #1506528 In case full PKINIT configuration is failing during
+  server/replica install the error message should be more meaningful.
+    - Less confusing message for PKINIT configuration during install
+- Resolves: #1506526 Use X509v3 Basic Constraints "CA:TRUE" instead of
+  "CA:FALSE" IPA CA CSR
+    - Include the CA basic constraint in CSRs when renewing a CA
+- Resolves: #1506913 ipa-replica-install might fail because of an already
+  existing entry cn=ipa-http-delegation,cn=s4u2proxy,cn=etc,$SUFFIX
+    - Checks if replica-s4u2proxy.ldif should be applied
+- Resolves: #1506525 server-del doesn't remove dns-server configuration
+  from ldap
+    - server.py: Removes dns-server configuration from ldap
 
 * Wed Sep 20 2017 Felipe Barreto <fbarreto@redhat.com> - 4.5.0-21.el7.2.2
 - Resolves: #1493410 ipa-server-upgrade timeouts on wait_for_open ports
