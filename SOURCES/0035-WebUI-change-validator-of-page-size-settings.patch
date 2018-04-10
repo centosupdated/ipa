@@ -1,0 +1,34 @@
+From e37b90a39420cd3e4f5b6e48d83aa331cd52c9da Mon Sep 17 00:00:00 2001
+From: Pavel Vomacka <pvomacka@redhat.com>
+Date: Tue, 11 Jul 2017 10:49:46 +0200
+Subject: [PATCH] WebUI: change validator of page size settings
+
+Previously, this configuration field was validated by integer_validator
+which only checks that the input is number.
+Now new positive_integer_validator can also check that
+the inputed number positive.
+
+https://pagure.io/freeipa/issue/6980
+
+Reviewed-By: Felipe Volpone <felipevolpone@gmail.com>
+Reviewed-By: Felipe Barreto <fbarreto@redhat.com>
+---
+ install/ui/src/freeipa/Application_controller.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/install/ui/src/freeipa/Application_controller.js b/install/ui/src/freeipa/Application_controller.js
+index 5eb4e7a5104b780761b9a5179dbfd1501a8d1478..51f579e3cce2c28e8f1d2d231fa10711d0b2498d 100644
+--- a/install/ui/src/freeipa/Application_controller.js
++++ b/install/ui/src/freeipa/Application_controller.js
+@@ -312,7 +312,7 @@ define([
+                         $type: 'text',
+                         name: 'pagination_size',
+                         label: '@i18n:customization.table_pagination',
+-                        validators: ['integer']
++                        validators: ['positive_integer']
+                     }
+                 ]
+             });
+-- 
+2.13.6
+

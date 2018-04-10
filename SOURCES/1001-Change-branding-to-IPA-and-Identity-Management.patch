@@ -1,4 +1,4 @@
-From 7a5799402ddfbe2704afa4449bb597f2feeea6c2 Mon Sep 17 00:00:00 2001
+From 70850c65eaefffc73d4f39cd9cc5490a6a5bb785 Mon Sep 17 00:00:00 2001
 From: Jan Cholasta <jcholast@redhat.com>
 Date: Tue, 14 Mar 2017 15:48:07 +0000
 Subject: [PATCH] Change branding to IPA and Identity Management
@@ -34,6 +34,7 @@ Subject: [PATCH] Change branding to IPA and Identity Management
  install/tools/man/ipa-managed-entries.1    |   2 +-
  install/tools/man/ipa-nis-manage.1         |   2 +-
  install/tools/man/ipa-otptoken-import.1    |   2 +-
+ install/tools/man/ipa-pkinit-manage.1      |   2 +-
  install/tools/man/ipa-replica-conncheck.1  |   2 +-
  install/tools/man/ipa-replica-install.1    |   6 +-
  install/tools/man/ipa-replica-manage.1     |   2 +-
@@ -42,6 +43,7 @@ Subject: [PATCH] Change branding to IPA and Identity Management
  install/tools/man/ipa-server-certinstall.1 |   2 +-
  install/tools/man/ipa-server-install.1     |   4 +-
  install/tools/man/ipa-server-upgrade.1     |   2 +-
+ install/tools/man/ipa-winsync-migrate.1    |   2 +-
  install/tools/man/ipactl.8                 |   2 +-
  install/ui/css/patternfly.css              |   2 +-
  install/ui/index.html                      |   2 +-
@@ -55,7 +57,8 @@ Subject: [PATCH] Change branding to IPA and Identity Management
  ipaserver/install/ipa_kra_install.py       |   4 +-
  ipaserver/install/server/install.py        |   2 +-
  ipaserver/install/server/replicainstall.py |   2 +-
- 51 files changed, 163 insertions(+), 118 deletions(-)
+ ipaserver/plugins/sudorule.py              |   4 +-
+ 54 files changed, 167 insertions(+), 122 deletions(-)
 
 diff --git a/client/man/default.conf.5 b/client/man/default.conf.5
 index 35ce6bb9f871365ffbc74b66be46d49fdcb3f7ad..b519d15bca9b7ddf8d22a776fa4f4a8c7fac0ca8 100644
@@ -318,10 +321,10 @@ index 1484598adba5b1237f00cc55e95167d45a6b40d7..5aa9233ff3c8b811fa96eba8b34b0b02
      # print "  * Add a SID to all users and Posix groups"
      print("")
 diff --git a/install/tools/ipa-replica-conncheck b/install/tools/ipa-replica-conncheck
-index 528242268f9992e903781b76a379039d533853c0..d51103803d6a2a9e05fcc5ac35f4f6d11b84df44 100755
+index 545cdf00ca74289e6532a40de4c9abad5af4cee0..3741b87f7eb9bb9fe0a01ef1369ac934f288f939 100755
 --- a/install/tools/ipa-replica-conncheck
 +++ b/install/tools/ipa-replica-conncheck
-@@ -288,7 +288,7 @@ class PortResponder(threading.Thread):
+@@ -289,7 +289,7 @@ class PortResponder(threading.Thread):
          self._sockets = []
          self._close = False
          self._close_lock = threading.Lock()
@@ -377,15 +380,15 @@ index ff9759ec77d54f32532c4ececfa5081daab9ec15..476f9b534d514b03200369212807fc6d
  ipa\-backup \- Back up an IPA master
  .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipa-ca-install.1 b/install/tools/man/ipa-ca-install.1
-index 76ce11524e88202740626cb00ce9c1c3b774f659..f5f6522d6780411125e668453c0d4c4293a81a8a 100644
+index 79703a47c0d1f72151926565085c8943fcf311a4..895805296f45ba6effd58e196f1ee5cb73ff986e 100644
 --- a/install/tools/man/ipa-ca-install.1
 +++ b/install/tools/man/ipa-ca-install.1
 @@ -16,7 +16,7 @@
  .\"
  .\" Author: Rob Crittenden <rcritten@redhat.com>
  .\"
--.TH "ipa-ca-install" "1" "Jun 17 2011" "FreeIPA" "FreeIPA Manual Pages"
-+.TH "ipa-ca-install" "1" "Jun 17 2011" "IPA" "IPA Manual Pages"
+-.TH "ipa-ca-install" "1" "Mar 30 2017" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-ca-install" "1" "Mar 30 2017" "IPA" "IPA Manual Pages"
  .SH "NAME"
  ipa\-ca\-install \- Install a CA on a server
  .SH "SYNOPSIS"
@@ -514,6 +517,19 @@ index 920a08ca2c2f996d6281483f5c65bac6b412d6d5..fe91040fabd1cad7c395aafd6afc68ed
 +.TH "ipa-otptoken-import" "1" "Jun 12 2014" "IPA" "IPA Manual Pages"
  .SH "NAME"
  ipa\-otptoken\-import \- Imports OTP tokens from RFC 6030 XML file
+ .SH "SYNOPSIS"
+diff --git a/install/tools/man/ipa-pkinit-manage.1 b/install/tools/man/ipa-pkinit-manage.1
+index 5018ce8aa3f89470453d9cfc590a0c5f44f78f3c..50d63e9213c6e0a279c4de3c6a92024c90db0a0f 100644
+--- a/install/tools/man/ipa-pkinit-manage.1
++++ b/install/tools/man/ipa-pkinit-manage.1
+@@ -1,7 +1,7 @@
+ .\"
+ .\" Copyright (C) 2017  FreeIPA Contributors see COPYING for license
+ .\"
+-.TH "ipa-pkinit-manage" "1" "Jun 05 2017" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-pkinit-manage" "1" "Jun 05 2017" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-pkinit\-manage \- Enables or disables PKINIT
  .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipa-replica-conncheck.1 b/install/tools/man/ipa-replica-conncheck.1
 index 4fc55e8bf585f3612310f31282e9d3705c824dd1..6c4d94b7d67da016ec37a89b040ec8192dabe3dc 100644
@@ -645,6 +661,19 @@ index cbbdc590171bff0a88b67bcf1de961fd783ac35c..3db19b0f13da1f5a36bd6e8df23fc916
 +.TH "ipa-server-upgrade" "1" "April 02 2015" "IPA" "IPA Manual Pages"
  .SH "NAME"
  ipa\-server\-upgrade \- upgrade IPA server
+ .SH "SYNOPSIS"
+diff --git a/install/tools/man/ipa-winsync-migrate.1 b/install/tools/man/ipa-winsync-migrate.1
+index 88702bad6fca66206dcbc1a90fce495eb33598fb..1812f6348d704adeda00325a0a9e7ddb6fe400d3 100644
+--- a/install/tools/man/ipa-winsync-migrate.1
++++ b/install/tools/man/ipa-winsync-migrate.1
+@@ -16,7 +16,7 @@
+ .\"
+ .\" Author: Tomas Babej <tbabej@redhat.com>
+ .\"
+-.TH "ipa-winsync-migrate" "1" "Mar 10 2015" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-winsync-migrate" "1" "Mar 10 2015" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-winsync\-migrate \- Seamless migration of AD users created by winsync to native AD users.
  .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipactl.8 b/install/tools/man/ipactl.8
 index fb533aae2009628473654a85e3a9b006e4f17b1f..d7aaaf8edab49b3e763fb3d73f69b97bc75a2202 100644
@@ -947,7 +976,7 @@ index 1c1aac06a18fe3c1f63b5881c7887f6a4cfc9ac2..c4c1bbb5ab073e4a9b357fd12018fd7e
          print("This includes:")
          print("  * Configure DNS (bind)")
 diff --git a/ipaserver/install/ipa_kra_install.py b/ipaserver/install/ipa_kra_install.py
-index 8369d2f4082d35b453487ee0f17c9ce050188daf..4688e78c581825472c61693ea1ab7efad37634bc 100644
+index 3e08f4da94651b49876e1427daddbd957f0027ae..c2af9f8462d776d452e4b90d9779f38c47040baf 100644
 --- a/ipaserver/install/ipa_kra_install.py
 +++ b/ipaserver/install/ipa_kra_install.py
 @@ -86,7 +86,7 @@ class KRAInstall(admintool.AdminTool):
@@ -969,7 +998,7 @@ index 8369d2f4082d35b453487ee0f17c9ce050188daf..4688e78c581825472c61693ea1ab7efa
      '''
  
 diff --git a/ipaserver/install/server/install.py b/ipaserver/install/server/install.py
-index dced253e7f039dc9d66466bf8bcd777e53919f54..2906cad2f4535a5f4aace1e24397314fcad198d5 100644
+index 97cbc6d8c84ee8fc21b6f8983c7897dc5d30c42d..eb42d1aa905a30ddc83de5a145d4e8d1348fbab9 100644
 --- a/ipaserver/install/server/install.py
 +++ b/ipaserver/install/server/install.py
 @@ -373,7 +373,7 @@ def install_check(installer):
@@ -982,7 +1011,7 @@ index dced253e7f039dc9d66466bf8bcd777e53919f54..2906cad2f4535a5f4aace1e24397314f
      print("This includes:")
      if setup_ca:
 diff --git a/ipaserver/install/server/replicainstall.py b/ipaserver/install/server/replicainstall.py
-index 326daf708f091d9d2c56ad399e46aef659dbba2e..0d3fc5a24dcd55aab420db4a6565809dbe8e70a9 100644
+index 6aa1157133423e854514de61a69810433e436d2f..1b3fdb238db46e6cd15dccb7d8d88b08f70d3066 100644
 --- a/ipaserver/install/server/replicainstall.py
 +++ b/ipaserver/install/server/replicainstall.py
 @@ -601,7 +601,7 @@ def check_domain_level_is_supported(current):
@@ -994,6 +1023,28 @@ index 326daf708f091d9d2c56ad399e46aef659dbba2e..0d3fc5a24dcd55aab420db4a6565809d
                     "the Domain Level which is currently set for "
                     "this domain. The Domain Level needs to be "
                     "raised before installing a replica with "
+diff --git a/ipaserver/plugins/sudorule.py b/ipaserver/plugins/sudorule.py
+index 28c3f21f113fd14160abd518663f2d582f8653fd..f70943576d861ce7b3a8bc4c29e9ded86b098e81 100644
+--- a/ipaserver/plugins/sudorule.py
++++ b/ipaserver/plugins/sudorule.py
+@@ -47,7 +47,7 @@ give certain users (or groups of users) the ability to run some (or all)
+ commands as root or another user while providing an audit trail of the
+ commands and their arguments.
+ """) + _("""
+-FreeIPA provides a means to configure the various aspects of Sudo:
++IPA provides a means to configure the various aspects of Sudo:
+    Users: The user(s)/group(s) allowed to invoke Sudo.
+    Hosts: The host(s)/hostgroup(s) which the user is allowed to to invoke Sudo.
+    Allow Command: The specific command(s) permitted to be run via Sudo.
+@@ -60,7 +60,7 @@ An order can be added to a sudorule to control the order in which they
+ are evaluated (if the client supports it). This order is an integer and
+ must be unique.
+ """) + _("""
+-FreeIPA provides a designated binddn to use with Sudo located at:
++IPA provides a designated binddn to use with Sudo located at:
+ uid=sudo,cn=sysaccounts,cn=etc,dc=example,dc=com
+ """) + _("""
+ To enable the binddn run the following command to set the password:
 -- 
-2.13.5
+2.9.5
 

@@ -1,4 +1,4 @@
-From f0851afdf0abd516dcd707e6e3ec0086f09f6090 Mon Sep 17 00:00:00 2001
+From f6463c332aebb40be39bcfdf458f20f1dc3d2bbe Mon Sep 17 00:00:00 2001
 From: Jan Cholasta <jcholast@redhat.com>
 Date: Thu, 16 Mar 2017 09:44:21 +0000
 Subject: [PATCH] Remove csrgen
@@ -35,7 +35,7 @@ https://bugzilla.redhat.com/show_bug.cgi?id=1432630
  ipaclient/csrgen/templates/openssl_macros.tmpl     |  29 --
  ipaclient/plugins/cert.py                          |  96 +----
  ipaclient/plugins/csrgen.py                        | 120 -------
- ipaclient/setup.py                                 |  11 +-
+ ipaclient/setup.py                                 |   7 -
  ipalib/errors.py                                   |  28 --
  ipatests/setup.py                                  |   2 -
  ipatests/test_ipaclient/__init__.py                |   7 -
@@ -48,7 +48,7 @@ https://bugzilla.redhat.com/show_bug.cgi?id=1432630
  .../data/test_csrgen/scripts/userCert_openssl.sh   |  34 --
  .../data/test_csrgen/templates/identity_base.tmpl  |   1 -
  ipatests/test_ipaclient/test_csrgen.py             | 298 ---------------
- 29 files changed, 2 insertions(+), 1316 deletions(-)
+ 29 files changed, 1 insertion(+), 1313 deletions(-)
  delete mode 100644 ipaclient/csrgen.py
  delete mode 100644 ipaclient/csrgen/profiles/caIPAserviceCert.json
  delete mode 100644 ipaclient/csrgen/profiles/userCert.json
@@ -75,10 +75,10 @@ https://bugzilla.redhat.com/show_bug.cgi?id=1432630
  delete mode 100644 ipatests/test_ipaclient/test_csrgen.py
 
 diff --git a/freeipa.spec.in b/freeipa.spec.in
-index 99e69d81dd4104063ac68a9429eeb53ee1d36245..3892e502c0c64cca25e2e50a0ff53a15a556d2f3 100644
+index 5fc0982188da4f7a3a1438bd5c67aac7bed195a8..03ab5d374279ad62d536ac5da636b7654671bcb9 100644
 --- a/freeipa.spec.in
 +++ b/freeipa.spec.in
-@@ -194,7 +194,6 @@ BuildRequires:  python-sssdconfig
+@@ -198,7 +198,6 @@ BuildRequires:  python-sssdconfig
  BuildRequires:  python-nose
  BuildRequires:  python-paste
  BuildRequires:  systemd-python
@@ -86,7 +86,7 @@ index 99e69d81dd4104063ac68a9429eeb53ee1d36245..3892e502c0c64cca25e2e50a0ff53a15
  BuildRequires:  python-augeas
  
  %if 0%{?with_python3}
-@@ -232,7 +231,6 @@ BuildRequires:  python3-libsss_nss_idmap
+@@ -236,7 +235,6 @@ BuildRequires:  python3-libsss_nss_idmap
  BuildRequires:  python3-nose
  BuildRequires:  python3-paste
  BuildRequires:  python3-systemd
@@ -94,7 +94,7 @@ index 99e69d81dd4104063ac68a9429eeb53ee1d36245..3892e502c0c64cca25e2e50a0ff53a15
  BuildRequires:  python3-augeas
  %endif # with_python3
  %endif # with_lint
-@@ -541,7 +539,6 @@ Requires: %{name}-client-common = %{version}-%{release}
+@@ -545,7 +543,6 @@ Requires: %{name}-client-common = %{version}-%{release}
  Requires: %{name}-common = %{version}-%{release}
  Requires: python2-ipalib = %{version}-%{release}
  Requires: python-dns >= 1.15
@@ -102,7 +102,7 @@ index 99e69d81dd4104063ac68a9429eeb53ee1d36245..3892e502c0c64cca25e2e50a0ff53a15
  
  %description -n python2-ipaclient
  IPA is an integrated solution to provide centrally managed Identity (users,
-@@ -564,7 +561,6 @@ Requires: %{name}-client-common = %{version}-%{release}
+@@ -568,7 +565,6 @@ Requires: %{name}-client-common = %{version}-%{release}
  Requires: %{name}-common = %{version}-%{release}
  Requires: python3-ipalib = %{version}-%{release}
  Requires: python3-dns >= 1.15
@@ -110,9 +110,9 @@ index 99e69d81dd4104063ac68a9429eeb53ee1d36245..3892e502c0c64cca25e2e50a0ff53a15
  
  %description -n python3-ipaclient
  IPA is an integrated solution to provide centrally managed Identity (users,
-@@ -1425,13 +1421,6 @@ fi
- %dir %{python_sitelib}/ipaclient/remote_plugins
+@@ -1434,13 +1430,6 @@ fi
  %{python_sitelib}/ipaclient/remote_plugins/*.py*
+ %dir %{python_sitelib}/ipaclient/remote_plugins/2_*
  %{python_sitelib}/ipaclient/remote_plugins/2_*/*.py*
 -%dir %{python_sitelib}/ipaclient/csrgen
 -%dir %{python_sitelib}/ipaclient/csrgen/profiles
@@ -124,8 +124,8 @@ index 99e69d81dd4104063ac68a9429eeb53ee1d36245..3892e502c0c64cca25e2e50a0ff53a15
  %{python_sitelib}/ipaclient-*.egg-info
  
  
-@@ -1455,13 +1444,6 @@ fi
- %{python3_sitelib}/ipaclient/remote_plugins/__pycache__/*.py*
+@@ -1465,13 +1454,6 @@ fi
+ %dir %{python3_sitelib}/ipaclient/remote_plugins/2_*
  %{python3_sitelib}/ipaclient/remote_plugins/2_*/*.py
  %{python3_sitelib}/ipaclient/remote_plugins/2_*/__pycache__/*.py*
 -%dir %{python3_sitelib}/ipaclient/csrgen
@@ -1078,10 +1078,10 @@ index a0d99ef06445de268cd1872a025d0613e245ae6c..00000000000000000000000000000000
 -            result=result
 -        )
 diff --git a/ipaclient/setup.py b/ipaclient/setup.py
-index f5be7ea61f554f04d7bde46c84182f6148820600..e3f31d2b9c46a2668a0e9264ea0cfda06aeeaa2e 100644
+index d39235ab237fb2dbf902866ddcc5e92f8767bcc8..9c6a1558a2d2eace9afbc008a4cb86939fb0047f 100644
 --- a/ipaclient/setup.py
 +++ b/ipaclient/setup.py
-@@ -43,18 +43,10 @@ if __name__ == '__main__':
+@@ -42,13 +42,6 @@ if __name__ == '__main__':
              "ipaclient.remote_plugins.2_156",
              "ipaclient.remote_plugins.2_164",
          ],
@@ -1095,19 +1095,6 @@ index f5be7ea61f554f04d7bde46c84182f6148820600..e3f31d2b9c46a2668a0e9264ea0cfda0
          install_requires=[
              "cryptography",
              "ipalib",
-             "ipapython",
--            "jinja2",
-             "python-yubico",
-             "pyusb",
-             "qrcode",
-@@ -63,6 +55,5 @@ if __name__ == '__main__':
-         extras_require={
-             "install": ["ipaplatform"],
-             "otptoken_yubikey": ["yubico", "usb"]
--        },
--        zip_safe=False,
-+        }
-     )
 diff --git a/ipalib/errors.py b/ipalib/errors.py
 index 6aaca708a02e609f11c4aa5ef5fe2b4a8ae8a941..88707ac313fa7c5ec247b3f9b71f96925f5627e2 100644
 --- a/ipalib/errors.py
@@ -1148,10 +1135,10 @@ index 6aaca708a02e609f11c4aa5ef5fe2b4a8ae8a941..88707ac313fa7c5ec247b3f9b71f9692
      """
      **4100** Base class for builtin execution errors (*4100 - 4199*).
 diff --git a/ipatests/setup.py b/ipatests/setup.py
-index 46d51ff1ccdec7b2288955b8e5abdc2b971d3d17..fe65626ec7fe09701810a99a5fb8a8ede9697f46 100644
+index c6c9cb69dbed0561365a10a08061ccc6fe0f372e..712576be6c7a523d3c23a23bdf55289e21ac8867 100644
 --- a/ipatests/setup.py
 +++ b/ipatests/setup.py
-@@ -38,7 +38,6 @@ if __name__ == '__main__':
+@@ -39,7 +39,6 @@ if __name__ == '__main__':
              "ipatests.test_cmdline",
              "ipatests.test_install",
              "ipatests.test_integration",
@@ -1159,7 +1146,7 @@ index 46d51ff1ccdec7b2288955b8e5abdc2b971d3d17..fe65626ec7fe09701810a99a5fb8a8ed
              "ipatests.test_ipalib",
              "ipatests.test_ipapython",
              "ipatests.test_ipaserver",
-@@ -52,7 +51,6 @@ if __name__ == '__main__':
+@@ -53,7 +52,6 @@ if __name__ == '__main__':
          package_data={
              'ipatests.test_install': ['*.update'],
              'ipatests.test_integration': ['scripts/*'],
@@ -1662,5 +1649,5 @@ index 556f8e096976387d24057084c06d53bcb9998a69..00000000000000000000000000000000
 -            _script = generator.csr_script(
 -                principal, {}, 'example', 'identity')
 -- 
-2.13.5
+2.9.5
 
