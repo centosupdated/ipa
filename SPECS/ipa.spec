@@ -37,14 +37,18 @@
 # 1.15.1-7: certauth (http://krbdev.mit.edu/rt/Ticket/Display.html?id=8561)
 %global krb5_version 1.15.1-4
 # Require 4.6.0-4 which brings RC4 for FIPS + trust fixes to priv. separation
-%global samba_version 4.6.0-4
+%global samba_version 4.7.0
+# 0.7.16: https://github.com/drkjam/netaddr/issues/71
+%global python_netaddr_version 0.7.5-9
 %global selinux_policy_version 3.13.1-70
 %global slapi_nis_version 0.56.0-4
 %else
 # 1.15.1-7: certauth (http://krbdev.mit.edu/rt/Ticket/Display.html?id=8561)
 %global krb5_version 1.15.1-7
 # Require 4.6.0-4 which brings RC4 for FIPS + trust fixes to priv. separation
-%global samba_version 2:4.6.0-4
+%global samba_version 2:4.7.0
+# 0.7.16: https://github.com/drkjam/netaddr/issues/71
+%global python_netaddr_version 0.7.16
 %global selinux_policy_version 3.13.1-158.4
 %global slapi_nis_version 0.56.1
 %endif
@@ -59,7 +63,7 @@
 
 # Work-around fact that RPM SPEC parser does not accept
 # "Version: @VERSION@" in freeipa.spec.in used for Autoconf string replacement
-%define IPA_VERSION 4.5.0
+%define IPA_VERSION 4.5.4
 %define AT_SIGN @
 # redefine IPA_VERSION only if its value matches the Autoconf placeholder
 %if "%{IPA_VERSION}" == "%{AT_SIGN}VERSION%{AT_SIGN}"
@@ -68,7 +72,7 @@
 
 Name:           ipa
 Version:        %{IPA_VERSION}
-Release:        22%{?dist}
+Release:        10%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
@@ -76,250 +80,51 @@ License:        GPLv3+
 URL:            http://www.freeipa.org/
 Source0:        https://releases.pagure.org/freeipa/freeipa-%{version}.tar.gz
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#Source1:        header-logo.png
-#Source2:        login-screen-background.jpg
-#Source3:        login-screen-logo.png
-#Source4:        product-name.png
+Source1:        header-logo.png
+Source2:        login-screen-background.jpg
+Source3:        login-screen-logo.png
+Source4:        product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
 # RHEL spec file only: START
-Patch0001:      0001-Add-options-to-allow-ticket-caching.patch
-Patch0002:      0002-Use-connection-keep-alive.patch
-Patch0003:      0003-Add-debug-logging-for-keep-alive.patch
-Patch0004:      0004-Increase-Apache-HTTPD-s-default-keep-alive-timeout.patch
-Patch0005:      0005-ipapython.ipautil.nolog_replace-Do-not-replace-empty.patch
-Patch0006:      0006-tasks-run-systemctl-daemon-reload-after-httpd.servic.patch
-Patch0007:      0007-man-ipa-cacert-manage-install-needs-clarification.patch
-Patch0008:      0008-certs-do-not-implicitly-create-DS-pin.txt.patch
-Patch0009:      0009-httpinstance-clean-up-etc-httpd-alias-on-uninstall.patch
-Patch0010:      0010-Fixing-replica-install-fix-ldap-connection-in-domlvl.patch
-Patch0011:      0011-replica-prepare-fix-wrong-IPA-CA-nickname-in-replica.patch
-Patch0012:      0012-ldap2-use-LDAP-whoami-operation-to-retrieve-bind-DN-.patch
-Patch0013:      0013-Backup-ipa-specific-httpd-unit-file.patch
-Patch0014:      0014-WebUI-check-principals-in-lowercase.patch
-Patch0015:      0015-WebUI-add-method-for-disabling-item-in-user-dropdown.patch
-Patch0016:      0016-WebUI-Add-support-for-login-for-AD-users.patch
-Patch0017:      0017-cert-do-not-limit-internal-searches-in-cert-find.patch
-Patch0018:      0018-ipa-kdb-add-ipadb_fetch_principals_with_extra_filter.patch
-Patch0019:      0019-IPA-certauth-plugin.patch
-Patch0020:      0020-configure-fix-disable-server-with-certauth-plugin.patch
-Patch0021:      0021-ipa-kdb-do-not-depend-on-certauth_plugin.h.patch
-Patch0022:      0022-WebUI-Add-support-for-suppressing-warnings.patch
-Patch0023:      0023-WebUI-suppress-truncation-warning-in-select-widget.patch
-Patch0024:      0024-WebUI-Fix-showing-vault-in-selfservice-view.patch
-Patch0025:      0025-Set-KDC-Disable-Last-Success-by-default.patch
-Patch0026:      0026-WebUI-Allow-to-add-certs-to-certmapping-with-CERT-LI.patch
-Patch0027:      0027-Bump-samba-version-for-FIPS-and-priv.-separation.patch
-Patch0028:      0028-Reworked-the-renaming-mechanism.patch
-Patch0029:      0029-Allow-renaming-of-the-HBAC-rule-objects.patch
-Patch0030:      0030-Allow-renaming-of-the-sudorule-objects.patch
-Patch0031:      0031-Create-temporaty-directories-at-the-begining-of-unin.patch
-Patch0032:      0032-dogtag-ipa-ca-renew-agent-submit-fix-the-is_replicat.patch
-Patch0033:      0033-Simplify-KRA-transport-cert-cache.patch
-Patch0034:      0034-rpcserver.login_x509-Actually-return-reply-from-__ca.patch
-Patch0035:      0035-Backup-CA-cert-from-kerberos-folder.patch
-Patch0036:      0036-spec-file-Bump-requires-to-make-Certificate-Login-in.patch
-Patch0037:      0037-Use-Custodia-0.3.1-features.patch
-Patch0038:      0038-spec-file-bump-krb5-devel-BuildRequires-for-certauth.patch
-Patch0039:      0039-Avoid-growing-FILE-ccaches-unnecessarily.patch
-Patch0040:      0040-Handle-failed-authentication-via-cookie.patch
-Patch0041:      0041-Work-around-issues-fetching-session-data.patch
-Patch0042:      0042-Prevent-churn-on-ccaches.patch
-Patch0043:      0043-Generate-PIN-for-PKI-to-help-Dogtag-in-FIPS.patch
-Patch0044:      0044-httpinstance.disable_system_trust-Don-t-fail-if-modu.patch
-Patch0045:      0045-extdom-do-reverse-search-for-domain-separator.patch
-Patch0046:      0046-extdom-improve-cert-request.patch
-Patch0047:      0047-spec-file-bump-libsss_nss_idmap-devel-BuildRequires.patch
-Patch0048:      0048-server-make-sure-we-test-for-sss_nss_getlistbycert.patch
-Patch0049:      0049-Upgrade-configure-PKINIT-after-adding-anonymous-prin.patch
-Patch0050:      0050-Remove-unused-variable-from-failed-anonymous-PKINIT-.patch
-Patch0051:      0051-Split-out-anonymous-PKINIT-test-to-a-separate-method.patch
-Patch0052:      0052-Ensure-KDC-is-propery-configured-after-upgrade.patch
-Patch0053:      0053-adtrust-make-sure-that-runtime-hostname-result-is-co.patch
-Patch0054:      0054-Allow-erasing-ipaDomainResolutionOrder-attribute.patch
-Patch0055:      0055-Always-check-and-create-anonymous-principal-during-K.patch
-Patch0056:      0056-Remove-duplicate-functionality-in-upgrade.patch
-Patch0057:      0057-Fix-the-order-of-cert-files-check.patch
-Patch0058:      0058-Don-t-allow-setting-pkinit-related-options-on-DL0.patch
-Patch0059:      0059-replica-prepare-man-remove-pkinit-option-refs.patch
-Patch0060:      0060-Remove-redundant-option-check-for-cert-files.patch
-Patch0061:      0061-Hide-request_type-doc-string-in-cert-request-help.patch
-Patch0062:      0062-Get-correct-CA-cert-nickname-in-CA-less.patch
-Patch0063:      0063-Remove-publish_ca_cert-method-from-NSSDatabase.patch
-Patch0064:      0064-httpinstance-make-sure-NSS-database-is-backed-up.patch
-Patch0065:      0065-IPA-KDB-use-relative-path-in-ipa-certmap-config-snip.patch
-Patch0066:      0066-Add-pki_pin-only-when-needed.patch
-Patch0067:      0067-idrange-add-properly-handle-empty-dom-name-option.patch
-Patch0068:      0068-ipa-sam-create-the-gidNumber-attribute-in-the-truste.patch
-Patch0069:      0069-Upgrade-add-gidnumber-to-trusted-domain-entry.patch
-Patch0070:      0070-dsinstance-reconnect-ldap2-after-DS-is-restarted-by-.patch
-Patch0071:      0071-httpinstance-avoid-httpd-restart-during-certificate-.patch
-Patch0072:      0072-dsinstance-httpinstance-consolidate-certificate-requ.patch
-Patch0073:      0073-install-request-service-certs-after-host-keytab-is-s.patch
-Patch0074:      0074-renew-agent-revert-to-host-keytab-authentication.patch
-Patch0075:      0075-renew-agent-restart-scripts-connect-to-LDAP-after-ki.patch
-Patch0076:      0076-ipaserver-dcerpc-unify-error-processing.patch
-Patch0077:      0077-trust-always-use-oddjobd-helper-for-fetching-trust-i.patch
-Patch0078:      0078-WebUI-cert-login-Configure-name-of-parameter-used-to.patch
-Patch0079:      0079-Create-system-users-for-FreeIPA-services-during-pack.patch
-Patch0080:      0080-Fix-s4u2self-with-adtrust.patch
-Patch0081:      0081-Add-debug-log-in-case-cookie-retrieval-went-wrong.patch
-Patch0082:      0082-server-install-remove-broken-no-pkinit-check.patch
-Patch0083:      0083-Add-the-force-join-option-to-replica-install.patch
-Patch0084:      0084-replicainstall-better-client-install-exception-handl.patch
-Patch0085:      0085-Fix-CA-less-to-CA-full-upgrade.patch
-Patch0086:      0086-cert-defer-cert-find-result-post-processing.patch
-Patch0087:      0087-server-install-No-double-Kerberos-install.patch
-Patch0088:      0088-ext.-CA-correctly-write-the-cert-chain.patch
-Patch0089:      0089-Fix-RA-cert-import-during-DL0-replication.patch
-Patch0090:      0090-configure-fix-AC_CHECK_LIB-usage.patch
-Patch0091:      0091-Fix-CAInstance.import_ra_cert-for-empty-passwords.patch
-Patch0092:      0092-upgrade-adtrust-update_tdo_gidnumber-plugin-must-che.patch
-Patch0093:      0093-compat-manage-behave-the-same-for-all-users.patch
-Patch0094:      0094-Move-the-compat-plugin-setup-at-the-end-of-install.patch
-Patch0095:      0095-compat-ignore-cn-topology-cn-ipa-cn-etc-subtree.patch
-Patch0096:      0096-spec-file-bump-krb5-Requires-for-certauth-fixes.patch
-Patch0097:      0097-Hide-PKI-Client-database-password-in-log-file.patch
-Patch0098:      0098-Vault-Explicitly-default-to-3DES-CBC.patch
-Patch0099:      0099-separate-function-to-set-ipaConfigString-values-on-s.patch
-Patch0100:      0100-Allow-for-configuration-of-all-three-PKINIT-variants.patch
-Patch0101:      0101-API-for-retrieval-of-master-s-PKINIT-status-and-publ.patch
-Patch0102:      0102-Use-only-anonymous-PKINIT-to-fetch-armor-ccache.patch
-Patch0103:      0103-Stop-requesting-anonymous-keytab-and-purge-all-refer.patch
-Patch0104:      0104-Use-local-anchor-when-armoring-password-requests.patch
-Patch0105:      0105-Upgrade-configure-local-full-PKINIT-depending-on-the.patch
-Patch0106:      0106-Do-not-test-anonymous-PKINIT-after-install-upgrade.patch
-Patch0107:      0107-vault-piped-input-for-ipa-vault-add-fails.patch
-Patch0108:      0108-automount-install-fix-checking-of-SSSD-functionality.patch
-Patch0109:      0109-Fix-CA-server-cert-validation-in-FIPS.patch
-Patch0110:      0110-restore-restart-reload-gssproxy-after-restore.patch
-Patch0111:      0111-kerberos-session-use-CA-cert-with-full-cert-chain-fo.patch
-Patch0112:      0112-ipa-client-install-remove-extra-space-in-pkinit_anch.patch
-Patch0113:      0113-Refresh-Dogtag-RestClient.ca_host-property.patch
-Patch0114:      0114-Remove-the-cachedproperty-class.patch
-Patch0115:      0115-ipa-server-install-with-external-CA-fix-pkinit-cert-.patch
-Patch0116:      0116-kra-install-update-installation-failure-message.patch
-Patch0117:      0117-Make-sure-remote-hosts-have-our-keys.patch
-Patch0118:      0118-Use-proper-SELinux-context-with-http.keytab.patch
-Patch0119:      0119-ipa-kra-install-fix-check_host_keys.patch
-Patch0120:      0120-python2-ipalib-add-missing-python-dependency.patch
-Patch0121:      0121-installer-service-fix-typo-in-service-entry.patch
-Patch0122:      0122-upgrade-add-missing-suffix-to-http-instance.patch
-Patch0123:      0123-Turn-on-NSSOCSP-check-in-mod_nss-conf.patch
-Patch0124:      0124-cert-show-writable-files-does-not-mean-dirs.patch
-Patch0125:      0125-Bump-version-of-ipa.conf-file.patch
-Patch0126:      0126-ipa-kra-install-manpage-document-domain-level-1.patch
-Patch0127:      0127-renew-agent-respect-CA-renewal-master-setting.patch
-Patch0128:      0128-server-upgrade-always-fix-certmonger-tracking-reques.patch
-Patch0129:      0129-cainstance-use-correct-profile-for-lightweight-CA-ce.patch
-Patch0130:      0130-renew-agent-allow-reusing-existing-certs.patch
-Patch0131:      0131-renew-agent-always-export-CSR-on-IPA-CA-certificate-.patch
-Patch0132:      0132-renew-agent-get-rid-of-virtual-profiles.patch
-Patch0133:      0133-ipa-cacert-manage-add-external-ca-type.patch
-Patch0134:      0134-Fixing-adding-authenticator-indicators-to-host.patch
-Patch0135:      0135-Added-plugins-directory-to-ipaclient-subpackages.patch
-Patch0136:      0136-ipaclient-fix-missing-RPM-ownership.patch
-Patch0137:      0137-otptoken-add-yubikey-When-digits-not-provided-use-de.patch
-Patch0138:      0138-ipa-server-install-fix-uninstall.patch
-Patch0139:      0139-ca-install-merge-duplicated-code-for-DM-password.patch
-Patch0140:      0140-installutils-add-DM-password-validator.patch
-Patch0141:      0141-ca-kra-install-validate-DM-password.patch
-Patch0142:      0142-ipa-kra-install-fix-pkispawn-setting-for-pki_securit.patch
-Patch0143:      0143-certdb-add-named-trust-flag-constants.patch
-Patch0144:      0144-certdb-certs-make-trust-flags-argument-mandatory.patch
-Patch0145:      0145-certdb-use-custom-object-for-trust-flags.patch
-Patch0146:      0146-install-trust-IPA-CA-for-PKINIT.patch
-Patch0147:      0147-client-install-fix-client-PKINIT-configuration.patch
-Patch0148:      0148-install-introduce-generic-Kerberos-Augeas-lens.patch
-Patch0149:      0149-server-install-fix-KDC-PKINIT-configuration.patch
-Patch0150:      0150-ipapython.ipautil.run-Add-option-to-set-umask-before.patch
-Patch0151:      0151-certs-do-not-export-keys-world-readable-in-install_k.patch
-Patch0152:      0152-certs-do-not-export-CA-certs-in-install_pem_from_p12.patch
-Patch0153:      0153-server-install-fix-KDC-certificate-validation-in-CA-.patch
-Patch0154:      0154-replica-install-respect-pkinit-cert-file.patch
-Patch0155:      0155-cacert-manage-support-PKINIT.patch
-Patch0156:      0156-server-certinstall-support-PKINIT.patch
-Patch0157:      0157-ipa-ca-install-append-CA-cert-chain-into-etc-ipa-ca..patch
-Patch0158:      0158-ca-cert-show-check-certificate_out-in-options.patch
-Patch0159:      0159-Fix-rare-race-condition-with-missing-ccache-file.patch
-Patch0160:      0160-Remove-pkinit-anonymous-command.patch
-Patch0161:      0161-krb5-make-sure-KDC-certificate-is-readable.patch
-Patch0162:      0162-Change-python-cryptography-to-python2-cryptography.patch
-Patch0163:      0163-Allow-for-multivalued-server-attributes.patch
-Patch0164:      0164-Refactor-the-role-attribute-member-reporting-code.patch
-Patch0165:      0165-Add-an-attribute-reporting-client-PKINIT-capable-ser.patch
-Patch0166:      0166-Add-the-list-of-PKINIT-servers-as-a-virtual-attribut.patch
-Patch0167:      0167-Add-pkinit-status-command.patch
-Patch0168:      0168-test_serverroles-Get-rid-of-MockLDAP-and-use-ldap2-i.patch
-Patch0169:      0169-only-stop-disable-simple-service-if-it-is-installed.patch
-Patch0170:      0170-Fix-index-definition-for-ipaAnchorUUID.patch
-Patch0171:      0171-httpinstance-wait-until-the-service-entry-is-replica.patch
-Patch0172:      0172-kdc.key-should-not-be-visible-to-all.patch
-Patch0173:      0173-ipa-kdb-reload-certificate-mapping-rules-periodicall.patch
-Patch0174:      0174-Avoid-possible-endless-recursion-in-RPC-call.patch
-Patch0175:      0175-rpc-preparations-for-recursion-fix.patch
-Patch0176:      0176-rpc-avoid-possible-recursion-in-create_connection.patch
-Patch0177:      0177-Changing-cert-find-to-do-not-use-only-primary-key-to.patch
-Patch0178:      0178-ipa-kdb-add-pkinit-authentication-indicator-in-case-.patch
-Patch0179:      0179-fix-incorrect-suffix-handling-in-topology-checks.patch
-Patch0180:      0180-server-certinstall-update-KDC-master-entry.patch
-Patch0181:      0181-pkinit-manage-introduce-ipa-pkinit-manage.patch
-Patch0182:      0182-server-upgrade-do-not-enable-PKINIT-by-default.patch
-Patch0183:      0183-Turn-off-OCSP-check.patch
-Patch0184:      0184-Only-warn-when-specified-server-IP-addresses-don-t-m.patch
-Patch0185:      0185-ipa-kdb-use-canonical-principal-in-certauth-plugin.patch
-Patch0186:      0186-Bump-version-of-python-gssapi.patch
-Patch0187:      0187-Add-code-to-be-able-to-set-default-kinit-lifetime.patch
-Patch0188:      0188-Revert-setting-sessionMaxAge-for-old-clients.patch
-Patch0189:      0189-Extend-the-advice-printing-code-by-some-useful-abstr.patch
-Patch0190:      0190-Prepare-advise-plugin-for-smart-card-auth-configurat.patch
-Patch0191:      0191-trust-mod-allow-modifying-list-of-UPNs-of-a-trusted-.patch
-Patch0192:      0192-WebUI-add-support-for-changing-trust-UPN-suffixes.patch
-Patch0193:      0193-kra-promote-Get-ticket-before-calling-custodia.patch
-Patch0194:      0194-Fix-local-IP-address-validation.patch
-Patch0195:      0195-ipa-dns-install-remove-check-for-local-ip-address.patch
-Patch0196:      0196-refactor-CheckedIPAddress-class.patch
-Patch0197:      0197-CheckedIPAddress-remove-match_local-param.patch
-Patch0198:      0198-Remove-ip_netmask-from-option-parser.patch
-Patch0199:      0199-replica-install-add-missing-check-for-non-local-IP-a.patch
-Patch0200:      0200-Remove-network-and-broadcast-address-warnings.patch
-Patch0201:      0201-ipa-sam-replace-encode_nt_key-with-E_md4hash.patch
-Patch0202:      0202-ipa_pwd_extop-do-not-generate-NT-hashes-in-FIPS-mode.patch
-Patch0203:      0203-Make-sure-we-check-ccaches-in-all-rpcserver-paths.patch
-Patch0204:      0204-replica-install-drop-in-IPA-specific-config-to-tmpfi.patch
-Patch0205:      0205-Add-CommonNameToSANDefault-to-default-cert-profile.patch
-Patch0206:      0206-smart-card-advises-configure-systemwide-NSS-DB-also-.patch
-Patch0207:      0207-smart-card-advises-add-steps-to-store-smart-card-sig.patch
-Patch0208:      0208-Allow-to-pass-in-multiple-CA-cert-paths-to-the-smart.patch
-Patch0209:      0209-add-a-class-that-tracks-the-indentation-in-the-gener.patch
-Patch0210:      0210-delegate-the-indentation-handling-in-advises-to-dedi.patch
-Patch0211:      0211-advise-add-an-infrastructure-for-formatting-Bash-com.patch
-Patch0212:      0212-delegate-formatting-of-compound-Bash-statements-to-d.patch
-Patch0213:      0213-Fix-indentation-of-statements-in-Smart-card-advises.patch
-Patch0214:      0214-Use-the-compound-statement-formatting-API-for-config.patch
-Patch0215:      0215-smart-card-advises-use-a-wrapper-around-Bash-for-loo.patch
-Patch0216:      0216-smart-card-advise-use-password-when-changing-trust-f.patch
-Patch0217:      0217-smart-card-advises-ensure-that-krb5-pkinit-is-instal.patch
-Patch0218:      0218-NULL-LDAP-context-in-call-to-ldap_search_ext_s-durin.patch
-Patch0219:      0219-Restore-old-version-of-caIPAserviceCert-for-upgrade-.patch
-Patch0220:      0220-ipa-otptoken-import-Make-PBKDF2-refer-to-the-pkcs5-n.patch
-Patch0221:      0221-Adds-whoami-DS-plugin-in-case-that-plugin-is-missing.patch
-Patch0222:      0222-Fix-ipa-config-mod-ca-renewal-master.patch
-Patch0223:      0223-Backport-PR-988-to-ipa-4-5-Fix-Certificate-renewal-w.patch
-Patch0224:      0224-Backport-PR-1008-to-ipa-4-5-Fix-ipa-server-upgrade-T.patch
-Patch0225:      0225-Fixing-how-sssd.conf-is-updated-when-promoting-a-cli.patch
-Patch0226:      0226-Backport-4-5-Fix-ipa-server-upgrade-with-server-cert.patch
-Patch0227:      0227-Always-check-peer-has-keys-before-connecting.patch
-Patch0228:      0228-Make-sure-upgrade-also-checks-for-IPv6-stack.patch
-Patch0229:      0229-control-logging-of-host_port_open-from-caller.patch
-Patch0230:      0230-log-progress-of-wait_for_open_ports.patch
-Patch0231:      0231-Store-help-in-Schema-before-writing-to-disk.patch
-Patch0232:      0232-Disable-pylint-in-get_help-function-because-of-type-.patch
-Patch0233:      0233-Less-confusing-message-for-PKINIT-configuration-duri.patch
-Patch0234:      0234-server.py-Removes-dns-server-configuration-from-ldap.patch
-Patch0235:      0235-Include-the-CA-basic-constraint-in-CSRs-when-renewin.patch
-Patch0236:      0236-Checks-if-replica-s4u2proxy.ldif-should-be-applied.patch
+Patch0001:      0001-ds-ignore-time-skew-during-initial-replication-step.patch
+Patch0002:      0002-ipa-replica-manage-implicitly-ignore-initial-time-sk.patch
+Patch0003:      0003-Checks-if-replica-s4u2proxy.ldif-should-be-applied.patch
+Patch0004:      0004-ldap-limit-the-retro-changelog-to-dns-subtree.patch
+Patch0005:      0005-Fix-ipa-replica-conncheck-when-called-with-principal.patch
+Patch0006:      0006-Include-the-CA-basic-constraint-in-CSRs-when-renewin.patch
+Patch0007:	0007-ipa-extdom-extop-refactor-nsswitch-operations.patch
+Patch0008:	0008-Add-the-sub-operation-for-fqdn-index-config.patch
+Patch0009:	0009-Add-indexing-to-improve-host-find-performance.patch
+Patch0010:	0010-ipa-getkeytab-man-page-add-more-details-about-the-r-.patch
+Patch0011:	0011-Don-t-allow-OTP-or-RADIUS-in-FIPS-mode.patch
+Patch0012:	0012-Fix-cert-find-for-CA-less-installations.patch
+Patch0013:	0013-Fix-ipa-restore-python2.patch
+Patch0014:	0014-Backup-ipa-custodia-conf-and-keys.patch
+Patch0015:	0015-adtrust-filter-out-subdomains-when-defining-our-topo.patch
+Patch0016:	0016-Fix-ca-less-IPA-install-on-fips-mode.patch
+Patch0017:	0017-trust-detect-and-error-out-when-non-AD-trust-with-IP.patch
+Patch0018:	0018-ipaserver-plugins-trust.py-fix-some-indenting-issues.patch
+Patch0019:	0019-ipaserver-plugins-trust.py-pep8-compliance.patch
+Patch0020:	0020-Don-t-use-admin-cert-during-KRA-installation.patch
+Patch0021:	0021-389-ds-base-crashed-as-part-of-ipa-server-intall-in-.patch
+Patch0022:	0022-Prevent-set_directive-from-clobbering-other-keys.patch
+Patch0023:	0023-pep8-reduce-line-lengths-in-CAInstance.__enable_crl_.patch
+Patch0024:	0024-installutils-refactor-set_directive.patch
+Patch0025:	0025-Add-tests-for-installutils.set_directive.patch
+Patch0026:	0026-Add-safe-DirectiveSetter-context-manager.patch
+Patch0027:	0027-Old-pylint-doesn-t-support-bad-python3-option.patch
+Patch0028:	0028-WebUI-make-keytab-tables-on-service-and-host-pages-w.patch
+Patch0029:	0029-Idviews-fix-objectclass-violation-on-idview-add.patch
+Patch0030:	0030-Fixing-the-cert-request-comparing-whole-email-addres.patch
+Patch0031:	0031-Add-force-join-into-ipa-replica-install-manpage.patch
+Patch0032:	0032-Changed-ownership-of-ldiffile-to-DS_USER.patch
+Patch0033:	0033-Checks-if-Dir-Server-is-installed-and-running-before.patch
+Patch0034:	0034-WebUI-Add-positive-number-validator.patch
+Patch0035:	0035-WebUI-change-validator-of-page-size-settings.patch
+Patch0036:	0036-WebUI-fix-jslint-error.patch
+Patch0037:	0037-ipa-advise-for-smartcards-updated.patch 
 
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1002:      1002-Package-copy-schema-to-ca.py.patch
@@ -327,6 +132,7 @@ Patch1003:      1003-Revert-Increased-mod_wsgi-socket-timeout.patch
 Patch1004:      1004-Remove-csrgen.patch
 # RHEL spec file only: END
 
+BuildRequires: libtool, automake, autoconf
 BuildRequires:  openldap-devel
 # For KDB DAL version, make explicit dependency so that increase of version
 # will cause the build to fail due to unsatisfied dependencies.
@@ -362,13 +168,16 @@ BuildRequires:  cyrus-sasl-devel
 BuildRequires:  diffstat
 # RHEL spec file only: END
 %if ! %{ONLY_CLIENT}
+
+BuildRequires: java-1.7.0-openjdk-devel
+
 # 1.3.3.9: DS_Sleep (https://fedorahosted.org/389/ticket/48005)
 BuildRequires:  389-ds-base-devel >= 1.3.3.9
 BuildRequires:  svrcore-devel
 %if 0%{?rhel}
-BuildRequires:  samba-devel >= 4.0.0
+BuildRequires:  samba-devel >= 4.7.0
 %else
-BuildRequires:  samba-devel >= 2:4.0.0
+BuildRequires:  samba-devel >= 2:4.7.0
 %endif
 BuildRequires:  libtalloc-devel
 BuildRequires:  libtevent-devel
@@ -376,7 +185,9 @@ BuildRequires:  libuuid-devel
 BuildRequires:  libsss_idmap-devel
 BuildRequires:  libsss_certmap-devel
 # 1.15.3: sss_nss_getlistbycert (https://pagure.io/SSSD/sssd/issue/3050)
-BuildRequires:  libsss_nss_idmap-devel >= 1.15.2-2
+# 1.16.0-3: sss_nss_getpwnam_timeout (https://pagure.io/SSSD/sssd/issue/2478)
+# provided in both RHEL 7.5 and Fedora 27+ as of 1.16.0-3
+BuildRequires:  libsss_nss_idmap-devel >= 1.16.0-3
 BuildRequires:  rhino
 BuildRequires:  libverto-devel
 BuildRequires:  libunistring-devel
@@ -496,7 +307,6 @@ BuildRequires:  python3-augeas >= 0.5
 #
 %if ! %{ONLY_CLIENT}
 BuildRequires:  libcmocka-devel
-BuildRequires:  nss_wrapper
 # Required by ipa_kdb_tests
 BuildRequires:  %{_libdir}/krb5/plugins/kdb/db2.so
 %endif # ONLY_CLIENT
@@ -918,7 +728,7 @@ Requires: pyOpenSSL
 Requires: python >= 2.7.5-24
 Requires: python-nss >= 0.16
 Requires: python2-cryptography >= 1.4
-Requires: python-netaddr
+Requires: python-netaddr >= %{python_netaddr_version}
 Requires: python-libipa_hbac
 Requires: python-qrcode-core >= 5.0.0
 Requires: python-pyasn1
@@ -967,7 +777,7 @@ Requires: keyutils
 Requires: python3-pyOpenSSL
 Requires: python3-nss >= 0.16
 Requires: python3-cryptography >= 1.4
-Requires: python3-netaddr
+Requires: python3-netaddr >= %{python_netaddr_version}
 Requires: python3-libipa_hbac
 Requires: python3-qrcode-core >= 5.0.0
 Requires: python3-pyasn1
@@ -1121,10 +931,10 @@ cp -r %{_builddir}/freeipa-%{version} %{_builddir}/freeipa-%{version}-python3
 %endif # with_python3
 
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#cp %SOURCE1 install/ui/images/header-logo.png
-#cp %SOURCE2 install/ui/images/login-screen-background.jpg
-#cp %SOURCE3 install/ui/images/login-screen-logo.png
-#cp %SOURCE4 install/ui/images/product-name.png
+cp %SOURCE1 install/ui/images/header-logo.png
+cp %SOURCE2 install/ui/images/login-screen-background.jpg
+cp %SOURCE3 install/ui/images/login-screen-logo.png
+cp %SOURCE4 install/ui/images/product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 
 
@@ -1148,8 +958,7 @@ find \
 %configure --with-vendor-suffix=-%{release} \
            %{enable_server_option} \
            %{with_ipatests_option} \
-           %{linter_options} \
-           --with-ipaplatform=rhel
+           %{linter_options}
 
 %make_build
 
@@ -1164,6 +973,9 @@ find \
 	! -name '*.pyo' -a \
 	-type f -exec grep -qsm1 '^#!.*\bpython' {} \; \
 	-exec sed -i -e '1 s|^#!.*\bpython[^ ]*|#!%{__python3}|' {} \;
+
+# Rebuild configure because Patch1005 adds new configure checks
+./autogen.sh
 %configure --with-vendor-suffix=-%{release} \
            %{enable_server_option} \
            %{with_ipatests_option} \
@@ -1733,6 +1545,7 @@ fi
 %{python_sitelib}/ipaclient/plugins/*.py*
 %dir %{python_sitelib}/ipaclient/remote_plugins
 %{python_sitelib}/ipaclient/remote_plugins/*.py*
+%dir %{python_sitelib}/ipaclient/remote_plugins/2_*
 %{python_sitelib}/ipaclient/remote_plugins/2_*/*.py*
 # RHEL spec file only: DELETED: Remove csrgen
 %{python_sitelib}/ipaclient-*.egg-info
@@ -1756,6 +1569,7 @@ fi
 %dir %{python3_sitelib}/ipaclient/remote_plugins
 %{python3_sitelib}/ipaclient/remote_plugins/*.py
 %{python3_sitelib}/ipaclient/remote_plugins/__pycache__/*.py*
+%dir %{python3_sitelib}/ipaclient/remote_plugins/2_*
 %{python3_sitelib}/ipaclient/remote_plugins/2_*/*.py
 %{python3_sitelib}/ipaclient/remote_plugins/2_*/__pycache__/*.py*
 # RHEL spec file only: DELETED: Remove csrgen
@@ -1873,72 +1687,196 @@ fi
 
 
 %changelog
-* Thu Nov 30 2017 Johnny Hughes <johnny@centos.org> - 4.5.0-22.el7.centos
-- set ipaplatform to rhel for compatibilty for updates
+* Wed Feb 07 2018 Florence Blanc-Renaud <frenaud@redhat.com> - 4.5.4-10.el7
+- Resolves: #1540361 ipa-advise for smartcards is out-of-date
+  - ipa-advise for smartcards updated
 
-* Thu Nov 30 2017 CentOS Sources <bugs@centos.org> - 4.5.0-22.el7.centos
-- Roll in CentOS Branding
+* Mon Jan 15 2018 Florence Blanc-Renaud <frenaud@redhat.com> - 4.5.4-9.el7
+- Resolves: #1458169 --force-join option is not mentioned in ipa-replica-install man page
+  - Add --force-join into ipa-replica-install manpage
+- Resolves: #1457876 ipa-backup fails silently
+  - Changed ownership of ldiffile to DS_USER
+- Resolves: #1409786 Second phase of --external-ca ipa-server-install setup fails when dirsrv is not running
+  - Checks if Dir Server is installed and running before IPA installation
+- Resolves: #1452086 Pagination Size under Customization in IPA WebUI accepts negative values
+  - WebUI: Add positive number validator
+  - WebUI: change validator of page size settings
+  - WebUI: fix jslint error
 
-* Fri Oct 27 2017 Felipe Barreto <fbarreto@redhat.com> - 4.5.0-22.el7
-- Resolves: #1506528 In case full PKINIT configuration is failing during
-  server/replica install the error message should be more meaningful.
-    - Less confusing message for PKINIT configuration during install
-- Resolves: #1506526 Use X509v3 Basic Constraints "CA:TRUE" instead of
-  "CA:FALSE" IPA CA CSR
-    - Include the CA basic constraint in CSRs when renewing a CA
-- Resolves: #1506913 ipa-replica-install might fail because of an already
+* Wed Jan 10 2018 Florence Blanc-Renaud <frenaud@redhat.com> - 4.5.4-8.el7
+- Resolves: #1477531 Incorrect attribute level rights (ipaallowedtoperform) of service object
+  - WebUI: make keytab tables on service and host pages writable
+- Resolves: #1529444 ObjectclassViolation seen while adding idview with domain-resolution-order option
+  - Idviews: fix objectclass violation on idview-add
+- Resolves: #1451576 ipa cert-request failed to generate certificate from csr
+  - Fixing the cert-request comparing whole email address case-sensitively.
+
+* Wed Dec 13 2017 Florence Blanc-Renaud <frenaud@redhat.com> - 4.5.4-7.el7
+- Resolves: #1421869 Unable to re-add broken AD trust - Unexpected Information received
+  - adtrust: filter out subdomains when defining our topology to AD
+- Resolves: #1486286 IPA failing to authenticate via password+OTP on RHEL7.4 with fips enabled
+  - Don't allow OTP or RADIUS in FIPS mode
+- Resolves: #1494226 IPA User Details not being displayed in WebUI
+  - Fix cert-find for CA-less installations
+- Resolves: #1498387 389-ds-base crashed as part of ipa-server-intall in ipa-uuid
+  - 389-ds-base crashed as part of ipa-server-intall in ipa-uuid
+- Resolves: #1503022 ipa-getkeytab man page should have more details about consequences of krb5 key renewal
+  - ipa-getkeytab man page: add more details about the -r option
+- Resolves: #1509288 IPA trust-add internal error (expected security.dom_sid got None)
+  - ipaserver/plugins/trust.py; fix some indenting issues
+  - trust: detect and error out when non-AD trust with IPA domain name exists
+  - ipaserver/plugins/trust.py: pep8 compliance
+- Resolves: #1511019 ipa-restore broken with python2
+  - Fix ipa-restore (python2)
+- Resolves: #1511607 ipa-backup does not backup Custodia keys and files
+  - Backup ipa-custodia conf and keys
+- Resolves: #1512482 kra install fails after ipa cert renewed
+  - Don't use admin cert during KRA installation
+  - Prevent set_directive from clobbering other keys
+  - pep8: reduce line lengths in CAInstance.__enable_crl_publish
+  - installutils: refactor set_directive
+  - Add tests for installutils.set_directive
+  - Add safe DirectiveSetter context manager
+  - Old pylint doesn't support bad python3 option
+- Resolves: #1514163 CA less IPA install with external certificates fails on RHEL 7 in FIPS mode
+  - Fix ca less IPA install on fips mode
+
+* Mon Dec 04 2017 Alexander Bokovoy <abokovoy@redhat.com> - 4.5.4-6.el7
+- Resolves: #1520279 - rebuild against samba 4.7
+
+* Thu Nov 30 2017 Alexander Bokovoy <abokovoy@redhat.com> - 4.5.4-5.el7
+- Resolves: #1415162 ipa-exdom-extop plugin can exhaust DS worker threads
+- Resolves: #1378892 host-find slowness caused by missing host attributes in index
+
+* Fri Nov 3 2017 Pavel Vomacka <pvomacka@redhat.com> - 4.5.4-4.el7
+- Resolves: #1388135 [RFE] limit the retro changelog to dns subtree.
+  - ldap: limit the retro changelog to dns subtree
+- Resolves: #1427798 Use X509v3 Basic Constraints "CA:TRUE" instead
+  of "CA:FALSE" IPA CA CSR
+  - Include the CA basic constraint in CSRs when renewing a CA
+- Resolves: #1493145 ipa-replica-install might fail because of an already
   existing entry cn=ipa-http-delegation,cn=s4u2proxy,cn=etc,$SUFFIX
-    - Checks if replica-s4u2proxy.ldif should be applied
-- Resolves: #1506525 server-del doesn't remove dns-server configuration
+  - Checks if replica-s4u2proxy.ldif should be applied
+- Resolves: #1493150 [RFE] set nsslapd-ignore-time-skew: on by default
+  - ds: ignore time skew during initial replication step
+  - ipa-replica-manage: implicitly ignore initial time skew in force-sync 
+- Resolves: #1500218 Replica installation at domain-level 0 fails against
+  upgraded ipa-server
+  - Fix ipa-replica-conncheck when called with --principal
+- Resolves: #1506188 server-del doesn't remove dns-server configuration
   from ldap
-    - server.py: Removes dns-server configuration from ldap
+
+* Thu Oct 26 2017 Rob Crittenden <rcritten@redhat.com> - 4.5.4-3.el7
+- Drop workaround for building on AArch64 (#1482244)
+- Temporarily reduce Requires on python-netaddr to 0.7.5-7 (#1506485)
+
+* Tue Oct 24 2017 Felipe Barreto <fbarreto@redhat.com> - 4.5.4-2.el7
+- Resolves: #1461177 ipa-otptoken-import  - XML file is missing PBKDF2
+  parameters!
+- Resolves: #1464205 NULL LDAP context in call to ldap_search_ext_s during
+  search in cn=ad, cn=trusts,dc=example,dc=com
+- Resolves: #1467887 iommu platform support for ipxe
+- Resolves: #1477178 [ipa-replica-install] - 406 Client Error: Failed to
+  validate message: Incorrect number of results (0) searching forpublic key for
+  host
+- Resolves: #1478251 IPA WebUI does not work after upgrade from IPA 4.4 to
+  4.5
+- Resolves: #1480102 ipa-server-upgrade failes with "This entry already
+  exists"
+- Resolves: #1482802 Unable to set ca renewal master on replica
+- Resolves: #1484428 Updating from RHEL 7.3 fails with Server-Cert not found
+  (ipa-server-upgrade)
+- Resolves: #1484826 FreeIPA/IdM installations which were upgraded from
+  versions with 389 DS prior to 1.3.3.0 doesn't have whomai plugin enabled and
+  thus startup of Web UI fails
+- Resolves: #1486283 TypeError in renew_ca_cert prevents from swiching back
+  to self-signed CA
+- Resolves: #1469246 Replica install fails to configure IPA-specific
+  temporary files/directories
+- Resolves: #1469480 bind package is not automatically updated during
+  ipa-server upgrade process
+- Resolves: #1475238 Use CommonNameToSANDefault in default profile (new
+  installs only)
+- Resolves: #1477703 IPA upgrade fails for latest ipa package
+
+* Fri Oct 20 2017 Pavel Vomacka <pvomacka@redhat.com> - 4.5.4-1.el7
+- Use OpenJDK 8 to bootstrap on AArch64 until RH1482244 is resolved in
+  buildroot
+- Resolves: #1470177 - Rebase IPA to latest 4.5.x version
+- Resolves: #1398594 ipa topologysuffix-verify should only warn about 
+  maximum number of replication agreements. 
+- Resolves: #1404236 Web UI: Change "Host Based" and "Role Based" 
+  to "Host-Based" and "Role-Based" 
+- Resolves: #1409786 Second phase of --external-ca ipa-server-install
+  setup fails when dirsrv is not running
+- Resolves: #1451576 ipa cert-request failed to generate certificate from csr 
+- Resolves: #1452086 Pagination Size under Customization in IPA WebUI 
+  accepts negative values
+- Resolves: #1458169 --force-join option is not mentioned in 
+  ipa-replica-install man page 
+- Resolves: #1463186 IPA shouldn't allow objectclass if not all in lower case 
+- Resolves: #1478322 user-show command fails when sizelimit is configured 
+  to number <= number of entity which is user member of 
+- Resolves: #1496775 Enterprise principals should be able to trigger
+  a refresh of the trusted domain data in the KDC
+- Resolves: #1502533 Changing cert-find to go through the proxy 
+  instead of using the port 8080
+- Resolves: #1502663 pkinit-status command fails after an upgrade from
+  a pre-4.5 IPA
+- Resolves: #1498168 Error when trying to modify a PTR record
+- Resolves: #1457876 ipa-backup fails silently
+- Resolves: #1493531 In case full PKINIT configuration is failing during 
+  server/replica install the error message should be more meaningful.
+- Resolves: #1449985 Suggest CA installation command in KRA installation
+  warning
 
 * Wed Sep 20 2017 Felipe Barreto <fbarreto@redhat.com> - 4.5.0-21.el7.2.2
-- Resolves: #1493410 ipa-server-upgrade timeouts on wait_for_open ports
+- Resolves: #1477367 ipa-server-upgrade timeouts on wait_for_open ports
   expecting IPA services listening on IPv6 ports
     - Make sure upgrade also checks for IPv6 stack
     - control logging of host_port_open from caller
     - log progress of wait_for_open_ports
-- Resolves: #1493411 ipa help command returns traceback when no cache
+- Resolves: #1477243 ipa help command returns traceback when no cache
   is present
     - Store help in Schema before writing to disk
     - Disable pylint in get_help function because of type confusion.
 
 * Tue Sep 19 2017 Felipe Barreto <fbarreto@redhat.com> - 4.5.0-21.el7.2
-- Resolves: #1486794 - [ipa-replica-install] - 406 Client Error: Failed to
+- Resolves: #1477178 - [ipa-replica-install] - 406 Client Error: Failed to
   validate message: Incorrect number of results (0) searching forpublic
   key for host
     - Always check peer has keys before connecting
-- Resolves: #1489300 - Unable to set ca renewal master on replica
+- Resolves: #1482802 - Unable to set ca renewal master on replica
     - Fix ipa config-mod --ca-renewal-master
-- Resolves: #1489815 - TypeError in renew_ca_cert prevents from swiching
+- Resolves: #1486283 - TypeError in renew_ca_cert prevents from swiching
   back to self-signed CA
     - Backport PR 988 to ipa-4-5 Fix Certificate renewal (with ext ca)
-- Resolves: #1489817 - ipa-server-upgrade failes with "This entry already exists"
+- Resolves: #1480102 - ipa-server-upgrade failes with "This entry already exists"
     - Backport PR 1008 to ipa-4-5 Fix ipa-server-upgrade: This entry already exists
-- Resolves: #1490331 - FreeIPA/IdM installations which were upgraded from
+- Resolves: #1484826 - FreeIPA/IdM installations which were upgraded from
   versions with 389 DS prior to 1.3.3.0 doesn't have whomai plugin enabled and
   thus startup of Web UI fails
     - Adds whoami DS plugin in case that plugin is missing
-- Resolves: #1491545 - IPA WebUI does not work after upgrade from IPA 4.4 to 4.5
+- Resolves: #1478251 - IPA WebUI does not work after upgrade from IPA 4.4 to 4.5
     - Fixing how sssd.conf is updated when promoting a client to replica
-- Resolves: #1492616 - ipa-otptoken-import - XML file is missing PBKDF2
+- Resolves: #1461177 - ipa-otptoken-import - XML file is missing PBKDF2
   parameters!
     - ipa-otptoken-import: Make PBKDF2 refer to the pkcs5 namespace
-- Resolves: #1493153 - Updating from RHEL 7.3 fails with Server-Cert not found
+- Resolves: #1484428 - Updating from RHEL 7.3 fails with Server-Cert not found
   (ipa-server-upgrade)
     - Backport 4-5: Fix ipa-server-upgrade with server cert tracking
 
-* Wed Aug 16 2017 Pavel Vomacka <pvomacka@redhat.com> - 4.5.0-21.el7.1.2
-- Fixing issues reported by Errata tool
+* Thu Aug 17 2017 Pavel Vomacka <pvomacka@redhat.com> - 4.5.0-21.el7.1.2
+- Resolves: #1477703 IPA upgrade fails for latest ipa package
+    - Restore old version of caIPAserviceCert for upgrade only
 
 * Tue Aug 15 2017 Pavel Vomacka <pvomacka@redhat.com> - 4.5.0-21.el7.1.1
-- Resolves: #1477046 Use CommonNameToSANDefault in default profile
+- Resolves: #1475238 Use CommonNameToSANDefault in default profile
   (new installs only)
   - Restore old version of caIPAserviceCert for upgrade only
 
-* Tue Aug 1 2017 Pavel Vomacka <pvomacka@redhat.com> - 4.5.0-21.el7.1
-- Resolves: #1473272 Provide a tooling automating the configuration
+* Fri Jul 28 2017 Pavel Vomacka <pvomacka@redhat.com> - 4.5.0-21.el7.1
+- Resolves: #1455946 Provide a tooling automating the configuration 
   of Smart Card authentication on a FreeIPA master
   - smart-card advises: configure systemwide NSS DB also on master
   - smart-card advises: add steps to store smart card signing CA cert
@@ -1952,18 +1890,18 @@ fi
   - smart card advises: use a wrapper around Bash `for` loops
   - smart card advise: use password when changing trust flags on HTTP cert
   - smart-card-advises: ensure that krb5-pkinit is installed on client
-- Resolves: #1477046 Use CommonNameToSANDefault in default profile 
+- Resolves: #1475238 Use CommonNameToSANDefault in default profile 
   (new installs only)
   - Add CommonNameToSANDefault to default cert profile
-- Resolves: #1475664 NULL LDAP context in call to ldap_search_ext_s
+- Resolves: #1464205 NULL LDAP context in call to ldap_search_ext_s
   during search in cn=ad,cn=trusts,dc=example,dc=com
   - NULL LDAP context in call to ldap_search_ext_s during search
 
 * Wed Jul 12 2017 Pavel Vomacka <pvomacka@redhat.com> - 4.5.0-21.el7
-- Resolves: #1470125 Replica install fails to configure IPA-specific
+- Resolves: #1469246 Replica install fails to configure IPA-specific
   temporary files/directories
   - replica install: drop-in IPA specific config to tmpfiles.d
-- Resolves: #1469978 bind package is not automatically updated during
+- Resolves: #1469480 bind package is not automatically updated during
   ipa-server upgrade process
   - Bumped Required version of bind-dyndb-ldap and bind package
 

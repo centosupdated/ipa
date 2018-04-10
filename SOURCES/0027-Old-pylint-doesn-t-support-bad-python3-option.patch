@@ -1,0 +1,27 @@
+From cf61603340f05a78aff51bf7d2b17de559900636 Mon Sep 17 00:00:00 2001
+From: Christian Heimes <cheimes@redhat.com>
+Date: Tue, 12 Dec 2017 15:03:01 +0100
+Subject: [PATCH] Old pylint doesn't support bad python3 option
+
+Signed-off-by: Christian Heimes <cheimes@redhat.com>
+Reviewed-By: Florence Blanc-Renaud <frenaud@redhat.com>
+---
+ ipaserver/install/installutils.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/ipaserver/install/installutils.py b/ipaserver/install/installutils.py
+index 08e098f8656c8fe61a87fb046c01e1487c25da7f..40ae9e19f42170a0552a07c9ec73f60b34bcb84d 100644
+--- a/ipaserver/install/installutils.py
++++ b/ipaserver/install/installutils.py
+@@ -32,7 +32,7 @@ import fileinput
+ import sys
+ import tempfile
+ import shutil
+-import stat  # pylint: disable=bad-python3-import
++import stat
+ import traceback
+ import textwrap
+ from contextlib import contextmanager
+-- 
+2.13.6
+
