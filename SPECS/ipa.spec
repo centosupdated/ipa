@@ -72,7 +72,7 @@
 
 Name:           ipa
 Version:        %{IPA_VERSION}
-Release:        10%{?dist}
+Release:        10%{?dist}.1
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
@@ -80,10 +80,10 @@ License:        GPLv3+
 URL:            http://www.freeipa.org/
 Source0:        https://releases.pagure.org/freeipa/freeipa-%{version}.tar.gz
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#Source1:        header-logo.png
-#Source2:        login-screen-background.jpg
-#Source3:        login-screen-logo.png
-#Source4:        product-name.png
+Source1:        header-logo.png
+Source2:        login-screen-background.jpg
+Source3:        login-screen-logo.png
+Source4:        product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
@@ -125,12 +125,18 @@ Patch0034:	0034-WebUI-Add-positive-number-validator.patch
 Patch0035:	0035-WebUI-change-validator-of-page-size-settings.patch
 Patch0036:	0036-WebUI-fix-jslint-error.patch
 Patch0037:	0037-ipa-advise-for-smartcards-updated.patch 
+Patch0038:	0038-Add-a-notice-to-restart-ipa-services-after-certs-are.patch
+Patch0039:	0039-Fix-OTP-validation-in-FIPS-mode.patch
+Patch0040:	0040-Increase-the-default-token-key-size.patch
+Patch0041:	0041-Revert-Don-t-allow-OTP-or-RADIUS-in-FIPS-mode.patch
+Patch0042:	0042-Log-errors-from-NSS-during-FIPS-OTP-key-import.patch
+Patch0043:	0043-ipa-replica-install-make-sure-that-certmonger-picks-.patch
+Patch0044:	0044-replica-install-pass-ip-address-to-client-install.patch
 
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1002:      1002-Package-copy-schema-to-ca.py.patch
 Patch1003:      1003-Revert-Increased-mod_wsgi-socket-timeout.patch
 Patch1004:      1004-Remove-csrgen.patch
-Patch1005:      ipa-centos-branding.patch
 # RHEL spec file only: END
 
 BuildRequires: libtool, automake, autoconf
@@ -932,10 +938,10 @@ cp -r %{_builddir}/freeipa-%{version} %{_builddir}/freeipa-%{version}-python3
 %endif # with_python3
 
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#cp %SOURCE1 install/ui/images/header-logo.png
-#cp %SOURCE2 install/ui/images/login-screen-background.jpg
-#cp %SOURCE3 install/ui/images/login-screen-logo.png
-#cp %SOURCE4 install/ui/images/product-name.png
+cp %SOURCE1 install/ui/images/header-logo.png
+cp %SOURCE2 install/ui/images/login-screen-background.jpg
+cp %SOURCE3 install/ui/images/login-screen-logo.png
+cp %SOURCE4 install/ui/images/product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 
 
@@ -1688,8 +1694,18 @@ fi
 
 
 %changelog
-* Tue Apr 10 2018 CentOS Sources <bugs@centos.org> - 4.5.4-10.el7.centos
-- Roll in CentOS Branding
+* Tue Apr 10 2018 Florence Blanc-Renaud <frenaud@redhat.com> - 4.5.4-11.el7
+- Resolves: #1565519 Clarify the need to restart services in ipa-server-certinstall(1)
+  - Add a notice to restart ipa services after certs are installed
+- Resolves: #1564390 OTP and Radius Authentication does not work in FIPS mode
+  - Fix OTP validation in FIPS mode
+  - Increase the default token key size
+  - Revert "Don't allow OTP or RADIUS in FIPS mode"
+  - Log errors from NSS during FIPS OTP key import
+- Resolves: #1565520 ipa client pointing to replica shows KDC has no support for encryption type
+  - ipa-replica-install: make sure that certmonger picks the right master
+- Resolves: #1565605 DNS records updated with all IPAddresses of an interface when IPA server/replica try to install with Specific IP address of that interface
+  - replica-install: pass --ip-address to client install
 
 * Wed Feb 07 2018 Florence Blanc-Renaud <frenaud@redhat.com> - 4.5.4-10.el7
 - Resolves: #1540361 ipa-advise for smartcards is out-of-date

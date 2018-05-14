@@ -1,4 +1,4 @@
-From f6463c332aebb40be39bcfdf458f20f1dc3d2bbe Mon Sep 17 00:00:00 2001
+From 4f3522e47d1a1c26dc8283c6aa4fc72a33d7133e Mon Sep 17 00:00:00 2001
 From: Jan Cholasta <jcholast@redhat.com>
 Date: Thu, 16 Mar 2017 09:44:21 +0000
 Subject: [PATCH] Remove csrgen
@@ -75,7 +75,7 @@ https://bugzilla.redhat.com/show_bug.cgi?id=1432630
  delete mode 100644 ipatests/test_ipaclient/test_csrgen.py
 
 diff --git a/freeipa.spec.in b/freeipa.spec.in
-index 5fc0982188da4f7a3a1438bd5c67aac7bed195a8..03ab5d374279ad62d536ac5da636b7654671bcb9 100644
+index 86189d56ded05dac695d3a7a19f726e197979dc5..3cefeeced78de60ced36759acce5ab5c1a0ddd0d 100644
 --- a/freeipa.spec.in
 +++ b/freeipa.spec.in
 @@ -198,7 +198,6 @@ BuildRequires:  python-sssdconfig
@@ -94,7 +94,7 @@ index 5fc0982188da4f7a3a1438bd5c67aac7bed195a8..03ab5d374279ad62d536ac5da636b765
  BuildRequires:  python3-augeas
  %endif # with_python3
  %endif # with_lint
-@@ -545,7 +543,6 @@ Requires: %{name}-client-common = %{version}-%{release}
+@@ -544,7 +542,6 @@ Requires: %{name}-client-common = %{version}-%{release}
  Requires: %{name}-common = %{version}-%{release}
  Requires: python2-ipalib = %{version}-%{release}
  Requires: python-dns >= 1.15
@@ -102,7 +102,7 @@ index 5fc0982188da4f7a3a1438bd5c67aac7bed195a8..03ab5d374279ad62d536ac5da636b765
  
  %description -n python2-ipaclient
  IPA is an integrated solution to provide centrally managed Identity (users,
-@@ -568,7 +565,6 @@ Requires: %{name}-client-common = %{version}-%{release}
+@@ -567,7 +564,6 @@ Requires: %{name}-client-common = %{version}-%{release}
  Requires: %{name}-common = %{version}-%{release}
  Requires: python3-ipalib = %{version}-%{release}
  Requires: python3-dns >= 1.15
@@ -110,7 +110,7 @@ index 5fc0982188da4f7a3a1438bd5c67aac7bed195a8..03ab5d374279ad62d536ac5da636b765
  
  %description -n python3-ipaclient
  IPA is an integrated solution to provide centrally managed Identity (users,
-@@ -1434,13 +1430,6 @@ fi
+@@ -1433,13 +1429,6 @@ fi
  %{python_sitelib}/ipaclient/remote_plugins/*.py*
  %dir %{python_sitelib}/ipaclient/remote_plugins/2_*
  %{python_sitelib}/ipaclient/remote_plugins/2_*/*.py*
@@ -124,7 +124,7 @@ index 5fc0982188da4f7a3a1438bd5c67aac7bed195a8..03ab5d374279ad62d536ac5da636b765
  %{python_sitelib}/ipaclient-*.egg-info
  
  
-@@ -1465,13 +1454,6 @@ fi
+@@ -1464,13 +1453,6 @@ fi
  %dir %{python3_sitelib}/ipaclient/remote_plugins/2_*
  %{python3_sitelib}/ipaclient/remote_plugins/2_*/*.py
  %{python3_sitelib}/ipaclient/remote_plugins/2_*/__pycache__/*.py*
@@ -1649,5 +1649,5 @@ index 556f8e096976387d24057084c06d53bcb9998a69..00000000000000000000000000000000
 -            _script = generator.csr_script(
 -                principal, {}, 'example', 'identity')
 -- 
-2.9.5
+2.14.3
 
