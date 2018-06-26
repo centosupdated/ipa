@@ -72,7 +72,7 @@
 
 Name:           ipa
 Version:        %{IPA_VERSION}
-Release:        10%{?dist}.1
+Release:        10%{?dist}.3
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
@@ -80,10 +80,10 @@ License:        GPLv3+
 URL:            http://www.freeipa.org/
 Source0:        https://releases.pagure.org/freeipa/freeipa-%{version}.tar.gz
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#Source1:        header-logo.png
-#Source2:        login-screen-background.jpg
-#Source3:        login-screen-logo.png
-#Source4:        product-name.png
+Source1:        header-logo.png
+Source2:        login-screen-background.jpg
+Source3:        login-screen-logo.png
+Source4:        product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
@@ -132,12 +132,15 @@ Patch0041:	0041-Revert-Don-t-allow-OTP-or-RADIUS-in-FIPS-mode.patch
 Patch0042:	0042-Log-errors-from-NSS-during-FIPS-OTP-key-import.patch
 Patch0043:	0043-ipa-replica-install-make-sure-that-certmonger-picks-.patch
 Patch0044:	0044-replica-install-pass-ip-address-to-client-install.patch
-
+Patch0045:	0045-Add-nsds5ReplicaReleaseTimeout-to-replica-config.patch
+Patch0046:	0046-Fix-upgrade-update_replica_config-in-single-master-m.patch
+Patch0047:	0047-Use-single-Custodia-instance-in-installers.patch
+Patch0048:	0048-Don-t-try-to-backup-CS.cfg-during-upgrade-if-CA-is-n.patch
+Patch0049:	0049-Use-one-Custodia-peer-to-retrieve-all-secrets.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1002:      1002-Package-copy-schema-to-ca.py.patch
 Patch1003:      1003-Revert-Increased-mod_wsgi-socket-timeout.patch
 Patch1004:      1004-Remove-csrgen.patch
-Patch1005:      ipa-centos-branding.patch
 # RHEL spec file only: END
 
 BuildRequires: libtool, automake, autoconf
@@ -939,10 +942,10 @@ cp -r %{_builddir}/freeipa-%{version} %{_builddir}/freeipa-%{version}-python3
 %endif # with_python3
 
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#cp %SOURCE1 install/ui/images/header-logo.png
-#cp %SOURCE2 install/ui/images/login-screen-background.jpg
-#cp %SOURCE3 install/ui/images/login-screen-logo.png
-#cp %SOURCE4 install/ui/images/product-name.png
+cp %SOURCE1 install/ui/images/header-logo.png
+cp %SOURCE2 install/ui/images/login-screen-background.jpg
+cp %SOURCE3 install/ui/images/login-screen-logo.png
+cp %SOURCE4 install/ui/images/product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 
 
@@ -1695,10 +1698,20 @@ fi
 
 
 %changelog
-* Mon May 14 2018 CentOS Sources <bugs@centos.org> - 4.5.4-10.el7.centos.1
-- Roll in CentOS Branding
+* Mon Jun 11 2018 Rob Crittenden <rcritten@redhat.com> - 4.5.4-10.el7.3
+- Resolves: #1579190 Improve Custodia client and key distribution handling
+  - Use single Custodia instance in installers
 
-* Tue Apr 10 2018 Florence Blanc-Renaud <frenaud@redhat.com> - 4.5.4-11.el7
+* Tue May 15 2018 Florence Blanc-Renaud <frenaud@redhat.com> - 4.5.4-10.el7.2
+- Resolves: #1579189 nsds5ReplicaReleaseTimeout should be set by default
+  - Add nsds5ReplicaReleaseTimeout to replica config
+  - Fix upgrade (update_replica_config) in single master mode
+- Resolves: #1579190 Improve Custodia client and key distribution handling
+  - Use single Custodia instance in installers
+- Resolves: #1579203 4.5.0 -> 4.5.4 upgrade breaks in ipa-server-upgrade: No such file or directory: '/var/lib/pki/pki-tomcat/conf/ca/CS.cfg'
+  - Don't try to backup CS.cfg during upgrade if CA is not configured
+
+* Tue Apr 10 2018 Florence Blanc-Renaud <frenaud@redhat.com> - 4.5.4-10.el7.1
 - Resolves: #1565519 Clarify the need to restart services in ipa-server-certinstall(1)
   - Add a notice to restart ipa services after certs are installed
 - Resolves: #1564390 OTP and Radius Authentication does not work in FIPS mode
