@@ -1,4 +1,4 @@
-From 154c041a95be7e6cdbcc8e116ff0fc2a785d730f Mon Sep 17 00:00:00 2001
+From b0982e138e6ad0830b1903d8f58c0d0a25d3ace4 Mon Sep 17 00:00:00 2001
 From: Jan Cholasta <jcholast@redhat.com>
 Date: Tue, 14 Mar 2017 16:07:15 +0000
 Subject: [PATCH] Package copy-schema-to-ca.py
@@ -22,10 +22,10 @@ index 80ae98c5515f64a8df8d981ad5e91b05c84e31c1..86189d56ded05dac695d3a7a19f726e1
  %{_usr}/share/ipa/*.uldif
  %{_usr}/share/ipa/*.template
 diff --git a/ipaserver/install/cainstance.py b/ipaserver/install/cainstance.py
-index 20635eae22268ff72de73b8b9c430050114bb45b..190f8d851b3567638f8a41e2a4ce10e40e2ec1af 100644
+index cb8dc43096b8851d7554447f28c4537a35b47852..810ce882920490abc6fee4458082fe6611f317f5 100644
 --- a/ipaserver/install/cainstance.py
 +++ b/ipaserver/install/cainstance.py
-@@ -1321,9 +1321,11 @@ def replica_ca_install_check(config, promote):
+@@ -1355,9 +1355,11 @@ def replica_ca_install_check(config, promote):
      else:
          root_logger.critical(
              'The master CA directory server does not have necessary schema. '
@@ -40,5 +40,5 @@ index 20635eae22268ff72de73b8b9c430050114bb45b..190f8d851b3567638f8a41e2a4ce10e4
  
  
 -- 
-2.14.3
+2.17.1
 

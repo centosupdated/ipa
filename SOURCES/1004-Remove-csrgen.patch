@@ -1,4 +1,4 @@
-From 4f3522e47d1a1c26dc8283c6aa4fc72a33d7133e Mon Sep 17 00:00:00 2001
+From 5d84d3cd7e14b7d34fa1b756c027877be7562f5e Mon Sep 17 00:00:00 2001
 From: Jan Cholasta <jcholast@redhat.com>
 Date: Thu, 16 Mar 2017 09:44:21 +0000
 Subject: [PATCH] Remove csrgen
@@ -19,35 +19,35 @@ This reverts commits:
 
 https://bugzilla.redhat.com/show_bug.cgi?id=1432630
 ---
- freeipa.spec.in                                    |  18 -
- ipaclient/csrgen.py                                | 398 ---------------------
- ipaclient/csrgen/profiles/caIPAserviceCert.json    |  15 -
- ipaclient/csrgen/profiles/userCert.json            |  15 -
- ipaclient/csrgen/rules/dataDNS.json                |  15 -
- ipaclient/csrgen/rules/dataEmail.json              |  15 -
- ipaclient/csrgen/rules/dataHostCN.json             |  15 -
- ipaclient/csrgen/rules/dataSubjectBase.json        |  15 -
- ipaclient/csrgen/rules/dataUsernameCN.json         |  15 -
- ipaclient/csrgen/rules/syntaxSAN.json              |  15 -
- ipaclient/csrgen/rules/syntaxSubject.json          |  16 -
- ipaclient/csrgen/templates/certutil_base.tmpl      |  11 -
- ipaclient/csrgen/templates/openssl_base.tmpl       |  35 --
- ipaclient/csrgen/templates/openssl_macros.tmpl     |  29 --
- ipaclient/plugins/cert.py                          |  96 +----
- ipaclient/plugins/csrgen.py                        | 120 -------
- ipaclient/setup.py                                 |   7 -
- ipalib/errors.py                                   |  28 --
- ipatests/setup.py                                  |   2 -
- ipatests/test_ipaclient/__init__.py                |   7 -
- .../data/test_csrgen/profiles/profile.json         |   8 -
- .../data/test_csrgen/rules/basic.json              |  12 -
- .../data/test_csrgen/rules/options.json            |  18 -
- .../scripts/caIPAserviceCert_certutil.sh           |  11 -
- .../scripts/caIPAserviceCert_openssl.sh            |  34 --
- .../data/test_csrgen/scripts/userCert_certutil.sh  |  11 -
- .../data/test_csrgen/scripts/userCert_openssl.sh   |  34 --
- .../data/test_csrgen/templates/identity_base.tmpl  |   1 -
- ipatests/test_ipaclient/test_csrgen.py             | 298 ---------------
+ freeipa.spec.in                               |  18 -
+ ipaclient/csrgen.py                           | 398 ------------------
+ .../csrgen/profiles/caIPAserviceCert.json     |  15 -
+ ipaclient/csrgen/profiles/userCert.json       |  15 -
+ ipaclient/csrgen/rules/dataDNS.json           |  15 -
+ ipaclient/csrgen/rules/dataEmail.json         |  15 -
+ ipaclient/csrgen/rules/dataHostCN.json        |  15 -
+ ipaclient/csrgen/rules/dataSubjectBase.json   |  15 -
+ ipaclient/csrgen/rules/dataUsernameCN.json    |  15 -
+ ipaclient/csrgen/rules/syntaxSAN.json         |  15 -
+ ipaclient/csrgen/rules/syntaxSubject.json     |  16 -
+ ipaclient/csrgen/templates/certutil_base.tmpl |  11 -
+ ipaclient/csrgen/templates/openssl_base.tmpl  |  35 --
+ .../csrgen/templates/openssl_macros.tmpl      |  29 --
+ ipaclient/plugins/cert.py                     |  96 +----
+ ipaclient/plugins/csrgen.py                   | 120 ------
+ ipaclient/setup.py                            |   7 -
+ ipalib/errors.py                              |  28 --
+ ipatests/setup.py                             |   2 -
+ ipatests/test_ipaclient/__init__.py           |   7 -
+ .../data/test_csrgen/profiles/profile.json    |   8 -
+ .../data/test_csrgen/rules/basic.json         |  12 -
+ .../data/test_csrgen/rules/options.json       |  18 -
+ .../scripts/caIPAserviceCert_certutil.sh      |  11 -
+ .../scripts/caIPAserviceCert_openssl.sh       |  34 --
+ .../test_csrgen/scripts/userCert_certutil.sh  |  11 -
+ .../test_csrgen/scripts/userCert_openssl.sh   |  34 --
+ .../test_csrgen/templates/identity_base.tmpl  |   1 -
+ ipatests/test_ipaclient/test_csrgen.py        | 298 -------------
  29 files changed, 1 insertion(+), 1313 deletions(-)
  delete mode 100644 ipaclient/csrgen.py
  delete mode 100644 ipaclient/csrgen/profiles/caIPAserviceCert.json
@@ -1649,5 +1649,5 @@ index 556f8e096976387d24057084c06d53bcb9998a69..00000000000000000000000000000000
 -            _script = generator.csr_script(
 -                principal, {}, 'example', 'identity')
 -- 
-2.14.3
+2.17.1
 
