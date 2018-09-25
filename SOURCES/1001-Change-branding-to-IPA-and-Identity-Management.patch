@@ -1,4 +1,4 @@
-From 0efc9d0a7e4c04d44eee4c408d426f91dc76be9c Mon Sep 17 00:00:00 2001
+From dfbf91e6463955a66e30eacf2bfbae4af586ef0a Mon Sep 17 00:00:00 2001
 From: Jan Cholasta <jcholast@redhat.com>
 Date: Tue, 14 Mar 2017 15:48:07 +0000
 Subject: [PATCH] Change branding to IPA and Identity Management
@@ -47,12 +47,12 @@ Subject: [PATCH] Change branding to IPA and Identity Management
  install/tools/man/ipactl.8                 |   2 +-
  install/ui/css/patternfly.css              |   2 +-
  install/ui/index.html                      |   2 +-
- install/ui/less/brand.less                 | 103 ++++++++++++++---------------
- install/ui/less/patternfly.less            |  48 ++++++++++++++
+ install/ui/less/brand.less                 | 103 ++++++++++-----------
+ install/ui/less/patternfly.less            |  48 ++++++++++
  install/ui/reset_password.html             |   2 +-
  install/ui/src/freeipa/widgets/App.js      |   2 +-
  install/ui/sync_otp.html                   |   2 +-
- ipaserver/advise/plugins/legacy_clients.py |   8 +--
+ ipaserver/advise/plugins/legacy_clients.py |   8 +-
  ipaserver/install/dns.py                   |   2 +-
  ipaserver/install/ipa_kra_install.py       |   4 +-
  ipaserver/install/server/install.py        |   2 +-
@@ -303,7 +303,7 @@ index 19e3e6832bea774244bc949ce44a27f5ebebaed0..2a92ec6aebeb0932b58dd092ba4188e1
  You may place your schema files in a subdirectory too, the code that loads
  schema files processes recursively all subdirectories of schema.d.
 diff --git a/install/tools/ipa-adtrust-install b/install/tools/ipa-adtrust-install
-index 1484598adba5b1237f00cc55e95167d45a6b40d7..5aa9233ff3c8b811fa96eba8b34b0b02fb9fc90e 100755
+index 4258f489873b4095a6672e20f2ac5f2858b71982..e6231b46e74d43af9895e51366e57df4e7a79e20 100755
 --- a/install/tools/ipa-adtrust-install
 +++ b/install/tools/ipa-adtrust-install
 @@ -139,11 +139,11 @@ def main():
@@ -963,10 +963,10 @@ index 7439f584aaa092590ec5ac4ebba408419d337cbe..950c2fe4c40b87aa0eeac52880dc6ce9
                     'are all Red Hat based platforms.')
  
 diff --git a/ipaserver/install/dns.py b/ipaserver/install/dns.py
-index 1c1aac06a18fe3c1f63b5881c7887f6a4cfc9ac2..c4c1bbb5ab073e4a9b357fd12018fd7e1ed5e817 100644
+index 0046b78066cbb8e4f43e04af86da74118a5aa8c6..8446b192da287a903001bff7c5022b8ccf5dfcde 100644
 --- a/ipaserver/install/dns.py
 +++ b/ipaserver/install/dns.py
-@@ -146,7 +146,7 @@ def install_check(standalone, api, replica, options, hostname):
+@@ -147,7 +147,7 @@ def install_check(standalone, api, replica, options, hostname):
  
      if standalone:
          print("==============================================================================")
@@ -976,10 +976,10 @@ index 1c1aac06a18fe3c1f63b5881c7887f6a4cfc9ac2..c4c1bbb5ab073e4a9b357fd12018fd7e
          print("This includes:")
          print("  * Configure DNS (bind)")
 diff --git a/ipaserver/install/ipa_kra_install.py b/ipaserver/install/ipa_kra_install.py
-index 3e08f4da94651b49876e1427daddbd957f0027ae..c2af9f8462d776d452e4b90d9779f38c47040baf 100644
+index 3a639ac20f101293edd7449f8846a451469e2297..436d44f5d3ee6f5317585319903435d4941d3059 100644
 --- a/ipaserver/install/ipa_kra_install.py
 +++ b/ipaserver/install/ipa_kra_install.py
-@@ -86,7 +86,7 @@ class KRAInstall(admintool.AdminTool):
+@@ -87,7 +87,7 @@ class KRAInstall(admintool.AdminTool):
          if options.uninstall:
              sys.exit(
                  'ERROR: Standalone KRA uninstallation was removed in '
@@ -988,7 +988,7 @@ index 3e08f4da94651b49876e1427daddbd957f0027ae..c2af9f8462d776d452e4b90d9779f38c
                  'issues.')
          else:
              return KRAInstaller
-@@ -97,7 +97,7 @@ class KRAInstaller(KRAInstall):
+@@ -98,7 +98,7 @@ class KRAInstaller(KRAInstall):
  
      INSTALLER_START_MESSAGE = '''
          ===================================================================
@@ -998,7 +998,7 @@ index 3e08f4da94651b49876e1427daddbd957f0027ae..c2af9f8462d776d452e4b90d9779f38c
      '''
  
 diff --git a/ipaserver/install/server/install.py b/ipaserver/install/server/install.py
-index 422474fa915b4876530f304ef9424f6b31cf26cc..8f2cca4f6096fc4093f180c84da7888e8710765a 100644
+index dcdd9aabb746c4973b3f73934d94225503728f0b..66c982058b7a7deecc25d17873d94d6be8d03b19 100644
 --- a/ipaserver/install/server/install.py
 +++ b/ipaserver/install/server/install.py
 @@ -373,7 +373,7 @@ def install_check(installer):
@@ -1011,10 +1011,10 @@ index 422474fa915b4876530f304ef9424f6b31cf26cc..8f2cca4f6096fc4093f180c84da7888e
      print("This includes:")
      if setup_ca:
 diff --git a/ipaserver/install/server/replicainstall.py b/ipaserver/install/server/replicainstall.py
-index 42e4615ad2dc1f604f5d8d14f8e57e3e4674bcb9..7726b782f36f884e098ca4a5f5a136f7742e5e97 100644
+index 8a659a0fc2675df0a8fba1d3d7d8a629b376c93e..9a0432bc45dbb6e3a767a93913e44c4baedbfa8a 100644
 --- a/ipaserver/install/server/replicainstall.py
 +++ b/ipaserver/install/server/replicainstall.py
-@@ -614,7 +614,7 @@ def check_domain_level_is_supported(current):
+@@ -615,7 +615,7 @@ def check_domain_level_is_supported(current):
      above_upper_bound = current > constants.MAX_DOMAIN_LEVEL
  
      if under_lower_bound or above_upper_bound:
@@ -1046,5 +1046,5 @@ index 28c3f21f113fd14160abd518663f2d582f8653fd..f70943576d861ce7b3a8bc4c29e9ded8
  """) + _("""
  To enable the binddn run the following command to set the password:
 -- 
-2.14.3
+2.17.1
 

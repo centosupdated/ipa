@@ -72,7 +72,7 @@
 
 Name:           ipa
 Version:        %{IPA_VERSION}
-Release:        10%{?dist}.3
+Release:        10%{?dist}.4.4
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
@@ -80,10 +80,10 @@ License:        GPLv3+
 URL:            http://www.freeipa.org/
 Source0:        https://releases.pagure.org/freeipa/freeipa-%{version}.tar.gz
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#Source1:        header-logo.png
-#Source2:        login-screen-background.jpg
-#Source3:        login-screen-logo.png
-#Source4:        product-name.png
+Source1:        header-logo.png
+Source2:        login-screen-background.jpg
+Source3:        login-screen-logo.png
+Source4:        product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
@@ -137,6 +137,35 @@ Patch0046:	0046-Fix-upgrade-update_replica_config-in-single-master-m.patch
 Patch0047:	0047-Use-single-Custodia-instance-in-installers.patch
 Patch0048:	0048-Don-t-try-to-backup-CS.cfg-during-upgrade-if-CA-is-n.patch
 Patch0049:	0049-Use-one-Custodia-peer-to-retrieve-all-secrets.patch
+Patch0050:	0050-Fix-elements-not-being-removed-in-otpd_queue_pop_msg.patch
+Patch0051:	0051-Tune-DS-replication-settings.patch
+Patch0052:	0052-In-IPA-4.4-when-updating-userpassword-with-ldapmodif.patch
+Patch0053:	0053-Tests-add-integration-test-for-password-changes-by-d.patch
+Patch0054:	0054-Check-if-replication-agreement-exist-before-enable-d.patch
+Patch0055:	0055-Fix-ipa-restore-create-var-run-ipa-files.patch
+Patch0056:	0056-Sort-and-shuffle-SRV-record-by-priority-and-weight.patch
+Patch0057:	0057-Always-set-ca_host-when-installing-replica.patch
+Patch0058:	0058-Improve-and-fix-timeout-bug-in-wait_for_entry.patch
+Patch0059:	0059-Use-common-replication-wait-timeout-of-5min.patch
+Patch0060:	0060-Fix-replication-races-in-Dogtag-admin-code.patch
+Patch0061:	0061-Increase-WSGI-process-count-to-5-on-64bit.patch
+Patch0062:	0062-Use-4-WSGI-workers-on-64bit-systems.patch
+Patch0063:	0063-Catch-ACIError-instead-of-invalid-credentials.patch
+Patch0064:	0064-Query-for-server-role-IPA-master.patch
+Patch0065:	0065-Only-create-DNS-SRV-records-for-ready-server.patch
+Patch0066:	0066-Delay-enabling-services-until-end-of-installer.patch
+Patch0067:	0067-replicainstall-DS-SSL-replica-install-pick-right-cer.patch
+Patch0068:	0068-Fix-race-condition-in-get_locations_records.patch
+Patch0069:	0069-Auto-retry-failed-certmonger-requests.patch
+Patch0070:	0070-Wait-for-client-certificates.patch
+Patch0071:	0071-Fix-DNSSEC-install-regression.patch
+Patch0072:	0072-Handle-races-in-replica-config.patch
+Patch0073:	0073-Fix-KRA-replica-installation-from-CA-master.patch
+Patch0074:	0074-DS-replication-settings-fix-regression-with-3.3-mast.patch
+Patch0075:	0075-Do-not-set-ca_host-when-setup-ca-is-used.patch
+Patch0076:	0076-Clear-next-field-when-returnining-list-elements-in-q.patch
+Patch0077:	0077-Add-cmocka-unit-tests-for-ipa-otpd-queue-code.patch
+Patch0078:	0078-ipa-replica-install-fix-pkinit-setup.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1002:      1002-Package-copy-schema-to-ca.py.patch
 Patch1003:      1003-Revert-Increased-mod_wsgi-socket-timeout.patch
@@ -166,7 +195,6 @@ BuildRequires:  python-setuptools
 BuildRequires:  python3-devel
 BuildRequires:  python3-setuptools
 %endif # with_python3
-# %{_unitdir}, %{_tmpfilesdir}
 BuildRequires:  systemd
 # systemd-tmpfiles which is executed from make install requires apache user
 BuildRequires:  httpd
@@ -942,10 +970,10 @@ cp -r %{_builddir}/freeipa-%{version} %{_builddir}/freeipa-%{version}-python3
 %endif # with_python3
 
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#cp %SOURCE1 install/ui/images/header-logo.png
-#cp %SOURCE2 install/ui/images/login-screen-background.jpg
-#cp %SOURCE3 install/ui/images/login-screen-logo.png
-#cp %SOURCE4 install/ui/images/product-name.png
+cp %SOURCE1 install/ui/images/header-logo.png
+cp %SOURCE2 install/ui/images/login-screen-background.jpg
+cp %SOURCE3 install/ui/images/login-screen-logo.png
+cp %SOURCE4 install/ui/images/product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 
 
@@ -969,8 +997,7 @@ find \
 %configure --with-vendor-suffix=-%{release} \
            %{enable_server_option} \
            %{with_ipatests_option} \
-           %{linter_options} \
-           --with-ipaplatform=rhel
+           %{linter_options}
 
 %make_build
 
@@ -991,8 +1018,7 @@ find \
 %configure --with-vendor-suffix=-%{release} \
            %{enable_server_option} \
            %{with_ipatests_option} \
-           %{linter_options} \
-           --with-ipaplatform=rhel
+           %{linter_options}
 popd
 %endif # with_python3
 
@@ -1700,8 +1726,55 @@ fi
 
 
 %changelog
-* Tue Jun 26 2018 CentOS Sources <bugs@centos.org> - 4.5.4-10.el7.centos.3
-- Roll in CentOS Branding
+* Fri Sep 7 2018 Florence Blanc-Renaud <frenaud@redhat.com> - 4.5.4-10.el7_5.4.4
+- Resolves: #1626379 PKINIT configuration did not succeed message is received during Replica-install
+  - ipa-replica-install: fix pkinit setup
+
+* Mon Sep 3 2018 Florence Blanc-Renaud <frenaud@redhat.com> - 4.5.4-10.el7.4.3
+- Resolves: #1624811 ipa-otpd: fix potential double-free and infinite loop in queue code
+  - Clear next field when returnining list elements in queue.c
+  - Add cmocka unit tests for ipa otpd queue code
+
+* Thu Aug 30 2018 Florence Blanc-Renaud <frenaud@redhat.com> - 4.5.4-10.el7.4.2
+- Resolves: #1623673 SRV lookup doesn't correctly sort results
+  - Sort and shuffle SRV record by priority and weight
+- Resolves: #1623679 Installation of replica against a specific master
+  - Always set ca_host when installing replica
+  - Query for server role IPA master
+  - Only create DNS SRV records for ready server
+  - Delay enabling services until end of installer
+  - replicainstall: DS SSL replica install pick right certmonger host
+  - Fix race condition in get_locations_records()
+  - Fix DNSSEC install regression
+  - Handle races in replica config
+  - Fix KRA replica installation from CA master
+  - Do not set ca_host when --setup-ca is used
+- Resolves: #1623676 Replication races in DogtagInstance.setup_admin
+  - Improve and fix timeout bug in wait_for_entry()
+  - Use common replication wait timeout of 5min
+  - Fix replication races in Dogtag admin code
+  - Catch ACIError instead of invalid credentials
+- Resolves: #1623680 Increase WSGI worker process count
+  - Increase WSGI process count to 5 on 64bit
+  - Use 4 WSGI workers on 64bit systems
+- Resolves: #1623669 ipa-replica-install defines nsds5replicabinddngroup before the group contains the DN of the replication manager
+  - DS replication settings: fix regression with <3.3 master
+- Resolves: #1623668 Replica install: certmonger sometimes fails
+  - Auto-retry failed certmonger requests
+  - Wait for client certificates
+
+* Thu Aug 16 2018 Florence Blanc-Renaud <frenaud@redhat.com> - 4.5.4-10.el7.4
+- Resolves: #1615983 ipa-restore fails on newly installed system.
+  - Fix ipa-restore: create /var/run/ipa files
+- Resolves: #1615966 ipa-replica-manage re-initialize TypeError: 'NoneType' object does not support item assignment
+  - Check if replication agreement exist before enable/disable it
+- Resolves: #1615984 ldapmodify userPassword reflects on krblastpwdchange on RHEL6 but not RHEL7
+  - Tests: add integration test for password changes by dir mgr
+  - In IPA 4.4 when updating userpassword with ldapmodify does not update krbPasswordExpiration nor krbLastPwdChange
+- Resolves: #1615893 nsds5ReplicaReleaseTimeout should be set by default.
+  - Tune DS replication settings
+- Resolves: #1615964 Authn/TOTP defined users periodically prompt for just password credentials to access resources
+  - Fix elements not being removed in otpd_queue_pop_msgid()
 
 * Mon Jun 11 2018 Rob Crittenden <rcritten@redhat.com> - 4.5.4-10.el7.3
 - Resolves: #1579190 Improve Custodia client and key distribution handling
