@@ -1,4 +1,4 @@
-From 7a7d19b33cd669275323b70c6a295c991846f3be Mon Sep 17 00:00:00 2001
+From fa0db6fe2c7343d2ba86fadd55e9f4db78ec9f8a Mon Sep 17 00:00:00 2001
 From: Jan Cholasta <jcholast@redhat.com>
 Date: Wed, 22 Jun 2016 13:53:46 +0200
 Subject: [PATCH] Revert "Increased mod_wsgi socket-timeout"
@@ -11,18 +11,18 @@ https://bugzilla.redhat.com/show_bug.cgi?id=1348948
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/install/conf/ipa.conf b/install/conf/ipa.conf
-index 34ced2ab9d91ae174a42a580e1c4f9436c1a8c3b..39f67abed6a0895c4a66878193602d237efbf550 100644
+index 912a63c2240e0681dfbeeac223a902b15b304716..c5fc518f803d379287043b405efeb46dd53a6b28 100644
 --- a/install/conf/ipa.conf
 +++ b/install/conf/ipa.conf
-@@ -52,7 +52,7 @@ WSGISocketPrefix /run/httpd/wsgi
+@@ -48,7 +48,7 @@ WSGISocketPrefix /run/httpd/wsgi
  
  # Configure mod_wsgi handler for /ipa
  WSGIDaemonProcess ipa processes=$WSGI_PROCESSES threads=1 maximum-requests=500 \
-- user=ipaapi group=ipaapi display-name=%{GROUP} socket-timeout=2147483647
-+ user=ipaapi group=ipaapi display-name=%{GROUP}
+-  user=ipaapi group=ipaapi display-name=%{GROUP} socket-timeout=2147483647 \
++  user=ipaapi group=ipaapi display-name=%{GROUP} \
+   lang=C.UTF-8 locale=C.UTF-8
  WSGIImportScript /usr/share/ipa/wsgi.py process-group=ipa application-group=ipa
  WSGIScriptAlias /ipa /usr/share/ipa/wsgi.py
- WSGIScriptReloading Off
 -- 
-2.17.1
+2.14.4
 

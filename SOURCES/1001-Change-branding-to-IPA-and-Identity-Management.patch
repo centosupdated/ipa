@@ -1,4 +1,4 @@
-From dfbf91e6463955a66e30eacf2bfbae4af586ef0a Mon Sep 17 00:00:00 2001
+From e94346d8c3d588056f04af1c1916617c962be4bc Mon Sep 17 00:00:00 2001
 From: Jan Cholasta <jcholast@redhat.com>
 Date: Tue, 14 Mar 2017 15:48:07 +0000
 Subject: [PATCH] Change branding to IPA and Identity Management
@@ -12,7 +12,6 @@ Subject: [PATCH] Change branding to IPA and Identity Management
  client/man/ipa-join.1                      |   2 +-
  client/man/ipa-rmkeytab.1                  |   2 +-
  client/man/ipa.1                           |   2 +-
- install/html/browserconfig.html            |   4 +-
  install/html/ssbrowser.html                |   4 +-
  install/html/unauthorized.html             |   4 +-
  install/migration/error.html               |   4 +-
@@ -47,21 +46,21 @@ Subject: [PATCH] Change branding to IPA and Identity Management
  install/tools/man/ipactl.8                 |   2 +-
  install/ui/css/patternfly.css              |   2 +-
  install/ui/index.html                      |   2 +-
- install/ui/less/brand.less                 | 103 ++++++++++-----------
- install/ui/less/patternfly.less            |  48 ++++++++++
+ install/ui/less/brand.less                 | 103 ++++++++++++++---------------
+ install/ui/less/patternfly.less            |  48 ++++++++++++++
  install/ui/reset_password.html             |   2 +-
  install/ui/src/freeipa/widgets/App.js      |   2 +-
  install/ui/sync_otp.html                   |   2 +-
- ipaserver/advise/plugins/legacy_clients.py |   8 +-
+ ipaserver/advise/plugins/legacy_clients.py |   8 +--
  ipaserver/install/dns.py                   |   2 +-
  ipaserver/install/ipa_kra_install.py       |   4 +-
  ipaserver/install/server/install.py        |   2 +-
  ipaserver/install/server/replicainstall.py |   2 +-
  ipaserver/plugins/sudorule.py              |   4 +-
- 54 files changed, 167 insertions(+), 122 deletions(-)
+ 53 files changed, 165 insertions(+), 120 deletions(-)
 
 diff --git a/client/man/default.conf.5 b/client/man/default.conf.5
-index 35ce6bb9f871365ffbc74b66be46d49fdcb3f7ad..b519d15bca9b7ddf8d22a776fa4f4a8c7fac0ca8 100644
+index f21d9d5b7a02e9c9858bb44cf3f2f4c16655901a..d6c1e42d1af3a2085451f43240d7e719143bb10b 100644
 --- a/client/man/default.conf.5
 +++ b/client/man/default.conf.5
 @@ -16,7 +16,7 @@
@@ -100,7 +99,7 @@ index 8b9989dec7a2e31f9ccbc0b79d336449bea9e70d..72562ab9582e987cde387583ba033464
  ipa\-client\-automount \- Configure automount and NFS for IPA
  .SH "SYNOPSIS"
 diff --git a/client/man/ipa-client-install.1 b/client/man/ipa-client-install.1
-index 319952cb6ffe82339b578e8d7fe3eb7a83d53169..e631b89c6774b8ea43f5156293fee137c79dbb98 100644
+index b669b175af7df909f7b62dbce56cc219e154b153..9547288615698232458877afcd10a0de76f75259 100644
 --- a/client/man/ipa-client-install.1
 +++ b/client/man/ipa-client-install.1
 @@ -1,7 +1,7 @@
@@ -161,7 +160,7 @@ index 53f775439dbdb5a4b9dfee7fe6c7277fce10893c..2c8218c94996b1411637a7c53f2f5bc5
  ipa\-rmkeytab \- Remove a kerberos principal from a keytab
  .SH "SYNOPSIS"
 diff --git a/client/man/ipa.1 b/client/man/ipa.1
-index b843e7ba71ff400fa0712ba491b85e8b34f8a09f..0bd10a7edf8849dc6a77f364d662ee5841054d41 100644
+index d190677cf79af7a2b2225eb4a61f485120186e26..0988aaa93dd45f8a57af1aa23560b4844443c776 100644
 --- a/client/man/ipa.1
 +++ b/client/man/ipa.1
 @@ -16,7 +16,7 @@
@@ -173,30 +172,8 @@ index b843e7ba71ff400fa0712ba491b85e8b34f8a09f..0bd10a7edf8849dc6a77f364d662ee58
  .SH "NAME"
  ipa \- IPA command\-line interface
  .SH "SYNOPSIS"
-diff --git a/install/html/browserconfig.html b/install/html/browserconfig.html
-index 9c5cf68211281723e12b518f346aac43c1541cdc..14c4ca1f98a60cd8dfe486f8b942fcf9ae9de4c0 100644
---- a/install/html/browserconfig.html
-+++ b/install/html/browserconfig.html
-@@ -2,7 +2,7 @@
- <html>
- <head>
-     <meta charset="utf-8">
--    <title>IPA: Identity Policy Audit</title>
-+    <title>Identity Management</title>
-     <script type="text/javascript" src="../ui/js/libs/loader.js"></script>
-     <script type="text/javascript">
-         (function() {
-@@ -26,7 +26,7 @@
- 
-     <nav class="navbar navbar-default navbar-pf" role="navigation">
-     <div class="navbar-header">
--        <a class="brand" href="../ui/index.html"><img src="../ui/images/header-logo.png" alt="FreeIPA"></a>
-+        <a class="brand" href="../ui/index.html"><img src="../ui/images/header-logo.png" alt="Identity Management"></a>
-     </div>
-     </nav>
- 
 diff --git a/install/html/ssbrowser.html b/install/html/ssbrowser.html
-index 49d8c5be1a5c07fca0593b6c7d0252a2faf15abf..3c67c484162ad9f1897fc1707a89869ff2dbfa2b 100644
+index 5ab871d8e3738ba94eafc6437647adc1c9ca2e99..44c46df47565428a0c8a854881a179cabf3d3496 100644
 --- a/install/html/ssbrowser.html
 +++ b/install/html/ssbrowser.html
 @@ -2,7 +2,7 @@
@@ -208,7 +185,7 @@ index 49d8c5be1a5c07fca0593b6c7d0252a2faf15abf..3c67c484162ad9f1897fc1707a89869f
      <script type="text/javascript" src="../ui/js/libs/loader.js"></script>
      <script type="text/javascript">
          (function() {
-@@ -33,7 +33,7 @@
+@@ -24,7 +24,7 @@
  
      <nav class="navbar navbar-default navbar-pf" role="navigation">
      <div class="navbar-header">
@@ -218,7 +195,7 @@ index 49d8c5be1a5c07fca0593b6c7d0252a2faf15abf..3c67c484162ad9f1897fc1707a89869f
      </nav>
  
 diff --git a/install/html/unauthorized.html b/install/html/unauthorized.html
-index 0b4414f55e7e2ab242e782b6824c2af7ae9eae59..37f2548591f691c79c0ac29afb9f4213ec5dc31a 100644
+index 8c57ce822b911728ec40c30ee9d5845803759983..60e021d1210711a5a653961c6a7224d3f5329501 100644
 --- a/install/html/unauthorized.html
 +++ b/install/html/unauthorized.html
 @@ -2,7 +2,7 @@
@@ -303,10 +280,10 @@ index 19e3e6832bea774244bc949ce44a27f5ebebaed0..2a92ec6aebeb0932b58dd092ba4188e1
  You may place your schema files in a subdirectory too, the code that loads
  schema files processes recursively all subdirectories of schema.d.
 diff --git a/install/tools/ipa-adtrust-install b/install/tools/ipa-adtrust-install
-index 4258f489873b4095a6672e20f2ac5f2858b71982..e6231b46e74d43af9895e51366e57df4e7a79e20 100755
+index d4e5d4c09cf6b7c1521bcecb79bb6fd7235fc799..e6618ef2e78e26f0cb74fadff214f564d000677c 100755
 --- a/install/tools/ipa-adtrust-install
 +++ b/install/tools/ipa-adtrust-install
-@@ -139,11 +139,11 @@ def main():
+@@ -141,11 +141,11 @@ def main():
            "==============")
      print("This program will setup components needed to establish trust to "
            "AD domains for")
@@ -321,28 +298,28 @@ index 4258f489873b4095a6672e20f2ac5f2858b71982..e6231b46e74d43af9895e51366e57df4
      # print "  * Add a SID to all users and Posix groups"
      print("")
 diff --git a/install/tools/ipa-replica-conncheck b/install/tools/ipa-replica-conncheck
-index 545cdf00ca74289e6532a40de4c9abad5af4cee0..3741b87f7eb9bb9fe0a01ef1369ac934f288f939 100755
+index 067e47bcbf51048fd301ad48dfa29adecaa5bafb..ecb23c22da8a84a75c65b1dc4fc4889567a19cfc 100755
 --- a/install/tools/ipa-replica-conncheck
 +++ b/install/tools/ipa-replica-conncheck
-@@ -289,7 +289,7 @@ class PortResponder(threading.Thread):
+@@ -290,7 +290,7 @@ class PortResponder(threading.Thread):
          self._sockets = []
          self._close = False
          self._close_lock = threading.Lock()
--        self.responder_data = 'FreeIPA'
-+        self.responder_data = 'IPA'
+-        self.responder_data = b'FreeIPA'
++        self.responder_data = b'IPA'
          self.ports_opened = False
          self.ports_open_cond = threading.Condition()
  
 diff --git a/install/tools/man/ipa-adtrust-install.1 b/install/tools/man/ipa-adtrust-install.1
-index 058422b31a1a918fe3a53b9f2c2a54c29111194d..98d8cf0acd466bc1ee5b20d9dbaf40498c237a97 100644
+index b11065806f37174f0f2a0f84f9b606d981e0415d..9d535b72a382d6882263c17a2fec1646b890549c 100644
 --- a/install/tools/man/ipa-adtrust-install.1
 +++ b/install/tools/man/ipa-adtrust-install.1
 @@ -16,7 +16,7 @@
  .\"
  .\" Author: Sumit Bose <sbose@redhat.com>
  .\"
--.TH "ipa-adtrust-install" "1" "Aug 23 2011" "FreeIPA" "FreeIPA Manual Pages"
-+.TH "ipa-adtrust-install" "1" "Aug 23 2011" "IPA" "IPA Manual Pages"
+-.TH "ipa-adtrust-install" "1" "April 11 2017" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-adtrust-install" "1" "April 11 2017" "IPA" "IPA Manual Pages"
  .SH "NAME"
  ipa\-adtrust\-install \- Prepare an IPA server to be able to establish trust relationships with AD domains
  .SH "SYNOPSIS"
@@ -380,7 +357,7 @@ index ff9759ec77d54f32532c4ececfa5081daab9ec15..476f9b534d514b03200369212807fc6d
  ipa\-backup \- Back up an IPA master
  .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipa-ca-install.1 b/install/tools/man/ipa-ca-install.1
-index 79703a47c0d1f72151926565085c8943fcf311a4..895805296f45ba6effd58e196f1ee5cb73ff986e 100644
+index 99ff918789f2178c7b1132b2e7d911900430f3cf..fb6382fcdddcb7358671b67e72c72a4d0222391f 100644
 --- a/install/tools/man/ipa-ca-install.1
 +++ b/install/tools/man/ipa-ca-install.1
 @@ -16,7 +16,7 @@
@@ -393,7 +370,7 @@ index 79703a47c0d1f72151926565085c8943fcf311a4..895805296f45ba6effd58e196f1ee5cb
  ipa\-ca\-install \- Install a CA on a server
  .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipa-cacert-manage.1 b/install/tools/man/ipa-cacert-manage.1
-index 03172814ffb603b656952ce5e9ad6af9c8238ab3..8708c545faf13ce4eb696e7dc3e1e35a22b87493 100644
+index bacd56b5a89f0c5f4453a6287f15d5004148be12..ed69e843528a7f013ede283b2b813304192891ee 100644
 --- a/install/tools/man/ipa-cacert-manage.1
 +++ b/install/tools/man/ipa-cacert-manage.1
 @@ -16,7 +16,7 @@
@@ -532,7 +509,7 @@ index 5018ce8aa3f89470453d9cfc590a0c5f44f78f3c..50d63e9213c6e0a279c4de3c6a92024c
  ipa\-pkinit\-manage \- Enables or disables PKINIT
  .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipa-replica-conncheck.1 b/install/tools/man/ipa-replica-conncheck.1
-index 4fc55e8bf585f3612310f31282e9d3705c824dd1..6c4d94b7d67da016ec37a89b040ec8192dabe3dc 100644
+index 6451f3545e8a133efbcfcfeb21ffdda2a1849367..ed441e3bea9aa9b60fd589bd63897a37cbe6d86c 100644
 --- a/install/tools/man/ipa-replica-conncheck.1
 +++ b/install/tools/man/ipa-replica-conncheck.1
 @@ -16,7 +16,7 @@
@@ -628,7 +605,7 @@ index 00fd03b6bc2184ec2bbc099fd9799551c07d2390..aa9bb7b8567beadcd068e03f7de21043
  ipa\-server\-certinstall \- Install new SSL server certificates
  .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipa-server-install.1 b/install/tools/man/ipa-server-install.1
-index d5d28df8e72295296a9ac321623ead49fe4692a3..da73555a5be568fddd87ebc9936a938f0eaee76c 100644
+index ca1857d1dce8783095cb02f8176ee952e3abaf0f..5f444e829567cc7161166f0f943fd5acdc412905 100644
 --- a/install/tools/man/ipa-server-install.1
 +++ b/install/tools/man/ipa-server-install.1
 @@ -1,7 +1,7 @@
@@ -640,7 +617,7 @@ index d5d28df8e72295296a9ac321623ead49fe4692a3..da73555a5be568fddd87ebc9936a938f
  .SH "NAME"
  ipa\-server\-install \- Configure an IPA server
  .SH "SYNOPSIS"
-@@ -142,7 +142,7 @@ Install and configure a KRA on this server.
+@@ -161,7 +161,7 @@ Install and configure a KRA on this server.
  .SS "DNS OPTIONS"
  IPA provides an integrated DNS server which can be used to simplify IPA deployment. If you decide to use it, IPA will automatically maintain SRV and other service records when you change your topology.
  
@@ -923,10 +900,10 @@ index 5814b6c578c250d253c8eabeff7a787f1b24f10b..36a51ca62899790da3b8788fcd8a32ff
      <!--[if IE]>
      <meta id="ie-detector">
 diff --git a/ipaserver/advise/plugins/legacy_clients.py b/ipaserver/advise/plugins/legacy_clients.py
-index 7439f584aaa092590ec5ac4ebba408419d337cbe..950c2fe4c40b87aa0eeac52880dc6ce9894cb266 100644
+index 7916965dddfec7e4c2aa34b081d4c1ba6fc953a7..c0d6c73f4f3d55ac3eb3636273f475415ad1d877 100644
 --- a/ipaserver/advise/plugins/legacy_clients.py
 +++ b/ipaserver/advise/plugins/legacy_clients.py
-@@ -90,7 +90,7 @@ class config_redhat_sssd_before_1_9(config_base_legacy_client):
+@@ -92,7 +92,7 @@ class config_redhat_sssd_before_1_9(config_base_legacy_client):
      Legacy client configuration for Red Hat based systems, using SSSD.
      """
      description = ('Instructions for configuring a system with an old version '
@@ -935,7 +912,7 @@ index 7439f584aaa092590ec5ac4ebba408419d337cbe..950c2fe4c40b87aa0eeac52880dc6ce9
                     'instructions is targeted for platforms that include '
                     'the authconfig utility, which are all Red Hat based '
                     'platforms.')
-@@ -125,7 +125,7 @@ class config_generic_linux_sssd_before_1_9(config_base_legacy_client):
+@@ -127,7 +127,7 @@ class config_generic_linux_sssd_before_1_9(config_base_legacy_client):
      using SSSD.
      """
      description = ('Instructions for configuring a system with an old version '
@@ -944,7 +921,7 @@ index 7439f584aaa092590ec5ac4ebba408419d337cbe..950c2fe4c40b87aa0eeac52880dc6ce9
                     'instructions is targeted for linux systems that do not '
                     'include the authconfig utility.')
  
-@@ -180,7 +180,7 @@ class config_redhat_nss_pam_ldapd(config_base_legacy_client):
+@@ -182,7 +182,7 @@ class config_redhat_nss_pam_ldapd(config_base_legacy_client):
      using nss-pam-ldapd.
      """
      description = ('Instructions for configuring a system with nss-pam-ldapd '
@@ -953,7 +930,7 @@ index 7439f584aaa092590ec5ac4ebba408419d337cbe..950c2fe4c40b87aa0eeac52880dc6ce9
                     'for platforms that include the authconfig utility, which '
                     'are all Red Hat based platforms.')
  
-@@ -348,7 +348,7 @@ class config_redhat_nss_ldap(config_base_legacy_client):
+@@ -350,7 +350,7 @@ class config_redhat_nss_ldap(config_base_legacy_client):
      using nss-ldap.
      """
      description = ('Instructions for configuring a system with nss-ldap '
@@ -963,10 +940,10 @@ index 7439f584aaa092590ec5ac4ebba408419d337cbe..950c2fe4c40b87aa0eeac52880dc6ce9
                     'are all Red Hat based platforms.')
  
 diff --git a/ipaserver/install/dns.py b/ipaserver/install/dns.py
-index 0046b78066cbb8e4f43e04af86da74118a5aa8c6..8446b192da287a903001bff7c5022b8ccf5dfcde 100644
+index e14b353e9cb655a6e7ef228d47dfc7a1badd7286..1cd851625f225538856b9b627b3d8190ccfa47dc 100644
 --- a/ipaserver/install/dns.py
 +++ b/ipaserver/install/dns.py
-@@ -147,7 +147,7 @@ def install_check(standalone, api, replica, options, hostname):
+@@ -149,7 +149,7 @@ def install_check(standalone, api, replica, options, hostname):
  
      if standalone:
          print("==============================================================================")
@@ -976,10 +953,10 @@ index 0046b78066cbb8e4f43e04af86da74118a5aa8c6..8446b192da287a903001bff7c5022b8c
          print("This includes:")
          print("  * Configure DNS (bind)")
 diff --git a/ipaserver/install/ipa_kra_install.py b/ipaserver/install/ipa_kra_install.py
-index 3a639ac20f101293edd7449f8846a451469e2297..436d44f5d3ee6f5317585319903435d4941d3059 100644
+index 07e11ea69ded8832015dd69ea43ff338c5f9df95..76492c1dd9bf02d3e80ec5876214441d697e9765 100644
 --- a/ipaserver/install/ipa_kra_install.py
 +++ b/ipaserver/install/ipa_kra_install.py
-@@ -87,7 +87,7 @@ class KRAInstall(admintool.AdminTool):
+@@ -90,7 +90,7 @@ class KRAInstall(admintool.AdminTool):
          if options.uninstall:
              sys.exit(
                  'ERROR: Standalone KRA uninstallation was removed in '
@@ -988,7 +965,7 @@ index 3a639ac20f101293edd7449f8846a451469e2297..436d44f5d3ee6f5317585319903435d4
                  'issues.')
          else:
              return KRAInstaller
-@@ -98,7 +98,7 @@ class KRAInstaller(KRAInstall):
+@@ -101,7 +101,7 @@ class KRAInstaller(KRAInstall):
  
      INSTALLER_START_MESSAGE = '''
          ===================================================================
@@ -998,10 +975,10 @@ index 3a639ac20f101293edd7449f8846a451469e2297..436d44f5d3ee6f5317585319903435d4
      '''
  
 diff --git a/ipaserver/install/server/install.py b/ipaserver/install/server/install.py
-index dcdd9aabb746c4973b3f73934d94225503728f0b..66c982058b7a7deecc25d17873d94d6be8d03b19 100644
+index e96ae97c74ee1598683d1ef3f2570e8de93c9943..b5290817e4b0f849ef77353d33bc6753a7c8b42d 100644
 --- a/ipaserver/install/server/install.py
 +++ b/ipaserver/install/server/install.py
-@@ -373,7 +373,7 @@ def install_check(installer):
+@@ -377,7 +377,7 @@ def install_check(installer):
  
      print("======================================="
            "=======================================")
@@ -1011,10 +988,10 @@ index dcdd9aabb746c4973b3f73934d94225503728f0b..66c982058b7a7deecc25d17873d94d6b
      print("This includes:")
      if setup_ca:
 diff --git a/ipaserver/install/server/replicainstall.py b/ipaserver/install/server/replicainstall.py
-index 8a659a0fc2675df0a8fba1d3d7d8a629b376c93e..9a0432bc45dbb6e3a767a93913e44c4baedbfa8a 100644
+index 33f3ae9e616b34a3ab0ff8e4257552855e817e7c..356d17cf9a2d507e98952ae0477e473562a356e2 100644
 --- a/ipaserver/install/server/replicainstall.py
 +++ b/ipaserver/install/server/replicainstall.py
-@@ -615,7 +615,7 @@ def check_domain_level_is_supported(current):
+@@ -616,7 +616,7 @@ def check_domain_level_is_supported(current):
      above_upper_bound = current > constants.MAX_DOMAIN_LEVEL
  
      if under_lower_bound or above_upper_bound:
@@ -1024,7 +1001,7 @@ index 8a659a0fc2675df0a8fba1d3d7d8a629b376c93e..9a0432bc45dbb6e3a767a93913e44c4b
                     "this domain. The Domain Level needs to be "
                     "raised before installing a replica with "
 diff --git a/ipaserver/plugins/sudorule.py b/ipaserver/plugins/sudorule.py
-index 28c3f21f113fd14160abd518663f2d582f8653fd..f70943576d861ce7b3a8bc4c29e9ded86b098e81 100644
+index 6037938330f13a30d0ccfbedcaac59c567bda0d6..b8a0c82d394edb8744de34394895b86fae2c321f 100644
 --- a/ipaserver/plugins/sudorule.py
 +++ b/ipaserver/plugins/sudorule.py
 @@ -47,7 +47,7 @@ give certain users (or groups of users) the ability to run some (or all)
@@ -1046,5 +1023,5 @@ index 28c3f21f113fd14160abd518663f2d582f8653fd..f70943576d861ce7b3a8bc4c29e9ded8
  """) + _("""
  To enable the binddn run the following command to set the password:
 -- 
-2.17.1
+2.14.4
 
