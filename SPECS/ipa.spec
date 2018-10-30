@@ -1,3 +1,11 @@
+# 389-ds-base 1.4 no longer supports i686 platform, build only client
+# packages, https://bugzilla.redhat.com/show_bug.cgi?id=1544386
+%if 0%{?fedora} >= 28 || 0%{?rhel} > 7
+%ifarch %{ix86}
+%{!?ONLY_CLIENT:%global ONLY_CLIENT 1}
+%endif
+%endif
+
 # Define ONLY_CLIENT to only make the ipa-client and ipa-python
 # subpackages
 %{!?ONLY_CLIENT:%global ONLY_CLIENT 0}
@@ -40,8 +48,9 @@
 %global samba_version 4.7.0
 # 0.7.16: https://github.com/drkjam/netaddr/issues/71
 %global python_netaddr_version 0.7.5-9
-%global selinux_policy_version 3.13.1-70
+%global selinux_policy_version 3.13.1-224
 %global slapi_nis_version 0.56.0-4
+%global python2_ldap_version 2.4.15
 %else
 # 1.15.1-7: certauth (http://krbdev.mit.edu/rt/Ticket/Display.html?id=8561)
 %global krb5_version 1.15.1-7
@@ -51,6 +60,18 @@
 %global python_netaddr_version 0.7.16
 %global selinux_policy_version 3.13.1-158.4
 %global slapi_nis_version 0.56.1
+
+# Use python3-pyldap to be compatible with old python3-pyldap 2.x and new
+# python3-ldap 3.0. The python3-ldap package also provides python3-pyldap.
+%if 0%{?fedora} >= 28
+# https://pagure.io/freeipa/issue/7257 DNSSEC daemons on Python 3
+%global python2_ldap_version 3.0.0-0.4.b4
+%global python3_ldap_version 3.0.0-0.4.b4
+%else
+%global python2_ldap_version 2.4.15
+%global python3_ldap_version 2.4.35.1-2
+%endif
+
 %endif
 
 %define krb5_base_version %(LC_ALL=C rpm -q --qf '%%{VERSION}' krb5-devel | grep -Eo '^[^.]+\.[^.]+')
@@ -63,7 +84,7 @@
 
 # Work-around fact that RPM SPEC parser does not accept
 # "Version: @VERSION@" in freeipa.spec.in used for Autoconf string replacement
-%define IPA_VERSION 4.5.4
+%define IPA_VERSION 4.6.4
 %define AT_SIGN @
 # redefine IPA_VERSION only if its value matches the Autoconf placeholder
 %if "%{IPA_VERSION}" == "%{AT_SIGN}VERSION%{AT_SIGN}"
@@ -72,7 +93,7 @@
 
 Name:           ipa
 Version:        %{IPA_VERSION}
-Release:        10%{?dist}.4.4
+Release:        10%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
@@ -80,97 +101,64 @@ License:        GPLv3+
 URL:            http://www.freeipa.org/
 Source0:        https://releases.pagure.org/freeipa/freeipa-%{version}.tar.gz
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#Source1:        header-logo.png
-#Source2:        login-screen-background.jpg
-#Source3:        login-screen-logo.png
-#Source4:        product-name.png
+Source1:        header-logo.png
+Source2:        login-screen-background.jpg
+Source3:        login-screen-logo.png
+Source4:        product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
 # RHEL spec file only: START
-Patch0001:      0001-ds-ignore-time-skew-during-initial-replication-step.patch
-Patch0002:      0002-ipa-replica-manage-implicitly-ignore-initial-time-sk.patch
-Patch0003:      0003-Checks-if-replica-s4u2proxy.ldif-should-be-applied.patch
-Patch0004:      0004-ldap-limit-the-retro-changelog-to-dns-subtree.patch
-Patch0005:      0005-Fix-ipa-replica-conncheck-when-called-with-principal.patch
-Patch0006:      0006-Include-the-CA-basic-constraint-in-CSRs-when-renewin.patch
-Patch0007:	0007-ipa-extdom-extop-refactor-nsswitch-operations.patch
-Patch0008:	0008-Add-the-sub-operation-for-fqdn-index-config.patch
-Patch0009:	0009-Add-indexing-to-improve-host-find-performance.patch
-Patch0010:	0010-ipa-getkeytab-man-page-add-more-details-about-the-r-.patch
-Patch0011:	0011-Don-t-allow-OTP-or-RADIUS-in-FIPS-mode.patch
-Patch0012:	0012-Fix-cert-find-for-CA-less-installations.patch
-Patch0013:	0013-Fix-ipa-restore-python2.patch
-Patch0014:	0014-Backup-ipa-custodia-conf-and-keys.patch
-Patch0015:	0015-adtrust-filter-out-subdomains-when-defining-our-topo.patch
-Patch0016:	0016-Fix-ca-less-IPA-install-on-fips-mode.patch
-Patch0017:	0017-trust-detect-and-error-out-when-non-AD-trust-with-IP.patch
-Patch0018:	0018-ipaserver-plugins-trust.py-fix-some-indenting-issues.patch
-Patch0019:	0019-ipaserver-plugins-trust.py-pep8-compliance.patch
-Patch0020:	0020-Don-t-use-admin-cert-during-KRA-installation.patch
-Patch0021:	0021-389-ds-base-crashed-as-part-of-ipa-server-intall-in-.patch
-Patch0022:	0022-Prevent-set_directive-from-clobbering-other-keys.patch
-Patch0023:	0023-pep8-reduce-line-lengths-in-CAInstance.__enable_crl_.patch
-Patch0024:	0024-installutils-refactor-set_directive.patch
-Patch0025:	0025-Add-tests-for-installutils.set_directive.patch
-Patch0026:	0026-Add-safe-DirectiveSetter-context-manager.patch
-Patch0027:	0027-Old-pylint-doesn-t-support-bad-python3-option.patch
-Patch0028:	0028-WebUI-make-keytab-tables-on-service-and-host-pages-w.patch
-Patch0029:	0029-Idviews-fix-objectclass-violation-on-idview-add.patch
-Patch0030:	0030-Fixing-the-cert-request-comparing-whole-email-addres.patch
-Patch0031:	0031-Add-force-join-into-ipa-replica-install-manpage.patch
-Patch0032:	0032-Changed-ownership-of-ldiffile-to-DS_USER.patch
-Patch0033:	0033-Checks-if-Dir-Server-is-installed-and-running-before.patch
-Patch0034:	0034-WebUI-Add-positive-number-validator.patch
-Patch0035:	0035-WebUI-change-validator-of-page-size-settings.patch
-Patch0036:	0036-WebUI-fix-jslint-error.patch
-Patch0037:	0037-ipa-advise-for-smartcards-updated.patch 
-Patch0038:	0038-Add-a-notice-to-restart-ipa-services-after-certs-are.patch
-Patch0039:	0039-Fix-OTP-validation-in-FIPS-mode.patch
-Patch0040:	0040-Increase-the-default-token-key-size.patch
-Patch0041:	0041-Revert-Don-t-allow-OTP-or-RADIUS-in-FIPS-mode.patch
-Patch0042:	0042-Log-errors-from-NSS-during-FIPS-OTP-key-import.patch
-Patch0043:	0043-ipa-replica-install-make-sure-that-certmonger-picks-.patch
-Patch0044:	0044-replica-install-pass-ip-address-to-client-install.patch
-Patch0045:	0045-Add-nsds5ReplicaReleaseTimeout-to-replica-config.patch
-Patch0046:	0046-Fix-upgrade-update_replica_config-in-single-master-m.patch
-Patch0047:	0047-Use-single-Custodia-instance-in-installers.patch
-Patch0048:	0048-Don-t-try-to-backup-CS.cfg-during-upgrade-if-CA-is-n.patch
-Patch0049:	0049-Use-one-Custodia-peer-to-retrieve-all-secrets.patch
-Patch0050:	0050-Fix-elements-not-being-removed-in-otpd_queue_pop_msg.patch
-Patch0051:	0051-Tune-DS-replication-settings.patch
-Patch0052:	0052-In-IPA-4.4-when-updating-userpassword-with-ldapmodif.patch
-Patch0053:	0053-Tests-add-integration-test-for-password-changes-by-d.patch
-Patch0054:	0054-Check-if-replication-agreement-exist-before-enable-d.patch
-Patch0055:	0055-Fix-ipa-restore-create-var-run-ipa-files.patch
-Patch0056:	0056-Sort-and-shuffle-SRV-record-by-priority-and-weight.patch
-Patch0057:	0057-Always-set-ca_host-when-installing-replica.patch
-Patch0058:	0058-Improve-and-fix-timeout-bug-in-wait_for_entry.patch
-Patch0059:	0059-Use-common-replication-wait-timeout-of-5min.patch
-Patch0060:	0060-Fix-replication-races-in-Dogtag-admin-code.patch
-Patch0061:	0061-Increase-WSGI-process-count-to-5-on-64bit.patch
-Patch0062:	0062-Use-4-WSGI-workers-on-64bit-systems.patch
-Patch0063:	0063-Catch-ACIError-instead-of-invalid-credentials.patch
-Patch0064:	0064-Query-for-server-role-IPA-master.patch
-Patch0065:	0065-Only-create-DNS-SRV-records-for-ready-server.patch
-Patch0066:	0066-Delay-enabling-services-until-end-of-installer.patch
-Patch0067:	0067-replicainstall-DS-SSL-replica-install-pick-right-cer.patch
-Patch0068:	0068-Fix-race-condition-in-get_locations_records.patch
-Patch0069:	0069-Auto-retry-failed-certmonger-requests.patch
-Patch0070:	0070-Wait-for-client-certificates.patch
-Patch0071:	0071-Fix-DNSSEC-install-regression.patch
-Patch0072:	0072-Handle-races-in-replica-config.patch
-Patch0073:	0073-Fix-KRA-replica-installation-from-CA-master.patch
-Patch0074:	0074-DS-replication-settings-fix-regression-with-3.3-mast.patch
-Patch0075:	0075-Do-not-set-ca_host-when-setup-ca-is-used.patch
-Patch0076:	0076-Clear-next-field-when-returnining-list-elements-in-q.patch
-Patch0077:	0077-Add-cmocka-unit-tests-for-ipa-otpd-queue-code.patch
-Patch0078:	0078-ipa-replica-install-fix-pkinit-setup.patch
+Patch0001:      0001-Use-replace-instead-of-add-to-set-new-default-ipaSEL.patch
+Patch0002:      0002-Sort-and-shuffle-SRV-record-by-priority-and-weight.patch
+Patch0003:      0003-Increase-WSGI-process-count-to-5-on-64bit.patch
+Patch0004:      0004-Always-set-ca_host-when-installing-replica.patch
+Patch0005:      0005-ipaserver-config-plugin-Increase-search-records-mini.patch
+Patch0006:      0006-Improve-and-fix-timeout-bug-in-wait_for_entry.patch
+Patch0007:      0007-Use-common-replication-wait-timeout-of-5min.patch
+Patch0008:      0008-Fix-replication-races-in-Dogtag-admin-code.patch
+Patch0009:      0009-Allow-anonymous-access-to-ParentID-attribute.patch
+Patch0010:      0010-Use-4-WSGI-workers-on-64bit-systems.patch
+Patch0011:      0011-Query-for-server-role-IPA-master.patch
+Patch0012:      0012-Only-create-DNS-SRV-records-for-ready-server.patch
+Patch0013:      0013-Delay-enabling-services-until-end-of-installer.patch
+Patch0014:      0014-ipa-client-uninstall-clean-the-state-store-when-rest.patch
+Patch0015:      0015-Fix-CA-topology-warning.patch
+Patch0016:      0016-replicainstall-DS-SSL-replica-install-pick-right-cer.patch
+Patch0017:      0017-Fix-race-condition-in-get_locations_records.patch
+Patch0018:      0018-Tune-DS-replication-settings.patch
+Patch0019:      0019-Fix-DNSSEC-install-regression.patch
+Patch0020:      0020-Handle-races-in-replica-config.patch
+Patch0021:      0021-Fix-regression-Handle-unicode-where-str-is-expected.patch
+Patch0022:	0022-In-IPA-4.4-when-updating-userpassword-with-ldapmodif.patch
+Patch0023:	0023-Move-fips_enabled-to-a-common-library-to-share-acros.patch
+Patch0024:	0024-ipasam-do-not-use-RC4-in-FIPS-mode.patch
+Patch0025:	0025-Re-open-the-ldif-file-to-prevent-error-message.patch
+Patch0026:      0026-Catch-ACIError-instead-of-invalid-credentials.patch
+Patch0027:      0027-Auto-retry-failed-certmonger-requests.patch
+Patch0028:      0028-Wait-for-client-certificates.patch
+Patch0029:      0029-Fix-KRA-replica-installation-from-CA-master.patch
+Patch0030:      0030-ipaserver-plugins-cert.py-Added-reason-to-raise-of-e.patch
+Patch0031:      0031-ipa-commands-print-IPA-is-not-configured-when-ipa-is.patch
+Patch0032:      0032-DS-replication-settings-fix-regression-with-3.3-mast.patch
+Patch0033:      0033-Disable-message-about-log-in-ipa-backup-if-IPA-is-no.patch
+Patch0034:      0034-uninstall-v-remove-Tracebacks.patch
+Patch0035:      0035-Do-not-set-ca_host-when-setup-ca-is-used.patch
+Patch0036:      0036-Fix-ipa-replica-install-when-key-not-protected-by-PI.patch
+Patch0037:      0037-Clear-next-field-when-returnining-list-elements-in-q.patch
+Patch0038:      0038-Add-cmocka-unit-tests-for-ipa-otpd-queue-code.patch
+Patch0039:      0039-ipa-server-install-do-not-perform-forwarder-validati.patch
+Patch0040:	0040-ipa-replica-install-fix-pkinit-setup.patch
+Patch0041:	0041-ipa-replica-install-properly-use-the-file-store.patch
+Patch0042:	0042-Ensure-that-public-cert-and-CA-bundle-are-readable.patch
+Patch0043:	0043-Always-make-ipa.p11-kit-world-readable.patch
+Patch0044:	0044-Make-etc-httpd-alias-world-readable-executable.patch
+Patch0045:	0045-Fix-permission-of-public-files-in-upgrader.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1002:      1002-Package-copy-schema-to-ca.py.patch
 Patch1003:      1003-Revert-Increased-mod_wsgi-socket-timeout.patch
 Patch1004:      1004-Remove-csrgen.patch
-Patch1005:      ipa-centos-branding.patch
+Patch1005:      1005-Removing-filesystem-encoding-check.patch
 # RHEL spec file only: END
 
 BuildRequires: libtool, automake, autoconf
@@ -238,7 +226,7 @@ BuildRequires:  python-lesscpy
 # Build dependencies for makeapi/makeaci
 # makeapi/makeaci is using Python 2 only for now
 #
-BuildRequires:  python-ldap
+BuildRequires:  python-ldap >= %{python2_ldap_version}
 BuildRequires:  python-nss
 BuildRequires:  python-netaddr
 BuildRequires:  python-pyasn1
@@ -261,7 +249,7 @@ BuildRequires:  python3-wheel
 %endif # with_wheels
 
 #
-# Build dependencies for lint
+# Build dependencies for lint and fastcheck
 #
 %if 0%{?with_lint}
 BuildRequires:  samba-python
@@ -269,6 +257,7 @@ BuildRequires:  samba-python
 BuildRequires:  python2-cryptography >= 1.4
 # Bump because of #1457942 certauth: use canonical principal for lookups
 BuildRequires:  python-gssapi >= 1.2.0-3
+BuildRequires: softhsm
 BuildRequires:  pylint >= 1.6
 # workaround for https://bugzilla.redhat.com/show_bug.cgi?id=1096506
 BuildRequires:  python2-polib
@@ -281,7 +270,7 @@ BuildRequires:  python-dns >= 1.12.0-3
 BuildRequires:  jsl
 BuildRequires:  python-yubico
 # pki Python package
-BuildRequires:  pki-base-python2
+BuildRequires:  pki-base-python2 >= 10.5.1-2
 BuildRequires:  python-pytest-multihost
 BuildRequires:  python-pytest-sourceorder
 BuildRequires:  python-jwcrypto
@@ -308,6 +297,7 @@ BuildRequires:  python-augeas >= 0.5
 BuildRequires:  python3-cryptography >= 1.4
 BuildRequires:  python3-gssapi >= 1.2.0
 BuildRequires:  python3-pylint >= 1.6
+BuildRequires:  python3-pycodestyle
 # workaround for https://bugzilla.redhat.com/show_bug.cgi?id=1096506
 BuildRequires:  python3-polib
 BuildRequires:  python3-libipa_hbac
@@ -319,7 +309,7 @@ BuildRequires:  python3-qrcode-core >= 5.0.0
 BuildRequires:  python3-dns >= 1.12.0-3
 BuildRequires:  python3-yubico
 # pki Python package
-BuildRequires:  pki-base-python3
+BuildRequires:  pki-base-python3 >= 10.5.1-2
 BuildRequires:  python3-pytest-multihost
 BuildRequires:  python3-pytest-sourceorder
 BuildRequires:  python3-jwcrypto
@@ -339,6 +329,7 @@ BuildRequires:  python3-systemd
 # RHEL spec file only: DELETED: Remove csrgen
 # python-augeas >= 0.5 supports replace method
 BuildRequires:  python3-augeas >= 0.5
+BuildRequires:  python3-ldap >= %{python3_ldap_version}
 %endif # with_python3
 %endif # with_lint
 
@@ -368,7 +359,11 @@ Requires: %{name}-server-common = %{version}-%{release}
 Requires: %{name}-client = %{version}-%{release}
 Requires: %{name}-common = %{version}-%{release}
 Requires: python2-ipaserver = %{version}-%{release}
-Requires: 389-ds-base >= 1.3.5.14
+Requires: python-ldap >= %{python2_ldap_version}
+# 1.3.7.9-1: https://bugzilla.redhat.com/show_bug.cgi?id=1459946
+#            https://bugzilla.redhat.com/show_bug.cgi?id=1511462
+#            https://bugzilla.redhat.com/show_bug.cgi?id=1514033
+Requires: 389-ds-base >= 1.3.7.9-1
 Requires: openldap-clients > 2.4.35-4
 Requires: nss >= 3.14.3-12.0
 Requires: nss-tools >= 3.14.3-12.0
@@ -378,16 +373,15 @@ Requires: krb5-pkinit-openssl >= %{krb5_version}
 Requires: cyrus-sasl-gssapi%{?_isa}
 Requires: ntp
 Requires: httpd >= 2.4.6-31
+Requires: python-gssapi >= 1.2.0-3
+Requires: systemd-python
 Requires: mod_wsgi
 Requires: mod_auth_gssapi >= 1.5.0
-# 1.0.14-2: https://bugzilla.redhat.com/show_bug.cgi?id=1347298
-Requires: mod_nss >= 1.0.14-2
+# 1.0.14-7: https://pagure.io/mod_nss/issue/45
+Requires: mod_nss >= 1.0.14-7
 Requires: mod_session
 # 0.9.9: https://github.com/adelton/mod_lookup_identity/pull/3
 Requires: mod_lookup_identity >= 0.9.9
-Requires: python-ldap >= 2.4.15
-# Bump because of #1457942 certauth: use canonical principal for lookups
-Requires: python-gssapi >= 1.2.0-3
 Requires: acl
 Requires: systemd-units >= 38
 Requires(pre): shadow-utils
@@ -398,20 +392,22 @@ Requires(post): selinux-policy-base >= %{selinux_policy_version}
 Requires: slapi-nis >= %{slapi_nis_version}
 # Required because of: https://bugzilla.redhat.com/show_bug.cgi?id=1475238
 # related pki-core update: https://bugzilla.redhat.com/show_bug.cgi?id=1305993
-Requires: pki-ca >= 10.4.0-1
-Requires: pki-kra >= 10.4.0-1
+Requires: pki-ca >= 10.5.1-2
+Requires: pki-kra >= 10.5.1-2
 Requires(preun): python systemd-units
 Requires(postun): python systemd-units
 Requires: policycoreutils >= 2.1.14-37
 Requires: tar
-Requires(pre): certmonger >= 0.78
-Requires(pre): 389-ds-base >= 1.3.5.14
+Requires(pre): certmonger >= 0.78.4-10
+# 1.3.7.9-1: https://bugzilla.redhat.com/show_bug.cgi?id=1459946
+#            https://bugzilla.redhat.com/show_bug.cgi?id=1511462
+#            https://bugzilla.redhat.com/show_bug.cgi?id=1514033
+Requires(pre): 389-ds-base >= 1.3.7.9-1
 Requires: fontawesome-fonts
 Requires: open-sans-fonts
 Requires: openssl >= 1:1.0.1e-42
 Requires: softhsm >= 2.0.0rc1-1
 Requires: p11-kit
-Requires: systemd-python
 Requires: %{etc_systemd_dir}
 Requires: gzip
 Requires: oddjob
@@ -463,7 +459,7 @@ Requires: %{name}-server-common = %{version}-%{release}
 Requires: %{name}-common = %{version}-%{release}
 Requires: python2-ipaclient = %{version}-%{release}
 Requires: python-custodia >= 0.3.0-4
-Requires: python-ldap >= 2.4.15
+Requires: python-ldap >= %{python2_ldap_version}
 Requires: python-lxml
 # Bump because of #1457942 certauth: use canonical principal for lookups
 Requires: python-gssapi >= 1.2.0-3
@@ -473,7 +469,7 @@ Requires: dbus-python
 Requires: python-dns >= 1.12.0-3
 Requires: python-kdcproxy >= 0.3
 Requires: rpm-libs
-Requires: pki-base-python2
+Requires: pki-base-python2 >= 10.5.1-2
 # python-augeas >= 0.5 supports replace method
 Requires: python-augeas >= 0.5
 
@@ -497,7 +493,7 @@ Requires: %{name}-server-common = %{version}-%{release}
 Requires: %{name}-common = %{version}-%{release}
 Requires: python3-ipaclient = %{version}-%{release}
 Requires: python3-custodia >= 0.3.0-4
-Requires: python3-pyldap >= 2.4.15
+Requires(pre): python3-ldap >= %{python3_ldap_version}
 Requires: python3-lxml
 Requires: python3-gssapi >= 1.2.0
 Requires: python3-sssdconfig
@@ -508,7 +504,7 @@ Requires: python3-kdcproxy >= 0.3
 # python3-augeas >= 0.5 supports replace method
 Requires: python3-augeas >= 0.5
 Requires: rpm-libs
-Requires: pki-base-python3
+Requires: pki-base-python3 >= 10.5.1-2
 
 %description -n python3-ipaserver
 IPA is an integrated solution to provide centrally managed Identity (users,
@@ -576,6 +572,7 @@ Requires: %{name}-common = %{version}-%{release}
 Requires: samba-python
 Requires: samba >= %{samba_version}
 Requires: samba-winbind
+Requires(post): python
 Requires: libsss_idmap
 Requires: python-libsss_nss_idmap
 Requires: python-sss
@@ -584,7 +581,6 @@ Requires: python-sss
 # IPA AD trusts cannot be used at the same time with the locator plugin
 # since Winbindd will be configured in a different mode
 Requires(post): %{_sbindir}/update-alternatives
-Requires(post): python
 Requires(postun): %{_sbindir}/update-alternatives
 Requires(preun): %{_sbindir}/update-alternatives
 
@@ -605,8 +601,9 @@ Summary: IPA authentication for use on clients
 Group: System Environment/Base
 Requires: %{name}-client-common = %{version}-%{release}
 Requires: %{name}-common = %{version}-%{release}
+Requires: python-gssapi >= 1.2.0-3
 Requires: python2-ipaclient = %{version}-%{release}
-Requires: python-ldap
+Requires: python-ldap >= %{python2_ldap_version}
 Requires: cyrus-sasl-gssapi%{?_isa}
 Requires: ntp
 Requires: krb5-workstation >= %{krb5_version}
@@ -618,12 +615,10 @@ Requires: libcurl >= 7.21.7-2
 Requires: xmlrpc-c >= 1.27.4
 Requires: sssd >= 1.14.0
 Requires: python-sssdconfig
-Requires: certmonger >= 0.78
+Requires: certmonger >= 0.78.4-10
 Requires: nss-tools
 Requires: bind-utils
 Requires: oddjob-mkhomedir
-# Bump because of #1457942 certauth: use canonical principal for lookups
-Requires: python-gssapi >= 1.2.0-3
 Requires: libsss_autofs
 Requires: autofs
 Requires: libnfsidmap
@@ -764,7 +759,6 @@ Requires: %{name}-common = %{version}-%{release}
 Requires: python-gssapi >= 1.2.0-3
 Requires: gnupg
 Requires: keyutils
-Requires: pyOpenSSL
 Requires: python >= 2.7.5-24
 Requires: python-nss >= 0.16
 Requires: python2-cryptography >= 1.4
@@ -781,7 +775,7 @@ Requires: python-setuptools
 Requires: python-six
 Requires: python-jwcrypto
 Requires: python-cffi
-Requires: python-ldap >= 2.4.15
+Requires: python-ldap >= %{python2_ldap_version}
 Requires: python-requests
 Requires: python-dns >= 1.12.0-3
 Requires: python-enum34
@@ -814,7 +808,6 @@ Requires: %{name}-common = %{version}-%{release}
 Requires: python3-gssapi >= 1.2.0
 Requires: gnupg
 Requires: keyutils
-Requires: python3-pyOpenSSL
 Requires: python3-nss >= 0.16
 Requires: python3-cryptography >= 1.4
 Requires: python3-netaddr >= %{python_netaddr_version}
@@ -830,7 +823,7 @@ Requires: python3-setuptools
 Requires: python3-six
 Requires: python3-jwcrypto
 Requires: python3-cffi
-Requires: python3-pyldap >= 2.4.15
+Requires(pre): python3-ldap >= %{python3_ldap_version}
 Requires: python3-requests
 Requires: python3-dns >= 1.12.0-3
 Requires: python3-netifaces >= 0.10.4
@@ -971,10 +964,10 @@ cp -r %{_builddir}/freeipa-%{version} %{_builddir}/freeipa-%{version}-python3
 %endif # with_python3
 
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#cp %SOURCE1 install/ui/images/header-logo.png
-#cp %SOURCE2 install/ui/images/login-screen-background.jpg
-#cp %SOURCE3 install/ui/images/login-screen-logo.png
-#cp %SOURCE4 install/ui/images/product-name.png
+cp %SOURCE1 install/ui/images/header-logo.png
+cp %SOURCE2 install/ui/images/login-screen-background.jpg
+cp %SOURCE3 install/ui/images/login-screen-logo.png
+cp %SOURCE4 install/ui/images/product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 
 
@@ -1078,10 +1071,21 @@ mv %{buildroot}%{_bindir}/ipa-test-task %{buildroot}%{_bindir}/ipa-test-task-%{p
 ln -s %{_bindir}/ipa-run-tests-%{python2_version} %{buildroot}%{_bindir}/ipa-run-tests-2
 ln -s %{_bindir}/ipa-test-config-%{python2_version} %{buildroot}%{_bindir}/ipa-test-config-2
 ln -s %{_bindir}/ipa-test-task-%{python2_version} %{buildroot}%{_bindir}/ipa-test-task-2
-# test framework defaults to Python 2
+%endif # with_ipatests
+
+# Decide which Python (2 or 3) should be used as default for tests
+%if 0%{?with_ipatests}
+%if 0%{?with_python3}
+# Building with python3 => make it default for tests
+ln -s %{_bindir}/ipa-run-tests-%{python3_version} %{buildroot}%{_bindir}/ipa-run-tests
+ln -s %{_bindir}/ipa-test-config-%{python3_version} %{buildroot}%{_bindir}/ipa-test-config
+ln -s %{_bindir}/ipa-test-task-%{python3_version} %{buildroot}%{_bindir}/ipa-test-task
+%else
+# Building python2 only => make it default for tests
 ln -s %{_bindir}/ipa-run-tests-%{python2_version} %{buildroot}%{_bindir}/ipa-run-tests
 ln -s %{_bindir}/ipa-test-config-%{python2_version} %{buildroot}%{_bindir}/ipa-test-config
 ln -s %{_bindir}/ipa-test-task-%{python2_version} %{buildroot}%{_bindir}/ipa-test-task
+%endif # with_python3
 %endif # with_ipatests
 
 # remove files which are useful only for make uninstall
@@ -1118,9 +1122,7 @@ mkdir -p %{buildroot}%{_sysconfdir}/httpd/conf.d/
 /bin/touch %{buildroot}%{_sysconfdir}/httpd/conf.d/ipa-pki-proxy.conf
 /bin/touch %{buildroot}%{_sysconfdir}/httpd/conf.d/ipa-rewrite.conf
 /bin/touch %{buildroot}%{_usr}/share/ipa/html/ca.crt
-/bin/touch %{buildroot}%{_usr}/share/ipa/html/kerberosauth.xpi
 /bin/touch %{buildroot}%{_usr}/share/ipa/html/krb.con
-/bin/touch %{buildroot}%{_usr}/share/ipa/html/krb.js
 /bin/touch %{buildroot}%{_usr}/share/ipa/html/krb5.ini
 /bin/touch %{buildroot}%{_usr}/share/ipa/html/krbrealm.con
 
@@ -1157,23 +1159,20 @@ fi
 /bin/systemctl reload-or-try-restart dbus
 /bin/systemctl reload-or-try-restart oddjobd
 
+%tmpfiles_create ipa.conf
 
 %posttrans server
 # don't execute upgrade and restart of IPA when server is not installed
 python2 -c "import sys; from ipaserver.install import installutils; sys.exit(0 if installutils.is_ipa_configured() else 1);" > /dev/null 2>&1
 
 if [  $? -eq 0 ]; then
-    # This must be run in posttrans so that updates from previous
-    # execution that may no longer be shipped are not applied.
-    /usr/sbin/ipa-server-upgrade --quiet >/dev/null || :
-
     # Restart IPA processes. This must be also run in postrans so that plugins
     # and software is in consistent state
     # NOTE: systemd specific section
 
     /bin/systemctl is-enabled ipa.service >/dev/null 2>&1
     if [  $? -eq 0 ]; then
-        /bin/systemctl restart ipa.service >/dev/null 2>&1 || :
+        /bin/systemctl restart ipa.service >/dev/null
     fi
 fi
 # END
@@ -1349,6 +1348,7 @@ fi
 %{_libexecdir}/certmonger/ipa-server-guard
 %dir %{_libexecdir}/ipa
 %{_libexecdir}/ipa/ipa-custodia
+%{_libexecdir}/ipa/ipa-custodia-check
 %{_libexecdir}/ipa/ipa-dnskeysyncd
 %{_libexecdir}/ipa/ipa-dnskeysync-replica
 %{_libexecdir}/ipa/ipa-ods-exporter
@@ -1359,7 +1359,6 @@ fi
 %attr(0755,root,root) %{_libexecdir}/ipa/oddjob/org.freeipa.server.conncheck
 %config(noreplace) %{_sysconfdir}/dbus-1/system.d/org.freeipa.server.conf
 %config(noreplace) %{_sysconfdir}/oddjobd.conf.d/ipa-server.conf
-%config(noreplace) %{_sysconfdir}/krb5.conf.d/ipa-certauth
 %dir %{_libexecdir}/ipa/certmonger
 %attr(755,root,root) %{_libexecdir}/ipa/certmonger/*
 # NOTE: systemd specific section
@@ -1439,28 +1438,28 @@ fi
 %config(noreplace) %{_sysconfdir}/sysconfig/ipa-dnskeysyncd
 %config(noreplace) %{_sysconfdir}/sysconfig/ipa-ods-exporter
 %config(noreplace) %{_sysconfdir}/ipa/kdcproxy/kdcproxy.conf
+# NOTE: systemd specific section
+%{_tmpfilesdir}/ipa.conf
 %attr(644,root,root) %{_unitdir}/ipa-custodia.service
 %ghost %attr(644,root,root) %{etc_systemd_dir}/httpd.d/ipa.conf
 # END
 %dir %{_usr}/share/ipa
 %{_usr}/share/ipa/wsgi.py*
+%{_usr}/share/ipa/kdcproxy.wsgi
 # RHEL spec file only: START: Package copy-schema-to-ca.py
 %{_usr}/share/ipa/copy-schema-to-ca.py*
 # RHEL spec file only: END: Package copy-schema-to-ca.py
 %{_usr}/share/ipa/*.ldif
 %{_usr}/share/ipa/*.uldif
 %{_usr}/share/ipa/*.template
-%{_usr}/share/ipa/ipa.conf.tmpfiles
 %dir %{_usr}/share/ipa/advise
 %dir %{_usr}/share/ipa/advise/legacy
 %{_usr}/share/ipa/advise/legacy/*.template
 %dir %{_usr}/share/ipa/profiles
+%{_usr}/share/ipa/profiles/README
 %{_usr}/share/ipa/profiles/*.cfg
 %dir %{_usr}/share/ipa/html
-%{_usr}/share/ipa/html/ffconfig.js
-%{_usr}/share/ipa/html/ffconfig_page.js
 %{_usr}/share/ipa/html/ssbrowser.html
-%{_usr}/share/ipa/html/browserconfig.html
 %{_usr}/share/ipa/html/unauthorized.html
 %dir %{_usr}/share/ipa/migration
 %{_usr}/share/ipa/migration/error.html
@@ -1492,11 +1491,8 @@ fi
 %{_usr}/share/ipa/wsgi/plugins.py*
 %dir %{_sysconfdir}/ipa
 %dir %{_sysconfdir}/ipa/html
-%config(noreplace) %{_sysconfdir}/ipa/html/ffconfig.js
-%config(noreplace) %{_sysconfdir}/ipa/html/ffconfig_page.js
 %config(noreplace) %{_sysconfdir}/ipa/html/ssbrowser.html
 %config(noreplace) %{_sysconfdir}/ipa/html/unauthorized.html
-%config(noreplace) %{_sysconfdir}/ipa/html/browserconfig.html
 %ghost %attr(0644,root,apache) %config(noreplace) %{_sysconfdir}/httpd/conf.d/ipa-rewrite.conf
 %ghost %attr(0644,root,apache) %config(noreplace) %{_sysconfdir}/httpd/conf.d/ipa.conf
 %ghost %attr(0644,root,apache) %config(noreplace) %{_sysconfdir}/httpd/conf.d/ipa-kdc-proxy.conf
@@ -1507,9 +1503,7 @@ fi
 %{_usr}/share/ipa/ipa-rewrite.conf
 %{_usr}/share/ipa/ipa-pki-proxy.conf
 %ghost %attr(0644,root,apache) %config(noreplace) %{_usr}/share/ipa/html/ca.crt
-%ghost %attr(0644,root,apache) %{_usr}/share/ipa/html/kerberosauth.xpi
 %ghost %attr(0644,root,apache) %{_usr}/share/ipa/html/krb.con
-%ghost %attr(0644,root,apache) %{_usr}/share/ipa/html/krb.js
 %ghost %attr(0644,root,apache) %{_usr}/share/ipa/html/krb5.ini
 %ghost %attr(0644,root,apache) %{_usr}/share/ipa/html/krbrealm.con
 %dir %{_usr}/share/ipa/updates/
@@ -1517,7 +1511,7 @@ fi
 %dir %{_localstatedir}/lib/ipa
 %attr(700,root,root) %dir %{_localstatedir}/lib/ipa/backup
 %attr(700,root,root) %dir %{_localstatedir}/lib/ipa/gssproxy
-%attr(700,root,root) %dir %{_localstatedir}/lib/ipa/sysrestore
+%attr(711,root,root) %dir %{_localstatedir}/lib/ipa/sysrestore
 %attr(700,root,root) %dir %{_localstatedir}/lib/ipa/sysupgrade
 %attr(755,root,root) %dir %{_localstatedir}/lib/ipa/pki-ca
 %ghost %{_localstatedir}/lib/ipa/pki-ca/publish
@@ -1626,9 +1620,14 @@ fi
 %ghost %attr(0644,root,apache) %config(noreplace) %{_sysconfdir}/ipa/default.conf
 %ghost %attr(0644,root,apache) %config(noreplace) %{_sysconfdir}/ipa/ca.crt
 %dir %attr(0755,root,root) %{_sysconfdir}/ipa/nssdb
+# old dbm format
 %ghost %config(noreplace) %{_sysconfdir}/ipa/nssdb/cert8.db
 %ghost %config(noreplace) %{_sysconfdir}/ipa/nssdb/key3.db
 %ghost %config(noreplace) %{_sysconfdir}/ipa/nssdb/secmod.db
+# new sql format
+%ghost %config(noreplace) %{_sysconfdir}/ipa/nssdb/cert9.db
+%ghost %config(noreplace) %{_sysconfdir}/ipa/nssdb/key4.db
+%ghost %config(noreplace) %{_sysconfdir}/ipa/nssdb/pkcs11.txt
 %ghost %config(noreplace) %{_sysconfdir}/ipa/nssdb/pwdfile.txt
 %ghost %config(noreplace) %{_sysconfdir}/pki/ca-trust/source/ipa.p11-kit
 %dir %{_localstatedir}/lib/ipa-client
@@ -1660,6 +1659,7 @@ fi
 %{python_sitelib}/ipapython-*.egg-info
 %{python_sitelib}/ipalib-*.egg-info
 %{python_sitelib}/ipaplatform-*.egg-info
+%{python_sitelib}/ipaplatform-*-nspkg.pth
 
 
 %files common -f %{gettext_domain}.lang
@@ -1681,6 +1681,7 @@ fi
 %{python3_sitelib}/ipapython-*.egg-info
 %{python3_sitelib}/ipalib-*.egg-info
 %{python3_sitelib}/ipaplatform-*.egg-info
+%{python3_sitelib}/ipaplatform-*-nspkg.pth
 
 %endif # with_python3
 
@@ -1727,83 +1728,170 @@ fi
 
 
 %changelog
-* Tue Sep 25 2018 CentOS Sources <bugs@centos.org> - 4.5.4-10.el7.centos.4.4
-- Roll in CentOS Branding
+* Tue Sep 18 2018 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.4-10.el7
+- Resolves: 1630361 PKINIT fails in FIPS mode
+  - Ensure that public cert and CA bundle are readable
+  - Always make ipa.p11-kit world-readable
+  - Make /etc/httpd/alias world readable & executable
+  - Fix permission of public files in upgrader
 
-* Fri Sep 7 2018 Florence Blanc-Renaud <frenaud@redhat.com> - 4.5.4-10.el7_5.4.4
-- Resolves: #1626379 PKINIT configuration did not succeed message is received during Replica-install
+* Mon Sep 10 2018 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.4-9.el7
+- Resolves: #1624755 Re-installing replica on the same system displays 'WARNING: cannot check if port 443 is already configured'
+  - ipa-replica-install: properly use the file store
+- Resolves: #1623486 PKINIT configuration did not succeed message is received during Replica-install
   - ipa-replica-install: fix pkinit setup
+- Related: #1624289 AVC denials noticed during test execution for SUB-CA test-suite in FIPS mode
+  - Update minimum selinux-policy to 3.13.1-224
 
-* Mon Sep 3 2018 Florence Blanc-Renaud <frenaud@redhat.com> - 4.5.4-10.el7.4.3
-- Resolves: #1624811 ipa-otpd: fix potential double-free and infinite loop in queue code
+* Tue Sep 04 2018 Tibor Dudlák <tdudlak@redhat.com> - 4.6.4-8.el7
+- Resolves #1508498 Authn/TOTP defined users periodically prompt for just password credentials to access resources
   - Clear next field when returnining list elements in queue.c
   - Add cmocka unit tests for ipa otpd queue code
+- Resolves #1622168 ipa-otpd: fix potential double-free and infinite loop in queue code
+  - Clear next field when returnining list elements in queue.c
+  - Add cmocka unit tests for ipa otpd queue code
+- Resolves #1603444 ipa-server-install script is failing when using the "--no-dnssec-validation" parameter combined with the "--forwarder"
+  - ipa-server-install: do not perform forwarder validation with --no-dnssec-validation
 
-* Thu Aug 30 2018 Florence Blanc-Renaud <frenaud@redhat.com> - 4.5.4-10.el7.4.2
-- Resolves: #1623673 SRV lookup doesn't correctly sort results
-  - Sort and shuffle SRV record by priority and weight
-- Resolves: #1623679 Installation of replica against a specific master
-  - Always set ca_host when installing replica
+* Wed Aug 29 2018 Tibor Dudlák <tdudlak@redhat.com> - 4.6.4-7.el7
+- Resolves: #1609882 ipaserver/plugins/cert.py: Add reason to raise of errors.NotFound
+  - ipaserver/plugins/cert.py: Added reason to raise of errors.NotFound
+- Resolves: #1598662 Replica installation fails with connection refused error 
+  - Do not set ca_host when --setup-ca is used
+- Resolves: #1577108 Improve Custodia client and key distribution handling
+  - Fix KRA replica installation from CA master
+- Resolves: #1515314 ipa-replica-install fails with PIN error [ CA-less environment ]
+  - Fix ipa-replica-install when key not protected by PIN
+- Resolves: #1480502 ipa server uninstall with -v option displays "IOError: [Errno 9] Bad file descriptor Logged from file ipautil.py, line 442"
+  - uninstall -v: remove Tracebacks
+- Resolves: #1368345 Replace ERROR: cannot connect to 'http://localhost:8888/ipa/json': [Errno 111] Connection refused with 'IPA is not configured on this system'
+  - ipa commands: print 'IPA is not configured' when ipa is not setup
+  - Disable message about log in ipa-backup if IPA is not configured
+- Resolves: #1591824 Installation of replica against a specific master
+  - Do not set ca_host when --setup-ca is used
+- Resolves: #1594141 Replication races in DogtagInstance.setup_admin
+  - Catch ACIError instead of invalid credentials
+- Resolves: #1623112  ipa-replica-install defines nsds5replicabinddngroup before the group contains the DN of the replication manager
+  - DS replication settings: fix regression with <3.3 master
+- Resolves: #1623113 Replica install: certmonger sometimes fails
+  - Wait for client certificates
+  - Auto-retry failed certmonger requests
+
+* Fri Aug 17 2018 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.4-6.el7
+- Resolves: #1590647 ldapmodify userPassword reflects on krblastpwdchange on RHEL6 but not RHEL7
+  - In IPA 4.4 when updating userpassword with ldapmodify does not update krbPasswordExpiration nor krbLastPwdChange
+- Resolves: #1600074 ipa-server-upgrade displays 'DN: cn=Schema Compatibility,cn=plugins,cn=config does not exists or haven't been updated'
+  - Re-open the ldif file to prevent error message
+- Resolves: #1608783 ipa trust-add fails in FIPS mode.
+  - Move fips_enabled to a common library to share across different plugins
+  - ipasam: do not use RC4 in FIPS mode
+
+* Mon Aug 13 2018 Tibor Dudlák <tdudlak@redhat.com> - 4.6.4-5.el7
+- Resolves: #1607616 Traceback in messages file during ipa-server-install: File "/usr/libexec/certmonger/dogtag-ipa-ca-renew-agent-submit", line 541, in <module>#012
+  - Removing filesystem encoding check
+- Resolves: #1598044  plugable.py:491:bootstrap:SystemEncodingError: System encoding must be UTF-8, 'ANSI_X3.4-1968' is not supported.
+  - Removing filesystem encoding check
+
+* Fri Aug 10 2018 Tibor Dudlák <tdudlak@redhat.com> - 4.6.4-4.el7
+- Resolves: #1600525 ipa-client-install --uninstall fails to uninstall client.
+  - ipa client uninstall: clean the state store when restoring hostname
+- Resolves: #1598117 client uninstall fails when installed using non-existing hostname
+  - ipa client uninstall: clean the state store when restoring hostname
+- Resolves: #1596168 ipa help topics displays 'ipa: ERROR: an internal error has occurred'
+  - Fix regression: Handle unicode where str is expected
+- Resolves: #1591824 Installation of replica against a specific master
   - Query for server role IPA master
   - Only create DNS SRV records for ready server
   - Delay enabling services until end of installer
   - replicainstall: DS SSL replica install pick right certmonger host
+  - Fix CA topology warning
   - Fix race condition in get_locations_records()
   - Fix DNSSEC install regression
   - Handle races in replica config
-  - Fix KRA replica installation from CA master
-  - Do not set ca_host when --setup-ca is used
-- Resolves: #1623676 Replication races in DogtagInstance.setup_admin
-  - Improve and fix timeout bug in wait_for_entry()
-  - Use common replication wait timeout of 5min
-  - Fix replication races in Dogtag admin code
-  - Catch ACIError instead of invalid credentials
-- Resolves: #1623680 Increase WSGI worker process count
-  - Increase WSGI process count to 5 on 64bit
+- Resolves: #1591647 Increase WSGI worker process count
   - Use 4 WSGI workers on 64bit systems
-- Resolves: #1623669 ipa-replica-install defines nsds5replicabinddngroup before the group contains the DN of the replication manager
-  - DS replication settings: fix regression with <3.3 master
-- Resolves: #1623668 Replica install: certmonger sometimes fails
-  - Auto-retry failed certmonger requests
-  - Wait for client certificates
-
-* Thu Aug 16 2018 Florence Blanc-Renaud <frenaud@redhat.com> - 4.5.4-10.el7.4
-- Resolves: #1615983 ipa-restore fails on newly installed system.
-  - Fix ipa-restore: create /var/run/ipa files
-- Resolves: #1615966 ipa-replica-manage re-initialize TypeError: 'NoneType' object does not support item assignment
-  - Check if replication agreement exist before enable/disable it
-- Resolves: #1615984 ldapmodify userPassword reflects on krblastpwdchange on RHEL6 but not RHEL7
-  - Tests: add integration test for password changes by dir mgr
-  - In IPA 4.4 when updating userpassword with ldapmodify does not update krbPasswordExpiration nor krbLastPwdChange
-- Resolves: #1615893 nsds5ReplicaReleaseTimeout should be set by default.
+- Resolves: #1565633 nsds5ReplicaReleaseTimeout should be set by default.
   - Tune DS replication settings
-- Resolves: #1615964 Authn/TOTP defined users periodically prompt for just password credentials to access resources
-  - Fix elements not being removed in otpd_queue_pop_msgid()
+- Resolves: #1607616 Traceback in messages file during ipa-server-install: File "/usr/libexec/certmonger/dogtag-ipa-ca-renew-agent-submit", line 541, in <module>#012
+  - Removing filesystem encoding check
+- Resolves: #1598044  plugable.py:491:bootstrap:SystemEncodingError: System encoding must be UTF-8, 'ANSI_X3.4-1968' is not supported.
+  - Removing filesystem encoding check
 
-* Mon Jun 11 2018 Rob Crittenden <rcritten@redhat.com> - 4.5.4-10.el7.3
-- Resolves: #1579190 Improve Custodia client and key distribution handling
-  - Use single Custodia instance in installers
+* Mon Jul 23 2018 Alexander Bokovoy <abokovoy@redhat.com> - 4.6.4-3.el7
+- Resolves: #1603514 Replica install fails with "Certificate issuance failed (CA_REJECTED)" - ACIError
 
+* Fri Jun 22 2018 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.4-2.el7
+- Resolves: #1594142 SRV lookup doesn't correctly sort results
+  - Sort and shuffle SRV record by priority and weight
+- Resolves: #1594141 Replication races in DogtagInstance.setup_admin
+  - Fix replication races in Dogtag admin code
+  - Use common replication wait timeout of 5min
+  - Improve and fix timeout bug in wait_for_entry()
+- Resolves: #1591824 Installation of replica against a specific master
+  - Always set ca_host when installing replica
+- Resolves: #1591647 Increase WSGI worker process count
+  - Increase WSGI process count to 5 on 64bit
+- Resolves: #1394034 Custom SELinux User Map order is changed after updating IPA
+  - Use replace instead of add to set new default ipaSELinuxUserMapOrder
+- Resolves: #1381535 ipa config-mod returns "Configured size limit exceeded"
+  - ipaserver config plugin: Increase search records minimum limit
+* Mon Jun 11 2018 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.4-1.el7
+- Resolves: #1561581  Rebase IPA to latest 4.6.x version
+- Resolves: #1234219 [WebUI] Error message could be better while adding idrange with untrusted domain name.
+- Resolves: #1274488 ipa-client-install should use previously entered username when performing setup validation
+- Resolves: #1289487 Priority field missing in Password Policy detail tab
+- Resolves: #1339129 ipa vault-archive overwrites an existing value without warning
+- Resolves: #1368345 Replace ERROR: cannot connect to 'http://localhost:8888/ipa/json': [Errno 111] Connection refused with 'IPA is not configured on this system'
+- Resolves: #1424735 While performing ipa-server-upgrade, sssd goes offline and stalls the upgrade process
+- Resolves: #1427105 RFE - Option to add custom OID or display name in IPA Cert
+- Resolves: #1434924 ipa-restore fails when umask is set to 0027
+- Resolves: #1441262 ipa group-del gives ipa: ERROR: Insufficient access: but still deletes group
+- Resolves: #1452081 Suggest user to install libyubikey package instead of traceback
+- Resolves: #1458183 Users can delete their last active OTP token
+- Resolves: #1478366 Crash noticed during IPA upgrade process due to ipa package
+- Resolves: #1480502 ipa server uninstall with -v option displays "IOError: [Errno 9] Bad file descriptor Logged from file ipautil.py, line 442"
+- Resolves: #1481936 Limit number of times the DNS response for the ipa-server A and AAAA records are done during uninstallation.
+- Resolves: #1483139 ipa-restore command doesn't exit with failure if wrong directory manager's password is provided
+- Resolves: #1485429 domain resolution order field in Identity->ID Views->Settings tab missing in WebUI 
+- Resolves: #1485851 ipa param-find: command displays internal error
+- Resolves: #1494198 ipa-replica-manage re-initialize TypeError: 'NoneType' object does not support item assignment
+- Resolves: #1504565 API schema generated by server doesn't follow language requested by client.
+- Resolves: #1505925 kdc segfault in openldap libs when ipa-server is installed and custom pkinit is configured
+- Resolves: #1506709 ipa trust-add - Filter out overlapping namespace domains automatically
+- Resolves: #1513041 ipa-restore does not enable/start oddjobd
+- Resolves: #1515314 ipa-replica-install fails with PIN error [ CA-less environment ]
+- Resolves: #1515374 Custodia keys are not removed on uninstall
+- Resolves: #1518932 The Issuer DN field in IPA is not updating properly
+- Resolves: #1519723 admins group is not including all permissions of Role "User Administrator"
+- Resolves: #1527020 nsslapd-sasl-max-buffer-size is hardcoded to '2097152' during install even if another value was provided in an LDIF ( --dirsrv-config-file )
+- Resolves: #1534726 IPA 'Generate OTP' option in web gui does not show OTP code when no reverse zone is managed
+- Resolves: #1547641 ipa: Please log something after restarting the KDC
+- Resolves: #1547995 CRL url on replicas gets incorrectly redirected
+- Resolves: #1549187 IdM servers:/usr/share/ipa/html/ca.crt does not include the complete chain
+- Resolves: #1553594 ldappasswd cause the IPA embedded Directory server to SIGSEGV
+- Resolves: #1568748 Allow hosts to delete their own services
+- Resolves: #1576133 Radius Proxy OTP Auth in IPA is not failing over to the second server in a radius-proxy
+- Resolves: #1577108 Improve Custodia client and key distribution handling
 * Tue May 15 2018 Florence Blanc-Renaud <frenaud@redhat.com> - 4.5.4-10.el7.2
-- Resolves: #1579189 nsds5ReplicaReleaseTimeout should be set by default
+- Resolves: #1565633 nsds5ReplicaReleaseTimeout should be set by default
   - Add nsds5ReplicaReleaseTimeout to replica config
   - Fix upgrade (update_replica_config) in single master mode
-- Resolves: #1579190 Improve Custodia client and key distribution handling
+- Resolves: #1577108 Improve Custodia client and key distribution handling
   - Use single Custodia instance in installers
-- Resolves: #1579203 4.5.0 -> 4.5.4 upgrade breaks in ipa-server-upgrade: No such file or directory: '/var/lib/pki/pki-tomcat/conf/ca/CS.cfg'
+- Resolves: #1577805 4.5.0 -> 4.5.4 upgrade breaks in ipa-server-upgrade: No such file or directory: '/var/lib/pki/pki-tomcat/conf/ca/CS.cfg'
   - Don't try to backup CS.cfg during upgrade if CA is not configured
 
-* Tue Apr 10 2018 Florence Blanc-Renaud <frenaud@redhat.com> - 4.5.4-10.el7.1
-- Resolves: #1565519 Clarify the need to restart services in ipa-server-certinstall(1)
+* Tue Apr 10 2018 Florence Blanc-Renaud <frenaud@redhat.com> - 4.5.4-11.el7
+- Resolves: #1518157 Clarify the need to restart services in ipa-server-certinstall(1)
   - Add a notice to restart ipa services after certs are installed
-- Resolves: #1564390 OTP and Radius Authentication does not work in FIPS mode
+- Resolves: #1544679 OTP and Radius Authentication does not work in FIPS mode
   - Fix OTP validation in FIPS mode
   - Increase the default token key size
   - Revert "Don't allow OTP or RADIUS in FIPS mode"
   - Log errors from NSS during FIPS OTP key import
-- Resolves: #1565520 ipa client pointing to replica shows KDC has no support for encryption type
+- Resolves: #1470916 ipa client pointing to replica shows KDC has no support for encryption type
   - ipa-replica-install: make sure that certmonger picks the right master
-- Resolves: #1565605 DNS records updated with all IPAddresses of an interface when IPA server/replica try to install with Specific IP address of that interface
+- Resolves: #1542627 DNS records updated with all IPAddresses of an interface when IPA server/replica try to install with Specific IP address of that interface
   - replica-install: pass --ip-address to client install
 
 * Wed Feb 07 2018 Florence Blanc-Renaud <frenaud@redhat.com> - 4.5.4-10.el7
