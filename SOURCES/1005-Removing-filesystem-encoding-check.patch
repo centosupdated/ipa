@@ -1,4 +1,4 @@
-From 5f659d56bea124335d1813ae32c809cbc8582fb6 Mon Sep 17 00:00:00 2001
+From eaa2dd2de04147dbca127673d3c2473955b9289c Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Tibor=20Dudl=C3=A1k?= <tdudlak@redhat.com>
 Date: Fri, 10 Aug 2018 13:16:38 +0200
 Subject: [PATCH] Removing filesystem encoding check
@@ -123,5 +123,5 @@ index 8211c03515bf70b681da49d27ae11a4e8cb3b44d..a40b5d45ff8406c3ebbb69465e8d71d7
 -    assert p.returncode > 0, (out, err)
 -    assert b'System encoding must be UTF-8' in err, (out, err)
 -- 
-2.17.1
+2.17.2
 
