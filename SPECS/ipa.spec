@@ -93,7 +93,7 @@
 
 Name:           ipa
 Version:        %{IPA_VERSION}
-Release:        10%{?dist}.2
+Release:        10%{?dist}.3
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
@@ -101,10 +101,10 @@ License:        GPLv3+
 URL:            http://www.freeipa.org/
 Source0:        https://releases.pagure.org/freeipa/freeipa-%{version}.tar.gz
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#Source1:        header-logo.png
-#Source2:        login-screen-background.jpg
-#Source3:        login-screen-logo.png
-#Source4:        product-name.png
+Source1:        header-logo.png
+Source2:        login-screen-background.jpg
+Source3:        login-screen-logo.png
+Source4:        product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
@@ -165,6 +165,12 @@ Patch0053:	0053-ipatests-fix-TestUpgrade-test_double_encoded_cacert.patch
 Patch0054:	0054-ipatest-add-test-for-ipa-pkinit-manage-enable-disabl.patch
 Patch0055:	0055-PKINIT-fix-ipa-pkinit-manage-enable-disable.patch
 Patch0056:	0056-replication-check-remote-ds-version-before-editing-a.patch
+Patch0057:	0057-ipa-sidgen-make-internal-fetch_attr-helper-really-in.patch
+Patch0058:	0058-replica-installation-add-master-record-only-if-in-ma.patch
+Patch0059:	0059-ipatests-add-test-for-replica-in-forward-zone.patch
+Patch0060:	0060-Add-workaround-for-slow-host-service-del.patch
+Patch0061:	0061-Optimize-cert-remove-case.patch
+Patch0062:	0062-Update-mod_nss-cipher-list-so-there-is-overlap-with-.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1002:      1002-Package-copy-schema-to-ca.py.patch
 Patch1003:      1003-Revert-Increased-mod_wsgi-socket-timeout.patch
@@ -975,10 +981,10 @@ cp -r %{_builddir}/freeipa-%{version} %{_builddir}/freeipa-%{version}-python3
 %endif # with_python3
 
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#cp %SOURCE1 install/ui/images/header-logo.png
-#cp %SOURCE2 install/ui/images/login-screen-background.jpg
-#cp %SOURCE3 install/ui/images/login-screen-logo.png
-#cp %SOURCE4 install/ui/images/product-name.png
+cp %SOURCE1 install/ui/images/header-logo.png
+cp %SOURCE2 install/ui/images/login-screen-background.jpg
+cp %SOURCE3 install/ui/images/login-screen-logo.png
+cp %SOURCE4 install/ui/images/product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 
 
@@ -1002,8 +1008,7 @@ find \
 %configure --with-vendor-suffix=-%{release} \
            %{enable_server_option} \
            %{with_ipatests_option} \
-           %{linter_options} \
-           --with-ipaplatform=rhel
+           %{linter_options}
 
 %make_build
 
@@ -1024,8 +1029,7 @@ find \
 %configure --with-vendor-suffix=-%{release} \
            %{enable_server_option} \
            %{with_ipatests_option} \
-           %{linter_options} \
-           --with-ipaplatform=rhel
+           %{linter_options}
 popd
 %endif # with_python3
 
@@ -1741,8 +1745,17 @@ fi
 
 
 %changelog
-* Tue Jan 29 2019 CentOS Sources <bugs@centos.org> - 4.6.4-10.el7.centos.2
-- Roll in CentOS Branding
+* Mon Feb 4 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.4-10.el7_6.3
+- Resolves: 1672343 pki spawn fails for IPA replica install from RHEL6 IPA master
+  - Update mod_nss cipher list so there is overlap with a 4.x master
+- Resolves: 1672342 Fix compile issue with new 389-ds
+  - ipa-sidgen: make internal fetch_attr helper really internal
+- Resolves: 1672176 host_del and host_disable fails, ra.find() search for every certificates instead of the host's certificate by subject
+  - Add workaround for slow host/service del
+  - Optimize cert remove case
+- Resolves: 1672238 The ipa-replica-install command failed, exception: ValidationError: invalid 'dnszoneidnsname': only master zones can contain record
+  - replica installation: add master record only if in managed zone
+  - ipatests: add test for replica in forward zone
 
 * Tue Dec 18 2018 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.4-10.el7_6.2
 - Resolves: 1659492 searching for ipa users by certificate fails
