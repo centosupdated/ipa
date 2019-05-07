@@ -1788,6 +1788,9 @@ fi
 
 
 %changelog
+* Tue May 07 2019 CentOS Sources <bugs@centos.org> - 4.7.1-11.el8.centos
+- Apply debranding changes
+
 * Wed Feb 27 2019 Rob Crittenden <rcritten@redhat.com> - 4.7.1-11
 - Handle NFS configuration file changes. nfs-utils moved the
   configuration file from /etc/sysconfig/nfs to /etc/nfs.conf.
