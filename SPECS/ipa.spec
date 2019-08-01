@@ -1370,6 +1370,9 @@ fi
 
 
 %changelog
+* Thu Aug 01 2019 CentOS Sources <bugs@centos.org> - 4.7.90.pre1-3.el8.centos
+- Apply debranding changes
+
 * Tue May 21 2019 Alexander Bokovoy <abokovoy@redhat.com> - 4.7.90-3
 - Fix upgrade issue with AD trust when no trust yet established
   Fixes: RHBZ#1708874
