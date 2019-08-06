@@ -1,4 +1,4 @@
-From ed8ee0c41555e42f1a62edca231d116890b36b2d Mon Sep 17 00:00:00 2001
+From 86f46e3669503e47c95bbe4aab8ba121a9cb5a17 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Tibor=20Dudl=C3=A1k?= <tdudlak@redhat.com>
 Date: Fri, 10 Aug 2018 13:16:38 +0200
 Subject: [PATCH] Removing filesystem encoding check
@@ -62,10 +62,10 @@ index 6356d523e8c0ac63e8892292dd9991c9ee8211aa..ae940798779d20cb83b7f96a625c6fac
  # 1000 - 1999: Authentication errors
  class AuthenticationError(PublicError):
 diff --git a/ipalib/plugable.py b/ipalib/plugable.py
-index d78a607123907813d6327212ee6e85b356112791..6aad8d90c9df071b5372cae920e800daae563133 100644
+index 3a5a322f4b753302c58af9cfcb5a29f09e8350bb..535df5c007d99b73e5ff31f5fc4813c0fcf956ac 100644
 --- a/ipalib/plugable.py
 +++ b/ipalib/plugable.py
-@@ -485,11 +485,6 @@ class API(ReadOnly):
+@@ -491,11 +491,6 @@ class API(ReadOnly):
          handler.setFormatter(ipa_log_manager.Formatter(LOGGING_FORMAT_STDERR))
          root_logger.addHandler(handler)
  
@@ -78,7 +78,7 @@ index d78a607123907813d6327212ee6e85b356112791..6aad8d90c9df071b5372cae920e800da
          if self.env.mode in ('dummy', 'unit_test'):
              return  # But not if in unit-test mode
 diff --git a/ipatests/test_cmdline/test_cli.py b/ipatests/test_cmdline/test_cli.py
-index 8211c03515bf70b681da49d27ae11a4e8cb3b44d..a40b5d45ff8406c3ebbb69465e8d71d7d5bdb63a 100644
+index b660532bd6e8db964b8287845ed1b5ebbcb43b9b..60309c58f250a263c8c3d13b0b47773b2db9e4d0 100644
 --- a/ipatests/test_cmdline/test_cli.py
 +++ b/ipatests/test_cmdline/test_cli.py
 @@ -1,8 +1,6 @@
@@ -100,11 +100,10 @@ index 8211c03515bf70b681da49d27ae11a4e8cb3b44d..a40b5d45ff8406c3ebbb69465e8d71d7
  
  
  @pytest.mark.tier0
-@@ -324,21 +320,3 @@ class TestCLIParsing(object):
-                 file=goodcert_headers
+@@ -325,24 +321,6 @@ class TestCLIParsing(object):
              )
  
--
+ 
 -def test_cli_fsencoding():
 -    # https://pagure.io/freeipa/issue/5887
 -    env = {
@@ -122,6 +121,10 @@ index 8211c03515bf70b681da49d27ae11a4e8cb3b44d..a40b5d45ff8406c3ebbb69465e8d71d7
 -    out, err = p.communicate()
 -    assert p.returncode > 0, (out, err)
 -    assert b'System encoding must be UTF-8' in err, (out, err)
+-
+ 
+ IPA_NOT_CONFIGURED = b'IPA is not configured on this system'
+ IPA_CLIENT_NOT_CONFIGURED = b'IPA client is not configured on this system'
 -- 
 2.20.1
 

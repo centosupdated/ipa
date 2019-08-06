@@ -51,6 +51,11 @@
 %global selinux_policy_version 3.13.1-224
 %global slapi_nis_version 0.56.0-4
 %global python2_ldap_version 2.4.15
+# 10.5.9-5: https://bugzilla.redhat.com/show_bug.cgi?id=1596629
+%global pki_version 10.5.9-5
+# Fix for "Installation fails: Replica Busy"
+# https://bugzilla.redhat.com/show_bug.cgi?id=1598478
+%global ds_version 1.3.8.4-15
 %else
 # 1.15.1-7: certauth (http://krbdev.mit.edu/rt/Ticket/Display.html?id=8561)
 %global krb5_version 1.15.1-7
@@ -71,7 +76,11 @@
 %global python2_ldap_version 2.4.15
 %global python3_ldap_version 2.4.35.1-2
 %endif
-
+# 10.5.12: https://pagure.io/dogtagpki/issue/3043
+%global pki_version 10.5.12
+# Fix for "Installation fails: Replica Busy"
+# https://pagure.io/389-ds-base/issue/49818
+%global ds_version 1.3.8.8
 %endif
 
 %define krb5_base_version %(LC_ALL=C rpm -q --qf '%%{VERSION}' krb5-devel | grep -Eo '^[^.]+\.[^.]+')
@@ -84,7 +93,7 @@
 
 # Work-around fact that RPM SPEC parser does not accept
 # "Version: @VERSION@" in freeipa.spec.in used for Autoconf string replacement
-%define IPA_VERSION 4.6.4
+%define IPA_VERSION 4.6.5
 %define AT_SIGN @
 # redefine IPA_VERSION only if its value matches the Autoconf placeholder
 %if "%{IPA_VERSION}" == "%{AT_SIGN}VERSION%{AT_SIGN}"
@@ -93,7 +102,7 @@
 
 Name:           ipa
 Version:        %{IPA_VERSION}
-Release:        10%{?dist}.6
+Release:        11%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
@@ -101,77 +110,66 @@ License:        GPLv3+
 URL:            http://www.freeipa.org/
 Source0:        https://releases.pagure.org/freeipa/freeipa-%{version}.tar.gz
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#Source1:        header-logo.png
-#Source2:        login-screen-background.jpg
-#Source3:        login-screen-logo.png
-#Source4:        product-name.png
+Source1:        header-logo.png
+Source2:        login-screen-background.jpg
+Source4:        product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
 # RHEL spec file only: START
-Patch0001:      0001-Use-replace-instead-of-add-to-set-new-default-ipaSEL.patch
-Patch0002:      0002-Sort-and-shuffle-SRV-record-by-priority-and-weight.patch
-Patch0003:      0003-Increase-WSGI-process-count-to-5-on-64bit.patch
-Patch0004:      0004-Always-set-ca_host-when-installing-replica.patch
-Patch0005:      0005-ipaserver-config-plugin-Increase-search-records-mini.patch
-Patch0006:      0006-Improve-and-fix-timeout-bug-in-wait_for_entry.patch
-Patch0007:      0007-Use-common-replication-wait-timeout-of-5min.patch
-Patch0008:      0008-Fix-replication-races-in-Dogtag-admin-code.patch
-Patch0009:      0009-Allow-anonymous-access-to-ParentID-attribute.patch
-Patch0010:      0010-Use-4-WSGI-workers-on-64bit-systems.patch
-Patch0011:      0011-Query-for-server-role-IPA-master.patch
-Patch0012:      0012-Only-create-DNS-SRV-records-for-ready-server.patch
-Patch0013:      0013-Delay-enabling-services-until-end-of-installer.patch
-Patch0014:      0014-ipa-client-uninstall-clean-the-state-store-when-rest.patch
-Patch0015:      0015-Fix-CA-topology-warning.patch
-Patch0016:      0016-replicainstall-DS-SSL-replica-install-pick-right-cer.patch
-Patch0017:      0017-Fix-race-condition-in-get_locations_records.patch
-Patch0018:      0018-Tune-DS-replication-settings.patch
-Patch0019:      0019-Fix-DNSSEC-install-regression.patch
-Patch0020:      0020-Handle-races-in-replica-config.patch
-Patch0021:      0021-Fix-regression-Handle-unicode-where-str-is-expected.patch
-Patch0022:	0022-In-IPA-4.4-when-updating-userpassword-with-ldapmodif.patch
-Patch0023:	0023-Move-fips_enabled-to-a-common-library-to-share-acros.patch
-Patch0024:	0024-ipasam-do-not-use-RC4-in-FIPS-mode.patch
-Patch0025:	0025-Re-open-the-ldif-file-to-prevent-error-message.patch
-Patch0026:      0026-Catch-ACIError-instead-of-invalid-credentials.patch
-Patch0027:      0027-Auto-retry-failed-certmonger-requests.patch
-Patch0028:      0028-Wait-for-client-certificates.patch
-Patch0029:      0029-Fix-KRA-replica-installation-from-CA-master.patch
-Patch0030:      0030-ipaserver-plugins-cert.py-Added-reason-to-raise-of-e.patch
-Patch0031:      0031-ipa-commands-print-IPA-is-not-configured-when-ipa-is.patch
-Patch0032:      0032-DS-replication-settings-fix-regression-with-3.3-mast.patch
-Patch0033:      0033-Disable-message-about-log-in-ipa-backup-if-IPA-is-no.patch
-Patch0034:      0034-uninstall-v-remove-Tracebacks.patch
-Patch0035:      0035-Do-not-set-ca_host-when-setup-ca-is-used.patch
-Patch0036:      0036-Fix-ipa-replica-install-when-key-not-protected-by-PI.patch
-Patch0037:      0037-Clear-next-field-when-returnining-list-elements-in-q.patch
-Patch0038:      0038-Add-cmocka-unit-tests-for-ipa-otpd-queue-code.patch
-Patch0039:      0039-ipa-server-install-do-not-perform-forwarder-validati.patch
-Patch0040:	0040-ipa-replica-install-fix-pkinit-setup.patch
-Patch0041:	0041-ipa-replica-install-properly-use-the-file-store.patch
-Patch0042:	0042-Ensure-that-public-cert-and-CA-bundle-are-readable.patch
-Patch0043:	0043-Always-make-ipa.p11-kit-world-readable.patch
-Patch0044:	0044-Make-etc-httpd-alias-world-readable-executable.patch
-Patch0045:	0045-Fix-permission-of-public-files-in-upgrader.patch
-Patch0046:	0046-Find-orphan-automember-rules.patch
-Patch0047:	0047-Add-a-shared-vault-retrieve-test.patch
-Patch0048:	0048-Add-a-Find-enabled-services-ACI-in-20-aci.update-so-.patch
-Patch0049:	0049-ipaldap.py-fix-method-creating-a-ldap-filter-for-IPA.patch
-Patch0050:	0050-ipatests-add-xmlrpc-test-for-user-host-find-certific.patch
-Patch0051:	0051-ipa-upgrade-handle-double-encoded-certificates.patch
-Patch0052:	0052-ipatests-add-upgrade-test-for-double-encoded-cacert.patch
-Patch0053:	0053-ipatests-fix-TestUpgrade-test_double_encoded_cacert.patch
-Patch0054:	0054-ipatest-add-test-for-ipa-pkinit-manage-enable-disabl.patch
-Patch0055:	0055-PKINIT-fix-ipa-pkinit-manage-enable-disable.patch
-Patch0056:	0056-replication-check-remote-ds-version-before-editing-a.patch
-Patch0057:	0057-ipa-sidgen-make-internal-fetch_attr-helper-really-in.patch
-Patch0058:	0058-replica-installation-add-master-record-only-if-in-ma.patch
-Patch0059:	0059-ipatests-add-test-for-replica-in-forward-zone.patch
-Patch0060:	0060-Add-workaround-for-slow-host-service-del.patch
-Patch0061:	0061-Optimize-cert-remove-case.patch
-Patch0062:	0062-Update-mod_nss-cipher-list-so-there-is-overlap-with-.patch
-Patch0063:	0063-Consider-configured-servers-as-valid.patch
+Patch0001:	0001-Coverity-fix-issue-in-ipa_extdom_extop.c.patch
+Patch0002:	0002-Web-UI-topology-graph-Show-FQDN-for-nodes-if-they-ha.patch
+Patch0003:	0003-ipa-replica-manage-fix-force-sync.patch
+Patch0004:	0004-Unify-and-simplify-LDAP-service-discovery.patch
+Patch0005:	0005-Use-api.env.container_masters.patch
+Patch0006:	0006-Consolidate-container_masters-queries.patch
+Patch0007:	0007-Replace-hard-coded-paths-with-path-constants.patch
+Patch0008:	0008-Support-Samba-4.9.patch
+Patch0009:	0009-Add-design-page-for-one-way-trust-to-AD-with-shared-.patch
+Patch0010:	0010-trust-allow-trust-agents-to-read-POSIX-identities-of.patch
+Patch0011:	0011-trusts-add-support-for-one-way-shared-secret-trust.patch
+Patch0012:	0012-upgrade-upgrade-existing-trust-agreements-to-new-lay.patch
+Patch0013:	0013-upgrade-add-trust-upgrade-to-actual-upgrade-code.patch
+Patch0014:	0014-RFE-ipa-client-should-setup-openldap-for-GSSAPI.patch
+Patch0015:	0015-Add-uniqueness-constraint-on-CA-ACL-name.patch
+Patch0016:	0016-Add-sysadm_r-to-default-SELinux-user-map-order.patch
+Patch0017:	0017-Extend-CALessBase-installer_server-to-accept-extra_a.patch
+Patch0018:	0018-Skip-zone-overlap-check-with-auto-reverse.patch
+Patch0019:	0019-Add-hidden-replica-feature.patch
+Patch0020:	0020-ipatests-Exercise-hidden-replica-feature.patch
+Patch0021:	0021-Simplify-and-improve-tests.patch
+Patch0022:	0022-Implement-server-state-state-enabled-hidden.patch
+Patch0023:	0023-Consider-hidden-servers-as-role-provider.patch
+Patch0024:	0024-Improve-config-show-to-show-hidden-servers.patch
+Patch0025:	0025-More-test-fixes.patch
+Patch0026:	0026-Don-t-allow-to-hide-last-server-for-a-role.patch
+Patch0027:	0027-Synchronize-hidden-state-from-IPA-master-role.patch
+Patch0028:	0028-Test-replica-installation-from-hidden-replica.patch
+Patch0029:	0029-Add-design-draft.patch
+Patch0030:	0030-Don-t-fail-if-config-show-does-not-return-servers.patch
+Patch0031:	0031-Extract-ca_renewal-cert-update-subroutine.patch
+Patch0032:	0032-cainstance-add-function-to-determine-ca_renewal-nick.patch
+Patch0033:	0033-constants-add-ca_renewal-container.patch
+Patch0034:	0034-Add-ipa-cert-fix-tool.patch
+Patch0035:	0035-ipa-cert-fix-add-man-page.patch
+Patch0036:	0036-ipa-cert-fix-use-customary-exit-statuses.patch
+Patch0037:	0037-Show-a-notification-that-sssd-needs-restarting-after.patch
+Patch0038:	0038-ipa-server-upgrade-fix-add_systemd_user_hbac.patch
+Patch0039:	0039-ipa-setup-kra-fix-python2-parameter.patch
+Patch0040:	0040-oddjob-allow-to-pass-options-to-trust-fetch-domains.patch
+Patch0041:	0041-adtrust-define-Guests-mapping-after-creating-cifs-pr.patch
+Patch0042:	0042-net-groupmap-force-using-empty-config-when-mapping-G.patch
+Patch0043:	0043-Bypass-D-BUS-interface-definition-deficiences-for-tr.patch
+Patch0044:	0044-ipactl-restart-fix-wrong-logic-when-checking-service.patch
+Patch0045:	0045-replica-install-acknowledge-ca_host-override.patch
+Patch0046:	0046-ipa-console-catch-proper-exception-when-history-file.patch
+Patch0047:	0047-upgrade-adtrust-catch-empty-result-when-retrieving-l.patch
+Patch0048:	0048-Consider-configured-servers-as-valid.patch
+Patch0049:	0049-ipa-cert-fix-handle-pki-server-cert-fix-failure.patch
+Patch0050:	0050-ipa-cert-fix-fix-spurious-renewal-master-change.patch
+Patch0051:	0051-adtrust-upgrade-fix-wrong-primary-principal-name.patch
+Patch0052:	0052-adtrust-upgrade-fix-wrong-primary-principal-name-par.patch
+Patch0053:	0053-trust-fetch-domains-make-sure-we-use-right-KDC-when-.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1002:      1002-Package-copy-schema-to-ca.py.patch
 Patch1003:      1003-Revert-Increased-mod_wsgi-socket-timeout.patch
@@ -218,7 +216,7 @@ BuildRequires:  diffstat
 BuildRequires: java-1.7.0-openjdk-devel
 
 # 1.3.3.9: DS_Sleep (https://fedorahosted.org/389/ticket/48005)
-BuildRequires:  389-ds-base-devel >= 1.3.3.9
+BuildRequires:  389-ds-base-devel >= %{ds_version}
 BuildRequires:  svrcore-devel
 %if 0%{?rhel}
 BuildRequires:  samba-devel >= 4.7.0
@@ -288,7 +286,7 @@ BuildRequires:  python-dns >= 1.12.0-3
 BuildRequires:  jsl
 BuildRequires:  python-yubico
 # pki Python package
-BuildRequires:  pki-base-python2 >= 10.5.1-2
+BuildRequires:  pki-base-python2 >= %{pki_version}
 BuildRequires:  python-pytest-multihost
 BuildRequires:  python-pytest-sourceorder
 BuildRequires:  python-jwcrypto
@@ -327,7 +325,7 @@ BuildRequires:  python3-qrcode-core >= 5.0.0
 BuildRequires:  python3-dns >= 1.12.0-3
 BuildRequires:  python3-yubico
 # pki Python package
-BuildRequires:  pki-base-python3 >= 10.5.1-2
+BuildRequires:  pki-base-python3 >= %{pki_version}
 BuildRequires:  python3-pytest-multihost
 BuildRequires:  python3-pytest-sourceorder
 BuildRequires:  python3-jwcrypto
@@ -378,10 +376,7 @@ Requires: %{name}-client = %{version}-%{release}
 Requires: %{name}-common = %{version}-%{release}
 Requires: python2-ipaserver = %{version}-%{release}
 Requires: python-ldap >= %{python2_ldap_version}
-# 1.3.7.9-1: https://bugzilla.redhat.com/show_bug.cgi?id=1459946
-#            https://bugzilla.redhat.com/show_bug.cgi?id=1511462
-#            https://bugzilla.redhat.com/show_bug.cgi?id=1514033
-Requires: 389-ds-base >= 1.3.7.9-1
+Requires: 389-ds-base >= %{ds_version}
 Requires: openldap-clients > 2.4.35-4
 Requires: nss >= 3.14.3-12.0
 Requires: nss-tools >= 3.14.3-12.0
@@ -408,19 +403,14 @@ Requires(post): systemd-units
 Requires: selinux-policy >= %{selinux_policy_version}
 Requires(post): selinux-policy-base >= %{selinux_policy_version}
 Requires: slapi-nis >= %{slapi_nis_version}
-# Required because of: https://bugzilla.redhat.com/show_bug.cgi?id=1475238
-# related pki-core update: https://bugzilla.redhat.com/show_bug.cgi?id=1305993
-Requires: pki-ca >= 10.5.1-2
-Requires: pki-kra >= 10.5.1-2
+Requires: pki-ca >= %{pki_version}
+Requires: pki-kra >= %{pki_version}
 Requires(preun): python systemd-units
 Requires(postun): python systemd-units
 Requires: policycoreutils >= 2.1.14-37
 Requires: tar
 Requires(pre): certmonger >= 0.78.4-10
-# 1.3.7.9-1: https://bugzilla.redhat.com/show_bug.cgi?id=1459946
-#            https://bugzilla.redhat.com/show_bug.cgi?id=1511462
-#            https://bugzilla.redhat.com/show_bug.cgi?id=1514033
-Requires(pre): 389-ds-base >= 1.3.7.9-1
+Requires(pre): 389-ds-base >= %{ds_version}
 Requires: fontawesome-fonts
 Requires: open-sans-fonts
 Requires: openssl >= 1:1.0.1e-42
@@ -433,6 +423,7 @@ Requires: oddjob
 Requires: gssproxy >= 0.7.0-2
 # 1.15.2: FindByNameAndCertificate (https://pagure.io/SSSD/sssd/issue/3050)
 Requires: sssd-dbus >= 1.15.2
+Requires: system-logos >= 70.7.0
 
 Provides: %{alt_name}-server = %{version}
 Conflicts: %{alt_name}-server
@@ -487,7 +478,7 @@ Requires: dbus-python
 Requires: python-dns >= 1.12.0-3
 Requires: python-kdcproxy >= 0.3
 Requires: rpm-libs
-Requires: pki-base-python2 >= 10.5.1-2
+Requires: pki-base-python2 >= %{pki_version}
 # python-augeas >= 0.5 supports replace method
 Requires: python-augeas >= 0.5
 
@@ -522,7 +513,7 @@ Requires: python3-kdcproxy >= 0.3
 # python3-augeas >= 0.5 supports replace method
 Requires: python3-augeas >= 0.5
 Requires: rpm-libs
-Requires: pki-base-python3 >= 10.5.1-2
+Requires: pki-base-python3 >= %{pki_version}
 
 %description -n python3-ipaserver
 IPA is an integrated solution to provide centrally managed Identity (users,
@@ -982,10 +973,9 @@ cp -r %{_builddir}/freeipa-%{version} %{_builddir}/freeipa-%{version}-python3
 %endif # with_python3
 
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#cp %SOURCE1 install/ui/images/header-logo.png
-#cp %SOURCE2 install/ui/images/login-screen-background.jpg
-#cp %SOURCE3 install/ui/images/login-screen-logo.png
-#cp %SOURCE4 install/ui/images/product-name.png
+cp %SOURCE1 install/ui/images/header-logo.png
+cp %SOURCE2 install/ui/images/login-screen-background.jpg
+cp %SOURCE4 install/ui/images/product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 
 
@@ -1009,8 +999,7 @@ find \
 %configure --with-vendor-suffix=-%{release} \
            %{enable_server_option} \
            %{with_ipatests_option} \
-           %{linter_options} \
-           --with-ipaplatform=rhel
+           %{linter_options}
 
 %make_build
 
@@ -1031,8 +1020,7 @@ find \
 %configure --with-vendor-suffix=-%{release} \
            %{enable_server_option} \
            %{with_ipatests_option} \
-           %{linter_options} \
-           --with-ipaplatform=rhel
+           %{linter_options}
 popd
 %endif # with_python3
 
@@ -1110,6 +1098,10 @@ ln -s %{_bindir}/ipa-test-task-%{python2_version} %{buildroot}%{_bindir}/ipa-tes
 
 # remove files which are useful only for make uninstall
 find %{buildroot} -wholename '*/site-packages/*/install_files.txt' -exec rm {} \;
+
+# RHEL spec file only: START: Replace login-screen-logo.png with a symlink
+ln -sf %{_datadir}/pixmaps/fedora-gdm-logo.png %{buildroot}%{_usr}/share/ipa/ui/images/login-screen-logo.png
+# RHEL spec file only: END: Replace login-screen-logo.png with a symlink
 
 %find_lang %{gettext_domain}
 
@@ -1362,8 +1354,10 @@ fi
 %{_sbindir}/ipactl
 %{_sbindir}/ipa-advise
 %{_sbindir}/ipa-cacert-manage
+%{_sbindir}/ipa-cert-fix
 %{_sbindir}/ipa-winsync-migrate
 %{_sbindir}/ipa-pkinit-manage
+%{_sbindir}/ipa-crlgen-manage
 %{_libexecdir}/certmonger/dogtag-ipa-ca-renew-agent-submit
 %{_libexecdir}/certmonger/ipa-server-guard
 %dir %{_libexecdir}/ipa
@@ -1428,6 +1422,8 @@ fi
 %{_mandir}/man1/ipa-cacert-manage.1*
 %{_mandir}/man1/ipa-winsync-migrate.1*
 %{_mandir}/man1/ipa-pkinit-manage.1*
+%{_mandir}/man1/ipa-crlgen-manage.1*
+%{_mandir}/man1/ipa-cert-fix.1*
 
 %files -n python2-ipaserver
 %defattr(-,root,root,-)
@@ -1748,42 +1744,161 @@ fi
 
 
 %changelog
-* Mon Jul 29 2019 CentOS Sources <bugs@centos.org> - 4.6.4-10.el7.centos.6
-- Roll in CentOS Branding
+* Fri Jun 28 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.5-11.el7
+- Resolves: 1723473 - ipa upgrade fails with trust entry already exists
+  - adtrust upgrade: fix wrong primary principal name, part 2
+- Resolves: 1686302 - ipa trust fetch-domains, server parameter ignored
+  - trust-fetch-domains: make sure we use right KDC when --server is specified
 
-* Thu Jun 6 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.4-10.el7_6.6
-- Resolves: 1716882 - ERROR: invalid 'PKINIT enabled server': all masters must have IPA master role enabled
+* Wed Jun 26 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.5-10.el7
+- Resolves: 1723473 - ipa upgrade fails with trust entry already exists
+  - adtrust upgrade: fix wrong primary principal name
+
+* Tue Jun 4 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.5-9.el7
+- Resolves: 1712794 - ERROR: invalid 'PKINIT enabled server': all masters must have IPA master role enabled
   - Consider configured servers as valid
 
-* Mon Feb 4 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.4-10.el7_6.3
-- Resolves: 1672343 pki spawn fails for IPA replica install from RHEL6 IPA master
+* Mon May 13 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.5-8.el7
+- Resolves: 1702651 - Command ipa conole is broken
+  - ipa console: catch proper exception when history file can not be open
+- Resolves: 1704796 - Wrong CA replication topology created with two replicas
+  - replica install: acknowledge ca_host override
+- Resolves: 1708873 - Unable to upgrade ipa data: IPA version error: data needs to be upgraded (expected version '4.7.90.pre1-3.fc30', current version '4.7.2-8.fc30')
+  - upgrade: adtrust - catch empty result when retrieving list of trusts
+
+* Tue Apr 30 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.5-7.el7
+- Resolves: 1704227 - Wrong logic in ipactl restart leads to start instead of restart pki-tomcatd
+  - ipactl restart: fix wrong logic when checking service list
+
+* Fri Apr 19 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.5-6.el7
+- Resolves: 1700804 - Update Red Hat logo in IdM Server
+
+* Mon Apr 8 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.5-5.el7
+- Resolves: 1697242 Communication with oddjob helper fails
+  - Bypass D-BUS interface definition deficiences for trust-fetch-domains
+
+* Wed Apr 3 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.5-4.el7
+- Resolves: 1686302 ipa trust fetch-domains, server parameter ignored
+  - oddjob: allow to pass options to trust-fetch-domains
+- Resolves: 1695481 ipa trust-add failing with CIFS server communication error
+  - adtrust: define Guests mapping after creating cifs/ principal
+  - net groupmap: force using empty config when mapping Guests
+
+* Mon Apr 1 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.5-3.el7
+- Resolves: 1694623 ipa-kra-install failing with invalid 'role_servrole': must be Unicode text error
+  - ipa-setup-kra: fix python2 parameter
+- Resolves: 1694596 ipa-server-upgrade fails with ConversionError: invalid 'cn': must be Unicode text
+  - ipa-server-upgrade: fix add_systemd_user_hbac
+
+* Fri Mar 29 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.5-2.el7
+- Resolves: 1691334 New defect found in ipa-4.6.5-1.el7
+  - Coverity: fix issue in ipa_extdom_extop.c
+- Resolves: 1666843 ipa-replica-manage force-sync --from keeps prompting "No status yet"
+  - ipa-replica-manage: fix force-sync
+- Resolves: 1594245 [RFE] sysadm_r should be included in default SELinux user map order
+  - Add sysadm_r to default SELinux user map order
+- Resolves: 1527215 RFE: ipa client should setup openldap for GSSAPI
+  - RFE: ipa client should setup openldap for GSSAPI
+- Resolves: 1518939 RFE: Extend IPA to support unadvertised replicas
+  - Unify and simplify LDAP service discovery
+  - Use api.env.container_masters
+  - Consolidate container_masters queries
+  - Add hidden replica feature
+  - ipatests: Exercise hidden replica feature
+  - Simplify and improve tests
+  - Implement server-state --state=enabled/hidden
+  - Consider hidden servers as role provider
+  - Improve config-show to show hidden servers
+  - More test fixes
+  - Don't allow to hide last server for a role
+  - Synchronize hidden state from IPA master role
+  - Test replica installation from hidden replica
+  - Add design draft
+  - Don't fail if config-show does not return servers
+- Resolves: 1517886 double ca acl provoke console error.
+  - Add uniqueness constraint on CA ACL name
+- Resolves: 1498110 Using --auto-reverse and --allow-zone-overlap does not skip zone overlap check
+  - Extend CALessBase::installer_server to accept extra_args
+  - Skip zone overlap check with auto-reverse
+- Resolves: 1496963 [RFE] Provide an option to include FQDN in IDM topology graph
+  - Web UI (topology graph): Show FQDN for nodes if they have no common DNS zone
+- Resolves: 1345975 [RFE] Support One-Way Trust authenticated by trust secret
+  - Replace hard-coded paths with path constants
+  - Support Samba 4.9
+  - Add design page for one-way trust to AD with shared secret
+  - trust: allow trust agents to read POSIX identities of trust
+  - trusts: add support for one-way shared secret trust
+  - upgrade: upgrade existing trust agreements to new layout
+  - upgrade: add trust upgrade to actual upgrade code
+- Resolves: 1690191 [RFE] Offline Certificate Renewal System
+  - Extract ca_renewal cert update subroutine
+  - cainstance: add function to determine ca_renewal nickname
+  - constants: add ca_renewal container
+  - Add ipa-cert-fix tool
+  - ipa-cert-fix: add man page
+  - ipa-cert-fix: use customary exit statuses
+- Resolves: 1631826 Create a warning that SSSD needs restart after idrange-mod
+  - Show a notification that sssd needs restarting after idrange-mod
+
+* Wed Mar 20 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.5-1.el7
+- Resolves: 1677197 Rebase IPA to latest 4.6.x version
+- Resolves: 1690037[RFE] Add utility to promote CA replica to CRL master
+- Resolves: 1689585 Cannot install ipa-server on rhel7.7
+- Resolves: 1672184 Fix compile issue with new 389-ds
+- Resolves: 1672180 pki spawn fails for IPA replica install from RHEL6 IPA master
+- Resolves: 1669012 host_del and host_disable fails, ra.find() search for every certificates instead of the host's certificate by subject
+- Resolves: 1658701 ipa-replica-install fails migrating RHEL 6 to 7
+- Resolves: 1651834 searching for ipa users by certificate fails
+- Resolves: 1644874 IPA Upgrade failed with "unable to convert the attribute u'cACertificate;binary'"
+- Resolves: 1638545 ipa-advise command points to old URL's.
+- Resolves: 1637717 RFE: Validation and better error messages when novajoin fails because of SSL errors
+- Resolves: 1599939 'ipa vault-retrieve' is failing with "ipa: ERROR: an internal error has occurred"
+- Resolves: 1593454 In IPA WebUI, a warning appears in the background(warning message behind the dialog box).
+- Resolves: 1586268 [RFE] Red Hat Identity Manager IP SANs
+- Resolves: 1579037 Adding 3rd Party CAs to IPA results in SmartCard preparation script failure
+- Resolves: 1577967 Users with user creation/modification privileges fail to add the "--radius-username" option when creating users
+- Resolves: 1572674 ipa-cacert-manage cannot import PKCS#7 files
+- Resolves: 1562422 [RFE] Allow IPA Services to Start After the IPA Backup Has Completed
+- Resolves: 1562396 IPA numeric username breaks sudo and getent
+- Resolves: 1533228 The ipa-replica-install command failed, exception: ValidationError: invalid 'dnszoneidnsname': only master zones can contain records
+- Resolves: 1497334 ipa-server-install should prevent installations with single label domains
+- Resolves: 1493541 ipa-pkinit-manage reports a switch from local pkinit to full pkinit configuration was successful although it was not.
+- Resolves: 1485217 [RFE] Warn or adjust umask if it is too restrictive to break installation
+- Resolves: 1428690 ipa-backup does not create log file at /var/log/
+- Resolves: 1408439 ipa idoverrideuser-find view --anchor fails to return output
+- Resolves: 1390757 automember-rebuild crashes
+- Resolves: 1376024 During one step replica install the command accepts both OTP and Admin password simultaneously
+- Resolves: 1245626 ipa-client-install modifies /etc/openldap/ldap.conf in a way which is unhandy for openldap-clients
+
+* Mon Feb 04 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.4-12.el7
+- Resolves: 1672180 pki spawn fails for IPA replica install from RHEL6 IPA master
   - Update mod_nss cipher list so there is overlap with a 4.x master
-- Resolves: 1672342 Fix compile issue with new 389-ds
+- Resolves: 1672184 Fix compile issue with new 389-ds
   - ipa-sidgen: make internal fetch_attr helper really internal
-- Resolves: 1672176 host_del and host_disable fails, ra.find() search for every certificates instead of the host's certificate by subject
+- Resolves: 1669012 host_del and host_disable fails, ra.find() search for every certificates instead of the host's certificate by subject
   - Add workaround for slow host/service del
   - Optimize cert remove case
-- Resolves: 1672238 The ipa-replica-install command failed, exception: ValidationError: invalid 'dnszoneidnsname': only master zones can contain record
+- Resolves: 1533228 The ipa-replica-install command failed, exception: ValidationError: invalid 'dnszoneidnsname': only master zones can contain record
   - replica installation: add master record only if in managed zone
   - ipatests: add test for replica in forward zone
 
-* Tue Dec 18 2018 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.4-10.el7_6.2
-- Resolves: 1659492 searching for ipa users by certificate fails
+* Tue Dec 18 2018 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.4-11.el7
+- Resolves: 1651834 searching for ipa users by certificate fails
   - ipaldap.py: fix method creating a ldap filter for IPACertificate
   - ipatests: add xmlrpc test for user|host-find --certificate
-- Resolves: 1659509 IPA Upgrade failed with "unable to convert the attribute u'cACertificate;binary'"
+- Resolves: 1644874 IPA Upgrade failed with "unable to convert the attribute u'cACertificate;binary'"
   - ipa upgrade: handle double-encoded certificates
   - ipatests: add upgrade test for double-encoded cacert
   - ipatests: fix TestUpgrade::test_double_encoded_cacert
-- Resolves: 1659500 'ipa vault-retrieve' is failing with "ipa: ERROR: an internal error has occurred"
+- Resolves: 1599939 'ipa vault-retrieve' is failing with "ipa: ERROR: an internal error has occurred"
   - Add a shared-vault-retrieve test
   - Add a "Find enabled services" ACI in 20-aci.update so that all users can find IPA servers and services. ACI suggested by Christian Heimes.
-- Resolves: 1659511 ipa-pkinit-manage reports a switch from local pkinit to full pkinit configuration was successful although it was not.
+- Resolves: 1493541 ipa-pkinit-manage reports a switch from local pkinit to full pkinit configuration was successful although it was not.
   - ipatest: add test for ipa-pkinit-manage enable|disable
   - PKINIT: fix ipa-pkinit-manage enable|disable
-- Resolves: 1659499 automember-rebuild crashes
+- Resolves: 1390757 automember-rebuild crashes
   - Find orphan automember rules
-- Resolves: 1660389 ipa-replica-install fails migrating RHEL 6 to 7
+- Resolves: 1658701 ipa-replica-install fails migrating RHEL 6 to 7
   - replication: check remote ds version before editing attributes
 
 * Tue Sep 18 2018 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.4-10.el7

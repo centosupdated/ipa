@@ -1,4 +1,4 @@
-From 230a9128ebe8e7a18b11e1b922e63b9e0acf9973 Mon Sep 17 00:00:00 2001
+From c70d8d9db7cdfd0ccea8970318effc433a705ece Mon Sep 17 00:00:00 2001
 From: Jan Cholasta <jcholast@redhat.com>
 Date: Tue, 14 Mar 2017 15:48:07 +0000
 Subject: [PATCH] Change branding to IPA and Identity Management
@@ -25,7 +25,9 @@ Subject: [PATCH] Change branding to IPA and Identity Management
  install/tools/man/ipa-backup.1             |   2 +-
  install/tools/man/ipa-ca-install.1         |   2 +-
  install/tools/man/ipa-cacert-manage.1      |   2 +-
+ install/tools/man/ipa-cert-fix.1           |   6 +-
  install/tools/man/ipa-compat-manage.1      |   2 +-
+ install/tools/man/ipa-crlgen-manage.1      |   2 +-
  install/tools/man/ipa-csreplica-manage.1   |   2 +-
  install/tools/man/ipa-dns-install.1        |   4 +-
  install/tools/man/ipa-kra-install.1        |   2 +-
@@ -53,11 +55,13 @@ Subject: [PATCH] Change branding to IPA and Identity Management
  install/ui/sync_otp.html                   |   2 +-
  ipaserver/advise/plugins/legacy_clients.py |   8 +-
  ipaserver/install/dns.py                   |   2 +-
+ ipaserver/install/ipa_cert_fix.py          |   2 +-
  ipaserver/install/ipa_kra_install.py       |   4 +-
  ipaserver/install/server/install.py        |   2 +-
  ipaserver/install/server/replicainstall.py |   2 +-
+ ipaserver/plugins/certprofile.py           |   2 +-
  ipaserver/plugins/sudorule.py              |   4 +-
- 53 files changed, 165 insertions(+), 120 deletions(-)
+ 57 files changed, 171 insertions(+), 126 deletions(-)
 
 diff --git a/client/man/default.conf.5 b/client/man/default.conf.5
 index f21d9d5b7a02e9c9858bb44cf3f2f4c16655901a..d6c1e42d1af3a2085451f43240d7e719143bb10b 100644
@@ -280,7 +284,7 @@ index 19e3e6832bea774244bc949ce44a27f5ebebaed0..2a92ec6aebeb0932b58dd092ba4188e1
  You may place your schema files in a subdirectory too, the code that loads
  schema files processes recursively all subdirectories of schema.d.
 diff --git a/install/tools/ipa-adtrust-install b/install/tools/ipa-adtrust-install
-index a870d136e242affe6627cd4c44a173a80a9ab1c6..f0e72b3adaa5ef27a11c11feb787019b6db71e62 100755
+index 19bd21866119b4a23f5a6a02cc8ea37c8f5d36ea..e14d80e845bc81072ace2f99987fdb3d01f90ac6 100755
 --- a/install/tools/ipa-adtrust-install
 +++ b/install/tools/ipa-adtrust-install
 @@ -141,11 +141,11 @@ def main():
@@ -298,7 +302,7 @@ index a870d136e242affe6627cd4c44a173a80a9ab1c6..f0e72b3adaa5ef27a11c11feb787019b
      # print "  * Add a SID to all users and Posix groups"
      print("")
 diff --git a/install/tools/ipa-replica-conncheck b/install/tools/ipa-replica-conncheck
-index 067e47bcbf51048fd301ad48dfa29adecaa5bafb..ecb23c22da8a84a75c65b1dc4fc4889567a19cfc 100755
+index a91a2a7e7b18a9c78a1a7bb6daf59a13b72799fc..f63b6792aabbc6c08231176931703031fd9c59c7 100755
 --- a/install/tools/ipa-replica-conncheck
 +++ b/install/tools/ipa-replica-conncheck
 @@ -290,7 +290,7 @@ class PortResponder(threading.Thread):
@@ -370,7 +374,7 @@ index 99ff918789f2178c7b1132b2e7d911900430f3cf..fb6382fcdddcb7358671b67e72c72a4d
  ipa\-ca\-install \- Install a CA on a server
  .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipa-cacert-manage.1 b/install/tools/man/ipa-cacert-manage.1
-index bacd56b5a89f0c5f4453a6287f15d5004148be12..ed69e843528a7f013ede283b2b813304192891ee 100644
+index 0cd34ee77e8b007073af2fbc66875c0e6c11bbfd..84fbc1a7cbe9715b8bdbd1aa9952605ed9bc5719 100644
 --- a/install/tools/man/ipa-cacert-manage.1
 +++ b/install/tools/man/ipa-cacert-manage.1
 @@ -16,7 +16,7 @@
@@ -382,6 +386,37 @@ index bacd56b5a89f0c5f4453a6287f15d5004148be12..ed69e843528a7f013ede283b2b813304
  .SH "NAME"
  ipa\-cacert\-manage \- Manage CA certificates in IPA
  .SH "SYNOPSIS"
+diff --git a/install/tools/man/ipa-cert-fix.1 b/install/tools/man/ipa-cert-fix.1
+index 3edef3118947d203d8972994d0d880850302a348..1ce655965331f0792a3ac2b32cbf1bb5bb675dfb 100644
+--- a/install/tools/man/ipa-cert-fix.1
++++ b/install/tools/man/ipa-cert-fix.1
+@@ -1,7 +1,7 @@
+ .\"
+ .\" Copyright (C) 2019  FreeIPA Contributors see COPYING for license
+ .\"
+-.TH "ipa-cert-fix" "1" "Mar 25 2019" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-cert-fix" "1" "Mar 25 2019" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-cert\-fix \- Renew expired certificates
+ .SH "SYNOPSIS"
+@@ -9,7 +9,7 @@ ipa\-cert\-fix [options]
+ .SH "DESCRIPTION"
+ 
+ \fIipa-cert-fix\fR is a tool for recovery when expired certificates
+-prevent the normal operation of FreeIPA.  It should ONLY be used in
++prevent the normal operation of IPA.  It should ONLY be used in
+ such scenarios, and backup of the system, especially certificates
+ and keys, is \fBSTRONGLY RECOMMENDED\fR.
+ 
+@@ -22,7 +22,7 @@ This tool cannot renew certificates signed by external CAs.  To
+ install new, externally-signed HTTP, LDAP or KDC certificates, use
+ \fIipa-server-certinstall(1)\fR.
+ 
+-\fIipa-cert-fix\fR will examine FreeIPA and Certificate System
++\fIipa-cert-fix\fR will examine IPA and Certificate System
+ certificates and renew certificates that are expired, or close to
+ expiry (less than two weeks).  If any "shared" certificates are
+ renewed, \fIipa-cert-fix\fR will set the current server to be the CA
 diff --git a/install/tools/man/ipa-compat-manage.1 b/install/tools/man/ipa-compat-manage.1
 index f22b1743e31c3b07132acfcfdd8600544f9ace6c..26470331a127af9445c4473525434c237e23dbcf 100644
 --- a/install/tools/man/ipa-compat-manage.1
@@ -394,6 +429,19 @@ index f22b1743e31c3b07132acfcfdd8600544f9ace6c..26470331a127af9445c4473525434c23
 +.TH "ipa-compat-manage" "1" "Dec 2 2008" "IPA" "IPA Manual Pages"
  .SH "NAME"
  ipa\-compat\-manage \- Enables or disables the schema compatibility plugin
+ .SH "SYNOPSIS"
+diff --git a/install/tools/man/ipa-crlgen-manage.1 b/install/tools/man/ipa-crlgen-manage.1
+index 1fa48cecacce57d5d59945abf57104f5886108ad..f17573bbc5118553bfaab06aabd1a0c2c790b54c 100644
+--- a/install/tools/man/ipa-crlgen-manage.1
++++ b/install/tools/man/ipa-crlgen-manage.1
+@@ -1,7 +1,7 @@
+ .\"
+ .\" Copyright (C) 2019  FreeIPA Contributors see COPYING for license
+ .\"
+-.TH "ipa-crlgen-manage" "1" "Feb 12 2019" "FreeIPA" "FreeIPA Manual Pages"
++.TH "ipa-crlgen-manage" "1" "Feb 12 2019" "IPA" "IPA Manual Pages"
+ .SH "NAME"
+ ipa\-crlgen\-manage \- Enables or disables CRL generation
  .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipa-csreplica-manage.1 b/install/tools/man/ipa-csreplica-manage.1
 index ab5bfddd884f65b6806c4e69f212324dc5b67c5f..6d039751ea4925b67240cb06fea1e678900b075e 100644
@@ -900,10 +948,10 @@ index 5814b6c578c250d253c8eabeff7a787f1b24f10b..36a51ca62899790da3b8788fcd8a32ff
      <!--[if IE]>
      <meta id="ie-detector">
 diff --git a/ipaserver/advise/plugins/legacy_clients.py b/ipaserver/advise/plugins/legacy_clients.py
-index 7916965dddfec7e4c2aa34b081d4c1ba6fc953a7..c0d6c73f4f3d55ac3eb3636273f475415ad1d877 100644
+index 2a56922b83417f30a5b53d875dc597bc8073fd24..0e322fe96a6cd7f9812427f3a5e758ec7d3cde00 100644
 --- a/ipaserver/advise/plugins/legacy_clients.py
 +++ b/ipaserver/advise/plugins/legacy_clients.py
-@@ -92,7 +92,7 @@ class config_redhat_sssd_before_1_9(config_base_legacy_client):
+@@ -94,7 +94,7 @@ class config_redhat_sssd_before_1_9(config_base_legacy_client):
      Legacy client configuration for Red Hat based systems, using SSSD.
      """
      description = ('Instructions for configuring a system with an old version '
@@ -912,7 +960,7 @@ index 7916965dddfec7e4c2aa34b081d4c1ba6fc953a7..c0d6c73f4f3d55ac3eb3636273f47541
                     'instructions is targeted for platforms that include '
                     'the authconfig utility, which are all Red Hat based '
                     'platforms.')
-@@ -127,7 +127,7 @@ class config_generic_linux_sssd_before_1_9(config_base_legacy_client):
+@@ -129,7 +129,7 @@ class config_generic_linux_sssd_before_1_9(config_base_legacy_client):
      using SSSD.
      """
      description = ('Instructions for configuring a system with an old version '
@@ -921,7 +969,7 @@ index 7916965dddfec7e4c2aa34b081d4c1ba6fc953a7..c0d6c73f4f3d55ac3eb3636273f47541
                     'instructions is targeted for linux systems that do not '
                     'include the authconfig utility.')
  
-@@ -182,7 +182,7 @@ class config_redhat_nss_pam_ldapd(config_base_legacy_client):
+@@ -184,7 +184,7 @@ class config_redhat_nss_pam_ldapd(config_base_legacy_client):
      using nss-pam-ldapd.
      """
      description = ('Instructions for configuring a system with nss-pam-ldapd '
@@ -930,7 +978,7 @@ index 7916965dddfec7e4c2aa34b081d4c1ba6fc953a7..c0d6c73f4f3d55ac3eb3636273f47541
                     'for platforms that include the authconfig utility, which '
                     'are all Red Hat based platforms.')
  
-@@ -350,7 +350,7 @@ class config_redhat_nss_ldap(config_base_legacy_client):
+@@ -352,7 +352,7 @@ class config_redhat_nss_ldap(config_base_legacy_client):
      using nss-ldap.
      """
      description = ('Instructions for configuring a system with nss-ldap '
@@ -940,7 +988,7 @@ index 7916965dddfec7e4c2aa34b081d4c1ba6fc953a7..c0d6c73f4f3d55ac3eb3636273f47541
                     'are all Red Hat based platforms.')
  
 diff --git a/ipaserver/install/dns.py b/ipaserver/install/dns.py
-index e4f73ac025dfe8aa19ef99c8d0ab9379caa32610..897c40a6c02899bfe60228dd73e5c71c0b59c3be 100644
+index 930e038e4d7629563d2cea39fe581987dd0edfef..34adfb83763c736139a333c01d0494e47ae21dd4 100644
 --- a/ipaserver/install/dns.py
 +++ b/ipaserver/install/dns.py
 @@ -150,7 +150,7 @@ def install_check(standalone, api, replica, options, hostname):
@@ -952,11 +1000,24 @@ index e4f73ac025dfe8aa19ef99c8d0ab9379caa32610..897c40a6c02899bfe60228dd73e5c71c
          print("")
          print("This includes:")
          print("  * Configure DNS (bind)")
+diff --git a/ipaserver/install/ipa_cert_fix.py b/ipaserver/install/ipa_cert_fix.py
+index fff054c230c414fdf10eef1cf1b00697a63e386a..a5871dad305b68d79dc40958c97df9a336beedb6 100644
+--- a/ipaserver/install/ipa_cert_fix.py
++++ b/ipaserver/install/ipa_cert_fix.py
+@@ -44,7 +44,7 @@ msg = """
+                           WARNING
+ 
+ ipa-cert-fix is intended for recovery when expired certificates
+-prevent the normal operation of FreeIPA.  It should ONLY be used
++prevent the normal operation of IPA.  It should ONLY be used
+ in such scenarios, and backup of the system, especially certificates
+ and keys, is STRONGLY RECOMMENDED.
+ 
 diff --git a/ipaserver/install/ipa_kra_install.py b/ipaserver/install/ipa_kra_install.py
-index b536685f5f1f3fccab07fd37aa001958e2d38420..1a0b96b000a4c4166054dee9d63b6f239741b40f 100644
+index 006bc92bec581e1983f11bfd75498b5484f2567a..6302c4cf0798aab420198975c01874a8bfd41d4f 100644
 --- a/ipaserver/install/ipa_kra_install.py
 +++ b/ipaserver/install/ipa_kra_install.py
-@@ -90,7 +90,7 @@ class KRAInstall(admintool.AdminTool):
+@@ -91,7 +91,7 @@ class KRAInstall(admintool.AdminTool):
          if options.uninstall:
              sys.exit(
                  'ERROR: Standalone KRA uninstallation was removed in '
@@ -965,7 +1026,7 @@ index b536685f5f1f3fccab07fd37aa001958e2d38420..1a0b96b000a4c4166054dee9d63b6f23
                  'issues.')
          else:
              return KRAInstaller
-@@ -101,7 +101,7 @@ class KRAInstaller(KRAInstall):
+@@ -102,7 +102,7 @@ class KRAInstaller(KRAInstall):
  
      INSTALLER_START_MESSAGE = '''
          ===================================================================
@@ -975,10 +1036,10 @@ index b536685f5f1f3fccab07fd37aa001958e2d38420..1a0b96b000a4c4166054dee9d63b6f23
      '''
  
 diff --git a/ipaserver/install/server/install.py b/ipaserver/install/server/install.py
-index a341408f78f24055d807ae49c8a0cda81bfb3ec4..eeeb2977a98790585b8b8d4467ee4ad0e6c2f217 100644
+index c1e593e467cdb856a4ab3251ee103f3da3386a82..78169b501809fcd4db43e433ca4a1693d0c2b92f 100644
 --- a/ipaserver/install/server/install.py
 +++ b/ipaserver/install/server/install.py
-@@ -377,7 +377,7 @@ def install_check(installer):
+@@ -387,7 +387,7 @@ def install_check(installer):
  
      print("======================================="
            "=======================================")
@@ -988,10 +1049,10 @@ index a341408f78f24055d807ae49c8a0cda81bfb3ec4..eeeb2977a98790585b8b8d4467ee4ad0
      print("This includes:")
      if setup_ca:
 diff --git a/ipaserver/install/server/replicainstall.py b/ipaserver/install/server/replicainstall.py
-index eb354f81ba6e4cbc3848f9c24338fb85cc7639ae..7e9a1ce5d8c2b8a6fe445148afd66e61553b0e07 100644
+index e13b7f18c4d4df7efde50ac9cb7d2f71bfa765cc..7f23414516e718d95ce510d20885240c6dc976b5 100644
 --- a/ipaserver/install/server/replicainstall.py
 +++ b/ipaserver/install/server/replicainstall.py
-@@ -621,7 +621,7 @@ def check_domain_level_is_supported(current):
+@@ -628,7 +628,7 @@ def check_domain_level_is_supported(current):
      above_upper_bound = current > constants.MAX_DOMAIN_LEVEL
  
      if under_lower_bound or above_upper_bound:
@@ -1000,6 +1061,19 @@ index eb354f81ba6e4cbc3848f9c24338fb85cc7639ae..7e9a1ce5d8c2b8a6fe445148afd66e61
                     "the Domain Level which is currently set for "
                     "this domain. The Domain Level needs to be "
                     "raised before installing a replica with "
+diff --git a/ipaserver/plugins/certprofile.py b/ipaserver/plugins/certprofile.py
+index 5e8dbca0469bb0234449cce09e20212886fc3f9e..ffc5fcb4c491dbf33606eae80f9092d38e672d52 100644
+--- a/ipaserver/plugins/certprofile.py
++++ b/ipaserver/plugins/certprofile.py
+@@ -57,7 +57,7 @@ PROFILE CONFIGURATION FORMAT:
+ The profile configuration format is the raw property-list format
+ used by Dogtag Certificate System.  The XML format is not supported.
+ 
+-The following restrictions apply to profiles managed by FreeIPA:
++The following restrictions apply to profiles managed by IPA:
+ 
+ - When importing a profile the "profileId" field, if present, must
+   match the ID given on the command line.
 diff --git a/ipaserver/plugins/sudorule.py b/ipaserver/plugins/sudorule.py
 index 6037938330f13a30d0ccfbedcaac59c567bda0d6..b8a0c82d394edb8744de34394895b86fae2c321f 100644
 --- a/ipaserver/plugins/sudorule.py
