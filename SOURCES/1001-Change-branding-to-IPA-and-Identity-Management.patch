@@ -1,4 +1,4 @@
-From c70d8d9db7cdfd0ccea8970318effc433a705ece Mon Sep 17 00:00:00 2001
+From 6a6ce48f49a66edaead21c491cc1b09ae137e63f Mon Sep 17 00:00:00 2001
 From: Jan Cholasta <jcholast@redhat.com>
 Date: Tue, 14 Mar 2017 15:48:07 +0000
 Subject: [PATCH] Change branding to IPA and Identity Management

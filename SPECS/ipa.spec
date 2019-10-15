@@ -42,8 +42,8 @@
 
 %global alt_name freeipa
 %if 0%{?rhel}
-# 1.15.1-7: certauth (http://krbdev.mit.edu/rt/Ticket/Display.html?id=8561)
-%global krb5_version 1.15.1-4
+# 1.15.1-36: https://bugzilla.redhat.com/show_bug.cgi?id=1755223
+%global krb5_version 1.15.1-36
 # Require 4.6.0-4 which brings RC4 for FIPS + trust fixes to priv. separation
 %global samba_version 4.7.0
 # 0.7.16: https://github.com/drkjam/netaddr/issues/71
@@ -102,7 +102,7 @@
 
 Name:           ipa
 Version:        %{IPA_VERSION}
-Release:        11%{?dist}
+Release:        11%{?dist}.3
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
@@ -110,9 +110,9 @@ License:        GPLv3+
 URL:            http://www.freeipa.org/
 Source0:        https://releases.pagure.org/freeipa/freeipa-%{version}.tar.gz
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#Source1:        header-logo.png
-#Source2:        login-screen-background.jpg
-#Source4:        product-name.png
+Source1:        header-logo.png
+Source2:        login-screen-background.jpg
+Source4:        product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
@@ -170,6 +170,14 @@ Patch0050:	0050-ipa-cert-fix-fix-spurious-renewal-master-change.patch
 Patch0051:	0051-adtrust-upgrade-fix-wrong-primary-principal-name.patch
 Patch0052:	0052-adtrust-upgrade-fix-wrong-primary-principal-name-par.patch
 Patch0053:	0053-trust-fetch-domains-make-sure-we-use-right-KDC-when-.patch
+Patch0054:      0054-add-default-access-control-when-migrating-trust-obje.patch
+Patch0055:      0055-adtrust-add-default-read_keys-permission-for-TDO-obj.patch
+Patch0056:      0056-Disable-deprecated-lambda-check-in-adtrust-upgrade-c.patch
+Patch0057:      0057-Handle-missing-LWCA-certificate-or-chain.patch
+Patch0058:      0058-Fix-CustodiaClient-ccache-handling.patch
+Patch0059:      0059-CustodiaClient-use-ldapi-when-ldap_uri-not-specified.patch
+Patch0060:      0060-CustodiaClient-fix-IPASecStore-config-on-ipa-4-7.patch
+Patch0061:      0061-Bump-krb5-min-version.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1002:      1002-Package-copy-schema-to-ca.py.patch
 Patch1003:      1003-Revert-Increased-mod_wsgi-socket-timeout.patch
@@ -423,10 +431,7 @@ Requires: oddjob
 Requires: gssproxy >= 0.7.0-2
 # 1.15.2: FindByNameAndCertificate (https://pagure.io/SSSD/sssd/issue/3050)
 Requires: sssd-dbus >= 1.15.2
-
-%if 0%{?centos} == 0
 Requires: system-logos >= 70.7.0
-%endif
 
 Provides: %{alt_name}-server = %{version}
 Conflicts: %{alt_name}-server
@@ -976,9 +981,9 @@ cp -r %{_builddir}/freeipa-%{version} %{_builddir}/freeipa-%{version}-python3
 %endif # with_python3
 
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#cp %SOURCE1 install/ui/images/header-logo.png
-#cp %SOURCE2 install/ui/images/login-screen-background.jpg
-#cp %SOURCE4 install/ui/images/product-name.png
+cp %SOURCE1 install/ui/images/header-logo.png
+cp %SOURCE2 install/ui/images/login-screen-background.jpg
+cp %SOURCE4 install/ui/images/product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 
 
@@ -1002,8 +1007,7 @@ find \
 %configure --with-vendor-suffix=-%{release} \
            %{enable_server_option} \
            %{with_ipatests_option} \
-           %{linter_options} \
-           --with-ipaplatform=rhel
+           %{linter_options}
 
 %make_build
 
@@ -1024,8 +1028,7 @@ find \
 %configure --with-vendor-suffix=-%{release} \
            %{enable_server_option} \
            %{with_ipatests_option} \
-           %{linter_options} \
-           --with-ipaplatform=rhel
+           %{linter_options}
 popd
 %endif # with_python3
 
@@ -1104,11 +1107,9 @@ ln -s %{_bindir}/ipa-test-task-%{python2_version} %{buildroot}%{_bindir}/ipa-tes
 # remove files which are useful only for make uninstall
 find %{buildroot} -wholename '*/site-packages/*/install_files.txt' -exec rm {} \;
 
-%if 0%{?centos} == 0
 # RHEL spec file only: START: Replace login-screen-logo.png with a symlink
 ln -sf %{_datadir}/pixmaps/fedora-gdm-logo.png %{buildroot}%{_usr}/share/ipa/ui/images/login-screen-logo.png
 # RHEL spec file only: END: Replace login-screen-logo.png with a symlink
-%endif
 
 %find_lang %{gettext_domain}
 
@@ -1751,8 +1752,19 @@ fi
 
 
 %changelog
-* Tue Aug 06 2019 CentOS Sources <bugs@centos.org> - 4.6.5-11.el7.centos
-- Roll in CentOS Branding
+* Mon Sep 30 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.5-11.el7_7.3
+- Resolves: #1756914 - Sub-CA key replication failure
+  - Handle missing LWCA certificate or chain
+  - Fix CustodiaClient ccache handling
+  - CustodiaClient: use ldapi when ldap_uri not specified
+  - CustodiaClient: fix IPASecStore config on ipa-4-7
+  - Bump krb5 min version
+
+* Tue Sep 17 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.5-11.el7_7.2
+- Resolves: #1752740 - when migrating trusted domain object structure, add default access control definitions, if they were missing in old trust objects
+  - add default access control when migrating trust objects
+  - adtrust: add default read_keys permission for TDO objects
+  - Disable deprecated-lambda check in adtrust upgrade code
 
 * Fri Jun 28 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.5-11.el7
 - Resolves: 1723473 - ipa upgrade fails with trust entry already exists
