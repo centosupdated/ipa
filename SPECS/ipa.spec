@@ -1717,6 +1717,9 @@ fi
 
 
 %changelog
+* Sat Nov 02 2019 CentOS Sources <bugs@centos.org> - 4.6.6-8.el7.centos
+- Roll in CentOS Branding
+
 * Mon Sep 30 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.6-8.el7
 - Resolves: #1755223 - Sub-CA key replication failure
   - Handle missing LWCA certificate or chain
