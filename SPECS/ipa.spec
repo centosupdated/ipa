@@ -1393,6 +1393,9 @@ fi
 
 
 %changelog
+* Tue Nov 05 2019 CentOS Sources <bugs@centos.org> - 4.8.0-11.el8.centos
+- Apply debranding changes
+
 * Mon Sep 23 2019 Thomas Woerner <twoerner@redhat.com> - 4.8.0-11
 - Adtrust: avoid using timestamp in klist output
   Resolves: RHBZ#1750242
