@@ -1391,6 +1391,9 @@ fi
 
 
 %changelog
+* Tue Nov 05 2019 CentOS Sources <bugs@centos.org> - 4.8.0-10.el8.centos
+- Apply debranding changes
+
 * Thu Aug 29 2019 Thomas Woerner <twoerner@redhat.com> - 4.8.0-10
 - Fix automount behavior with authselect
   Resolves: RHBZ#1740167
