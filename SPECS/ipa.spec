@@ -143,6 +143,10 @@ URL:            http://www.freeipa.org/
 Source0:        https://releases.pagure.org/freeipa/freeipa-%{version}.tar.gz
 Source1:        https://releases.pagure.org/freeipa/freeipa-%{version}.tar.gz.asc
 
+# CentOS spec file only: START
+Source9001:     system-logo-icon.png
+# CentOS spec file only: END
+
 # RHEL spec file only: START: Change branding to IPA and Identity Management
 # Moved branding logos and background to redhat-logos-ipa-80.4:
 # header-logo.png, login-screen-background.jpg, login-screen-logo.png,
@@ -165,6 +169,7 @@ Patch0012:      0012-add-default-access-control-configuration-to-trusted-domain-
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1002:      1002-4.8.0-Remove-csrgen.patch
 # RHEL spec file only: END
+
 
 # For the timestamp trick in patch application
 BuildRequires:  diffstat
@@ -779,6 +784,11 @@ done
 # header-logo.png, login-screen-background.jpg, login-screen-logo.png,
 # product-name.png
 # RHEL spec file only: END
+
+# CentOS spec file only: START
+# Change favicon using CentOS logo
+cp %{SOURCE9001} install/ui/favicon.ico
+# CentOS spec file only: END
 
 %build
 # RHEL spec file only: START
