@@ -168,6 +168,13 @@ Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1002:      1002-4.8.0-Remove-csrgen.patch
 # RHEL spec file only: END
 
+# CentOS spec file only: START
+Source9001:     system-logo-icon.png
+Patch9001:      9001-Update-ipa.css.patch
+Patch9002:      9002-Update-login.less.patch
+Patch9003:      9003-Update-variables.less.patch
+# CentOS spec file only: END
+
 # For the timestamp trick in patch application
 BuildRequires:  diffstat
 
@@ -794,7 +801,8 @@ export PYTHON=%{__python3}
 %configure --with-vendor-suffix=-%{release} \
            %{enable_server_option} \
            %{with_ipatests_option} \
-           %{linter_options}
+           %{linter_options} \
+           --with-ipaplatform=rhel
 
 # run build in default dir
 # -Onone is workaround for https://bugzilla.redhat.com/show_bug.cgi?id=1398405
