@@ -143,10 +143,6 @@ URL:            http://www.freeipa.org/
 Source0:        https://releases.pagure.org/freeipa/freeipa-%{version}.tar.gz
 Source1:        https://releases.pagure.org/freeipa/freeipa-%{version}.tar.gz.asc
 
-# CentOS spec file only: START
-Source9001:     system-logo-icon.png
-# CentOS spec file only: END
-
 # RHEL spec file only: START: Change branding to IPA and Identity Management
 # Moved branding logos and background to redhat-logos-ipa-80.4:
 # header-logo.png, login-screen-background.jpg, login-screen-logo.png,
@@ -170,6 +166,12 @@ Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1002:      1002-4.8.0-Remove-csrgen.patch
 # RHEL spec file only: END
 
+# CentOS spec file only: START
+Source9001:     system-logo-icon.png
+Patch9001:      9001-Update-ipa.css.patch
+Patch9002:      9002-Update-login.less.patch
+Patch9003:      9003-Update-variables.less.patch
+# CentOS spec file only: END
 
 # For the timestamp trick in patch application
 BuildRequires:  diffstat
