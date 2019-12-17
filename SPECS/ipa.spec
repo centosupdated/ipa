@@ -135,7 +135,7 @@
 
 Name:           %{package_name}
 Version:        %{IPA_VERSION}
-Release:        11%{?dist}
+Release:        13%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 License:        GPLv3+
@@ -162,16 +162,11 @@ Patch0009:      0009-extdom-unify-error-code-handling-especially-LDAP_NO_SUCH_OB
 Patch0010:      0010-Fix-automount-behavior-with-authselect_rhbz#1740167.patch
 Patch0011:      0011-adtrust-avoid-using-timestamp-in-klist-output_ed1c1626-rhbz#1750242.patch
 Patch0012:      0012-add-default-access-control-configuration-to-trusted-domain-objects_rhbz#1751707.patch
+Patch0013:      0013-Do-not-run-trust-upgrade-code-if-master-lacks-Samba-bindings_1854038_rhbz#1773516.patch
+Patch0014:      0014-CVE-2019-10195-and-CVE-2019-14867.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1002:      1002-4.8.0-Remove-csrgen.patch
 # RHEL spec file only: END
-
-# CentOS spec file only: START
-Source9001:     system-logo-icon.png
-Patch9001:      9001-Update-ipa.css.patch
-Patch9002:      9002-Update-login.less.patch
-Patch9003:      9003-Update-variables.less.patch
-# CentOS spec file only: END
 
 # For the timestamp trick in patch application
 BuildRequires:  diffstat
@@ -787,11 +782,6 @@ done
 # product-name.png
 # RHEL spec file only: END
 
-# CentOS spec file only: START
-# Change favicon using CentOS logo
-cp %{SOURCE9001} install/ui/favicon.ico
-# CentOS spec file only: END
-
 %build
 # RHEL spec file only: START
 autoreconf -i -f
@@ -804,8 +794,7 @@ export PYTHON=%{__python3}
 %configure --with-vendor-suffix=-%{release} \
            %{enable_server_option} \
            %{with_ipatests_option} \
-           %{linter_options} \
-           --with-ipaplatform=rhel
+           %{linter_options}
 
 # run build in default dir
 # -Onone is workaround for https://bugzilla.redhat.com/show_bug.cgi?id=1398405
@@ -1406,8 +1395,15 @@ fi
 
 
 %changelog
-* Tue Nov 05 2019 CentOS Sources <bugs@centos.org> - 4.8.0-11.el8.centos
-- Apply debranding changes
+* Tue Nov 26 2019 Alexander Bokovoy <abokovoy@redhat.com> - 4.8.0-13
+- CVE-2019-14867: Denial of service in IPA server due to wrong use of ber_scanf()
+  Resolves: RHBZ#1767303
+- CVE-2019-10195: Don't log passwords embedded in commands in calls using batch
+  Resolves: RHBZ#1728125
+
+* Thu Nov 21 2019 Thomas Woerner <twoerner@redhat.com> - 4.8.0-12
+- Do not run trust upgrade code if master lacks Samba bindings
+  Resolves: RHBZ#1773516
 
 * Mon Sep 23 2019 Thomas Woerner <twoerner@redhat.com> - 4.8.0-11
 - Adtrust: avoid using timestamp in klist output
