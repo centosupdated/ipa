@@ -1395,6 +1395,9 @@ fi
 
 
 %changelog
+* Tue Dec 17 2019 CentOS Sources <bugs@centos.org> - 4.8.0-13.el8.centos
+- Apply debranding changes
+
 * Tue Nov 26 2019 Alexander Bokovoy <abokovoy@redhat.com> - 4.8.0-13
 - CVE-2019-14867: Denial of service in IPA server due to wrong use of ber_scanf()
   Resolves: RHBZ#1767303
