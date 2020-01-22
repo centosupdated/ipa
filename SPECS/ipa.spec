@@ -1392,6 +1392,9 @@ fi
 
 
 %changelog
+* Wed Jan 22 2020 CentOS Sources <bugs@centos.org> - 4.8.4-2.el8.centos
+- Apply debranding changes
+
 * Mon Dec 14 2019 Thomas Woerner <twoerner@redhat.com> - 4.8.4-2
 - DNS install check: Fix overlapping DNS zone from the master itself
   Resolves: RHBZ#1784003
