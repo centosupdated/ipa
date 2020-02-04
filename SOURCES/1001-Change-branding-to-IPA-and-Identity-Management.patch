@@ -1,4 +1,4 @@
-From 6a6ce48f49a66edaead21c491cc1b09ae137e63f Mon Sep 17 00:00:00 2001
+From 1a992ce1275797ef376e6c137d10f412b92db9db Mon Sep 17 00:00:00 2001
 From: Jan Cholasta <jcholast@redhat.com>
 Date: Tue, 14 Mar 2017 15:48:07 +0000
 Subject: [PATCH] Change branding to IPA and Identity Management
@@ -1097,5 +1097,5 @@ index 6037938330f13a30d0ccfbedcaac59c567bda0d6..b8a0c82d394edb8744de34394895b86f
  """) + _("""
  To enable the binddn run the following command to set the password:
 -- 
-2.20.1
+2.23.0
 

@@ -1,4 +1,4 @@
-From 13af793c9216b956b8fb6e398727f6c24a8865cc Mon Sep 17 00:00:00 2001
+From b2dadbd58f3203c5d798286e9a3d8da339a5d9ed Mon Sep 17 00:00:00 2001
 From: Jan Cholasta <jcholast@redhat.com>
 Date: Tue, 14 Mar 2017 16:07:15 +0000
 Subject: [PATCH] Package copy-schema-to-ca.py
@@ -40,5 +40,5 @@ index 1f22d120478a6d4019663281d3191a27a5ee09ea..6f49b8bfa88e00388aec17f26169aa3d
  
  
 -- 
-2.20.1
+2.23.0
 

@@ -102,7 +102,7 @@
 
 Name:           ipa
 Version:        %{IPA_VERSION}
-Release:        11%{?dist}.3
+Release:        11%{?dist}.4
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
@@ -110,9 +110,9 @@ License:        GPLv3+
 URL:            http://www.freeipa.org/
 Source0:        https://releases.pagure.org/freeipa/freeipa-%{version}.tar.gz
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#Source1:        header-logo.png
-#Source2:        login-screen-background.jpg
-#Source4:        product-name.png
+Source1:        header-logo.png
+Source2:        login-screen-background.jpg
+Source4:        product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
@@ -178,6 +178,12 @@ Patch0058:      0058-Fix-CustodiaClient-ccache-handling.patch
 Patch0059:      0059-CustodiaClient-use-ldapi-when-ldap_uri-not-specified.patch
 Patch0060:      0060-CustodiaClient-fix-IPASecStore-config-on-ipa-4-7.patch
 Patch0061:      0061-Bump-krb5-min-version.patch
+Patch0062:      0062-DL0-replica-install-fix-nsDS5ReplicaBindDN-config.patch
+Patch0063:      0063-extdom-unify-error-code-handling-especially-LDAP_NO_.patch
+Patch0064:      0064-ipa-extdom-extop-test-timed-out-getgrgid_r.patch
+Patch0065:      0065-Make-sure-to-have-storage-space-for-tag.patch
+Patch0066:      0066-CVE-2019-10195-Don-t-log-passwords-embedded-in-comma.patch
+Patch0067:      0067-trust-upgrade-ensure-that-host-is-member-of-adtrust-.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1002:      1002-Package-copy-schema-to-ca.py.patch
 Patch1003:      1003-Revert-Increased-mod_wsgi-socket-timeout.patch
@@ -207,7 +213,8 @@ BuildRequires:  python-setuptools
 %if 0%{?with_python3}
 BuildRequires:  python3-devel
 BuildRequires:  python3-setuptools
-%endif # with_python3
+%endif
+# with_python3
 BuildRequires:  systemd
 # systemd-tmpfiles which is executed from make install requires apache user
 BuildRequires:  httpd
@@ -244,7 +251,8 @@ BuildRequires:  rhino
 BuildRequires:  libverto-devel
 BuildRequires:  libunistring-devel
 BuildRequires:  python-lesscpy
-%endif # ONLY_CLIENT
+%endif
+# ONLY_CLIENT
 
 #
 # Build dependencies for makeapi/makeaci
@@ -270,7 +278,8 @@ BuildRequires:  python2-wheel
 BuildRequires:  python3-twine
 BuildRequires:  python3-wheel
 %endif
-%endif # with_wheels
+%endif
+# with_wheels
 
 #
 # Build dependencies for lint and fastcheck
@@ -354,8 +363,10 @@ BuildRequires:  python3-systemd
 # python-augeas >= 0.5 supports replace method
 BuildRequires:  python3-augeas >= 0.5
 BuildRequires:  python3-ldap >= %{python3_ldap_version}
-%endif # with_python3
-%endif # with_lint
+%endif
+# with_python3
+%endif
+# with_lint
 
 #
 # Build dependencies for unit tests
@@ -364,7 +375,8 @@ BuildRequires:  python3-ldap >= %{python3_ldap_version}
 BuildRequires:  libcmocka-devel
 # Required by ipa_kdb_tests
 BuildRequires:  %{_libdir}/krb5/plugins/kdb/db2.so
-%endif # ONLY_CLIENT
+%endif
+# ONLY_CLIENT
 
 %description
 IPA is an integrated solution to provide centrally managed Identity (users,
@@ -431,10 +443,7 @@ Requires: oddjob
 Requires: gssproxy >= 0.7.0-2
 # 1.15.2: FindByNameAndCertificate (https://pagure.io/SSSD/sssd/issue/3050)
 Requires: sssd-dbus >= 1.15.2
-
-%if 0%{?centos} == 0
 Requires: system-logos >= 70.7.0
-%endif
 
 Provides: %{alt_name}-server = %{version}
 Conflicts: %{alt_name}-server
@@ -534,7 +543,8 @@ features for further integration with Linux based clients (SUDO, automount)
 and integration with Active Directory based infrastructures (Trusts).
 If you are installing an IPA server, you need to install this package.
 
-%endif  # with_python3
+%endif
+# with_python3
 
 
 %package server-common
@@ -613,7 +623,8 @@ Cross-realm trusts with Active Directory in IPA require working Samba 4
 installation. This package is provided for convenience to install all required
 dependencies at once.
 
-%endif # ONLY_CLIENT
+%endif
+# ONLY_CLIENT
 
 
 %package client
@@ -711,7 +722,8 @@ and integration with Active Directory based infrastructures (Trusts).
 If your network uses IPA for authentication, this package should be
 installed on every client machine.
 
-%endif  # with_python3
+%endif
+# with_python3
 
 
 %package client-common
@@ -857,7 +869,8 @@ features for further integration with Linux based clients (SUDO, automount)
 and integration with Active Directory based infrastructures (Trusts).
 If you are using IPA with Python 3, you need to install this package.
 
-%endif # with_python3
+%endif
+# with_python3
 
 
 %package common
@@ -948,9 +961,11 @@ features for further integration with Linux based clients (SUDO, automount)
 and integration with Active Directory based infrastructures (Trusts).
 This package contains tests that verify IPA functionality under Python 3.
 
-%endif # with_python3
+%endif
+# with_python3
 
-%endif # with_ipatests
+%endif
+# with_ipatests
 
 
 %prep
@@ -981,12 +996,13 @@ done
 # Workaround: We want to build Python things twice. To be sure we do not mess
 # up something, do two separate builds in separate directories.
 cp -r %{_builddir}/freeipa-%{version} %{_builddir}/freeipa-%{version}-python3
-%endif # with_python3
+%endif
+# with_python3
 
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#cp %SOURCE1 install/ui/images/header-logo.png
-#cp %SOURCE2 install/ui/images/login-screen-background.jpg
-#cp %SOURCE4 install/ui/images/product-name.png
+cp %SOURCE1 install/ui/images/header-logo.png
+cp %SOURCE2 install/ui/images/login-screen-background.jpg
+cp %SOURCE4 install/ui/images/product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 
 
@@ -1010,8 +1026,7 @@ find \
 %configure --with-vendor-suffix=-%{release} \
            %{enable_server_option} \
            %{with_ipatests_option} \
-           %{linter_options} \
-           --with-ipaplatform=rhel
+           %{linter_options}
 
 %make_build
 
@@ -1032,10 +1047,10 @@ find \
 %configure --with-vendor-suffix=-%{release} \
            %{enable_server_option} \
            %{with_ipatests_option} \
-           %{linter_options} \
-           --with-ipaplatform=rhel
+           %{linter_options}
 popd
-%endif # with_python3
+%endif
+# with_python3
 
 %check
 make %{?_smp_mflags} check VERBOSE=yes LIBDIR=%{_libdir}
@@ -1065,10 +1080,12 @@ pushd %{_builddir}/freeipa-%{version}-python3
 (cd ipapython && %make_install)
 %if ! %{ONLY_CLIENT}
 (cd ipaserver && %make_install)
-%endif # ONLY_CLIENT
+%endif
+# ONLY_CLIENT
 %if 0%{?with_ipatests}
 (cd ipatests && %make_install)
-%endif # with_ipatests
+%endif
+# with_ipatests
 popd
 
 %if 0%{?with_ipatests}
@@ -1078,9 +1095,11 @@ mv %{buildroot}%{_bindir}/ipa-test-task %{buildroot}%{_bindir}/ipa-test-task-%{p
 ln -s %{_bindir}/ipa-run-tests-%{python3_version} %{buildroot}%{_bindir}/ipa-run-tests-3
 ln -s %{_bindir}/ipa-test-config-%{python3_version} %{buildroot}%{_bindir}/ipa-test-config-3
 ln -s %{_bindir}/ipa-test-task-%{python3_version} %{buildroot}%{_bindir}/ipa-test-task-3
-%endif # with_ipatests
+%endif
+# with_ipatests
 
-%endif # with_python3
+%endif
+# with_python3
 
 # Python 2 installation
 %make_install
@@ -1092,7 +1111,8 @@ mv %{buildroot}%{_bindir}/ipa-test-task %{buildroot}%{_bindir}/ipa-test-task-%{p
 ln -s %{_bindir}/ipa-run-tests-%{python2_version} %{buildroot}%{_bindir}/ipa-run-tests-2
 ln -s %{_bindir}/ipa-test-config-%{python2_version} %{buildroot}%{_bindir}/ipa-test-config-2
 ln -s %{_bindir}/ipa-test-task-%{python2_version} %{buildroot}%{_bindir}/ipa-test-task-2
-%endif # with_ipatests
+%endif
+# with_ipatests
 
 # Decide which Python (2 or 3) should be used as default for tests
 %if 0%{?with_ipatests}
@@ -1106,17 +1126,17 @@ ln -s %{_bindir}/ipa-test-task-%{python3_version} %{buildroot}%{_bindir}/ipa-tes
 ln -s %{_bindir}/ipa-run-tests-%{python2_version} %{buildroot}%{_bindir}/ipa-run-tests
 ln -s %{_bindir}/ipa-test-config-%{python2_version} %{buildroot}%{_bindir}/ipa-test-config
 ln -s %{_bindir}/ipa-test-task-%{python2_version} %{buildroot}%{_bindir}/ipa-test-task
-%endif # with_python3
-%endif # with_ipatests
+%endif
+# with_python3
+%endif
+# with_ipatests
 
 # remove files which are useful only for make uninstall
 find %{buildroot} -wholename '*/site-packages/*/install_files.txt' -exec rm {} \;
 
-%if 0%{?centos} == 0
 # RHEL spec file only: START: Replace login-screen-logo.png with a symlink
 ln -sf %{_datadir}/pixmaps/fedora-gdm-logo.png %{buildroot}%{_usr}/share/ipa/ui/images/login-screen-logo.png
 # RHEL spec file only: END: Replace login-screen-logo.png with a symlink
-%endif
 
 %find_lang %{gettext_domain}
 
@@ -1160,14 +1180,16 @@ touch %{buildroot}%{_libdir}/krb5/plugins/libkrb5/winbind_krb5_locator.so
 cp contrib/copy-schema-to-ca-RHEL6.py %{buildroot}%{_usr}/share/ipa/copy-schema-to-ca.py
 # RHEL spec file only: END: Package copy-schema-to-ca.py
 
-%endif # ONLY_CLIENT
+%endif
+# ONLY_CLIENT
 
 /bin/touch %{buildroot}%{_sysconfdir}/ipa/default.conf
 /bin/touch %{buildroot}%{_sysconfdir}/ipa/ca.crt
 
 %if ! %{ONLY_CLIENT}
 mkdir -p %{buildroot}%{_sysconfdir}/cron.d
-%endif # ONLY_CLIENT
+%endif
+# ONLY_CLIENT
 
 
 %clean
@@ -1266,7 +1288,8 @@ if [ $1 -eq 0 ]; then
     /bin/systemctl reload-or-try-restart oddjobd
 fi
 
-%endif # ONLY_CLIENT
+%endif
+# ONLY_CLIENT
 
 
 %post client
@@ -1457,7 +1480,8 @@ fi
 %{python3_sitelib}/ipaserver
 %{python3_sitelib}/ipaserver-*.egg-info
 
-%endif # with_python3
+%endif
+# with_python3
 
 
 %files server-common
@@ -1574,7 +1598,8 @@ fi
 %{_sysconfdir}/oddjobd.conf.d/oddjobd-ipa-trust.conf
 %%attr(755,root,root) %{_libexecdir}/ipa/oddjob/com.redhat.idm.trust-fetch-domains
 
-%endif # ONLY_CLIENT
+%endif
+# ONLY_CLIENT
 
 
 %files client
@@ -1640,7 +1665,8 @@ fi
 # RHEL spec file only: DELETED: Remove csrgen
 %{python3_sitelib}/ipaclient-*.egg-info
 
-%endif # with_python3
+%endif
+# with_python3
 
 
 %files client-common
@@ -1714,7 +1740,8 @@ fi
 %{python3_sitelib}/ipaplatform-*.egg-info
 %{python3_sitelib}/ipaplatform-*-nspkg.pth
 
-%endif # with_python3
+%endif
+# with_python3
 
 
 %if 0%{?with_ipatests}
@@ -1753,14 +1780,26 @@ fi
 %{_bindir}/ipa-test-config-%{python3_version}
 %{_bindir}/ipa-test-task-%{python3_version}
 
-%endif # with_python3
+%endif
+# with_python3
 
-%endif # with_ipatests
+%endif
+# with_ipatests
 
 
 %changelog
-* Tue Oct 15 2019 CentOS Sources <bugs@centos.org> - 4.6.5-11.el7.centos.3
-- Roll in CentOS Branding
+* Mon Dec 16 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.5-11.el7_7.4
+- Resolves: #1781153 - After upgrade AD Trust Agents were removed from LDAP
+  - trust upgrade: ensure that host is member of adtrust agents
+- Resolves: #1777303 - CVE-2019-10195 ipa: batch API logging user passwords to /var/log/httpd/error_log
+  - CVE-2019-10195: Don't log passwords embedded in commands in calls using batch
+- Resolves: #1773953 - User incorrectly added to negative cache when backend is reconnecting to IPA service / timed out: error code 32 'No such object'
+  - extdom: unify error code handling especially LDAP_NO_SUCH_OBJECT
+  - ipa-extdom-extop: test timed out getgrgid_r
+- Resolves: #1770728 - Issue with adding multiple RHEL 7 IPA replica to RHEL 6 IPA master
+  - DL0 replica install: fix nsDS5ReplicaBindDN config 
+- Resolves: #1767300 - CVE-2019-14867 ipa: Denial of service in IPA server due to wrong use of ber_scanf()
+  - Make sure to have storage space for tag 
 
 * Mon Sep 30 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.5-11.el7_7.3
 - Resolves: #1756914 - Sub-CA key replication failure
