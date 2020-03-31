@@ -44,8 +44,8 @@
 %if 0%{?rhel}
 # 1.15.1-36: https://bugzilla.redhat.com/show_bug.cgi?id=1755223
 %global krb5_version 1.15.1-36
-# Require 4.6.0-4 which brings RC4 for FIPS + trust fixes to priv. separation
-%global samba_version 4.7.0
+# Require 4.10 for change in ABI for DEBUGLEVEL_CLASS (rename)
+%global samba_version 4.10.0
 # 0.7.16: https://github.com/drkjam/netaddr/issues/71
 %global python_netaddr_version 0.7.5-9
 %global selinux_policy_version 3.13.1-224
@@ -93,7 +93,7 @@
 
 # Work-around fact that RPM SPEC parser does not accept
 # "Version: @VERSION@" in freeipa.spec.in used for Autoconf string replacement
-%define IPA_VERSION 4.6.5
+%define IPA_VERSION 4.6.6
 %define AT_SIGN @
 # redefine IPA_VERSION only if its value matches the Autoconf placeholder
 %if "%{IPA_VERSION}" == "%{AT_SIGN}VERSION%{AT_SIGN}"
@@ -102,7 +102,7 @@
 
 Name:           ipa
 Version:        %{IPA_VERSION}
-Release:        11%{?dist}.4
+Release:        11%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
@@ -110,80 +110,42 @@ License:        GPLv3+
 URL:            http://www.freeipa.org/
 Source0:        https://releases.pagure.org/freeipa/freeipa-%{version}.tar.gz
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#Source1:        header-logo.png
-#Source2:        login-screen-background.jpg
-#Source4:        product-name.png
+Source1:        header-logo.png
+Source2:        login-screen-background.jpg
+Source4:        product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
 # RHEL spec file only: START
-Patch0001:	0001-Coverity-fix-issue-in-ipa_extdom_extop.c.patch
-Patch0002:	0002-Web-UI-topology-graph-Show-FQDN-for-nodes-if-they-ha.patch
-Patch0003:	0003-ipa-replica-manage-fix-force-sync.patch
-Patch0004:	0004-Unify-and-simplify-LDAP-service-discovery.patch
-Patch0005:	0005-Use-api.env.container_masters.patch
-Patch0006:	0006-Consolidate-container_masters-queries.patch
-Patch0007:	0007-Replace-hard-coded-paths-with-path-constants.patch
-Patch0008:	0008-Support-Samba-4.9.patch
-Patch0009:	0009-Add-design-page-for-one-way-trust-to-AD-with-shared-.patch
-Patch0010:	0010-trust-allow-trust-agents-to-read-POSIX-identities-of.patch
-Patch0011:	0011-trusts-add-support-for-one-way-shared-secret-trust.patch
-Patch0012:	0012-upgrade-upgrade-existing-trust-agreements-to-new-lay.patch
-Patch0013:	0013-upgrade-add-trust-upgrade-to-actual-upgrade-code.patch
-Patch0014:	0014-RFE-ipa-client-should-setup-openldap-for-GSSAPI.patch
-Patch0015:	0015-Add-uniqueness-constraint-on-CA-ACL-name.patch
-Patch0016:	0016-Add-sysadm_r-to-default-SELinux-user-map-order.patch
-Patch0017:	0017-Extend-CALessBase-installer_server-to-accept-extra_a.patch
-Patch0018:	0018-Skip-zone-overlap-check-with-auto-reverse.patch
-Patch0019:	0019-Add-hidden-replica-feature.patch
-Patch0020:	0020-ipatests-Exercise-hidden-replica-feature.patch
-Patch0021:	0021-Simplify-and-improve-tests.patch
-Patch0022:	0022-Implement-server-state-state-enabled-hidden.patch
-Patch0023:	0023-Consider-hidden-servers-as-role-provider.patch
-Patch0024:	0024-Improve-config-show-to-show-hidden-servers.patch
-Patch0025:	0025-More-test-fixes.patch
-Patch0026:	0026-Don-t-allow-to-hide-last-server-for-a-role.patch
-Patch0027:	0027-Synchronize-hidden-state-from-IPA-master-role.patch
-Patch0028:	0028-Test-replica-installation-from-hidden-replica.patch
-Patch0029:	0029-Add-design-draft.patch
-Patch0030:	0030-Don-t-fail-if-config-show-does-not-return-servers.patch
-Patch0031:	0031-Extract-ca_renewal-cert-update-subroutine.patch
-Patch0032:	0032-cainstance-add-function-to-determine-ca_renewal-nick.patch
-Patch0033:	0033-constants-add-ca_renewal-container.patch
-Patch0034:	0034-Add-ipa-cert-fix-tool.patch
-Patch0035:	0035-ipa-cert-fix-add-man-page.patch
-Patch0036:	0036-ipa-cert-fix-use-customary-exit-statuses.patch
-Patch0037:	0037-Show-a-notification-that-sssd-needs-restarting-after.patch
-Patch0038:	0038-ipa-server-upgrade-fix-add_systemd_user_hbac.patch
-Patch0039:	0039-ipa-setup-kra-fix-python2-parameter.patch
-Patch0040:	0040-oddjob-allow-to-pass-options-to-trust-fetch-domains.patch
-Patch0041:	0041-adtrust-define-Guests-mapping-after-creating-cifs-pr.patch
-Patch0042:	0042-net-groupmap-force-using-empty-config-when-mapping-G.patch
-Patch0043:	0043-Bypass-D-BUS-interface-definition-deficiences-for-tr.patch
-Patch0044:	0044-ipactl-restart-fix-wrong-logic-when-checking-service.patch
-Patch0045:	0045-replica-install-acknowledge-ca_host-override.patch
-Patch0046:	0046-ipa-console-catch-proper-exception-when-history-file.patch
-Patch0047:	0047-upgrade-adtrust-catch-empty-result-when-retrieving-l.patch
-Patch0048:	0048-Consider-configured-servers-as-valid.patch
-Patch0049:	0049-ipa-cert-fix-handle-pki-server-cert-fix-failure.patch
-Patch0050:	0050-ipa-cert-fix-fix-spurious-renewal-master-change.patch
-Patch0051:	0051-adtrust-upgrade-fix-wrong-primary-principal-name.patch
-Patch0052:	0052-adtrust-upgrade-fix-wrong-primary-principal-name-par.patch
-Patch0053:	0053-trust-fetch-domains-make-sure-we-use-right-KDC-when-.patch
-Patch0054:      0054-add-default-access-control-when-migrating-trust-obje.patch
-Patch0055:      0055-adtrust-add-default-read_keys-permission-for-TDO-obj.patch
-Patch0056:      0056-Disable-deprecated-lambda-check-in-adtrust-upgrade-c.patch
-Patch0057:      0057-Handle-missing-LWCA-certificate-or-chain.patch
-Patch0058:      0058-Fix-CustodiaClient-ccache-handling.patch
-Patch0059:      0059-CustodiaClient-use-ldapi-when-ldap_uri-not-specified.patch
-Patch0060:      0060-CustodiaClient-fix-IPASecStore-config-on-ipa-4-7.patch
-Patch0061:      0061-Bump-krb5-min-version.patch
-Patch0062:      0062-DL0-replica-install-fix-nsDS5ReplicaBindDN-config.patch
-Patch0063:      0063-extdom-unify-error-code-handling-especially-LDAP_NO_.patch
-Patch0064:      0064-ipa-extdom-extop-test-timed-out-getgrgid_r.patch
-Patch0065:      0065-Make-sure-to-have-storage-space-for-tag.patch
-Patch0066:      0066-CVE-2019-10195-Don-t-log-passwords-embedded-in-comma.patch
-Patch0067:      0067-trust-upgrade-ensure-that-host-is-member-of-adtrust-.patch
+Patch0001:      0001-extdom-unify-error-code-handling.patch
+Patch0002:      0002-Use-unicode-strings-for-Python-2-version.patch
+Patch0003:      0003-ipa_sam-remove-dependency-to-talloc_strackframe.h.patch
+Patch0004:      0004-Remove-ZERO_STRUCT-call.patch
+Patch0005:      0005-ipasam-use-SID-formatting-calls-to-libsss_idmap.patch
+Patch0006:      0006-user-stage-transfer-all-attributes-from-preserved-to.patch
+Patch0007:      0007-xmlrpc-test-add-test-for-preserved-stage-user.patch
+Patch0008:      0008-Don-t-return-SSH-keys-with-ipa-host-find-pkey-only.patch
+Patch0009:      0009-check-for-single-label-domains-only-during-server-in.patch
+Patch0010:      0010-Don-t-configure-KEYRING-ccache-in-containers.patch
+Patch0011:      0011-Add-container-environment-check-to-replicainstall.patch
+Patch0012:      0012-add-default-access-control-when-migrating-trust-obje.patch
+Patch0013:      0013-adtrust-add-default-read_keys-permission-for-TDO-obj.patch
+Patch0014:      0014-Disable-deprecated-lambda-check-in-adtrust-upgrade-c.patch
+Patch0015:      0015-Fix-segfault-in-ipadb_parse_ldap_entry.patch
+Patch0016:      0016-ipa-restore-Restore-ownership-and-perms-on-389-ds-lo.patch
+Patch0017:      0017-replica-install-enforce-server-arg.patch
+Patch0018:      0018-Log-INFO-message-when-LDAP-connection-fails-on-start.patch
+Patch0019:      0019-Fix-NULL-pointer-dereference-in-maybe_require_preaut.patch
+Patch0020:      0020-Handle-missing-LWCA-certificate-or-chain.patch
+Patch0021:      0021-Fix-CustodiaClient-ccache-handling.patch
+Patch0022:      0022-CustodiaClient-use-ldapi-when-ldap_uri-not-specified.patch
+Patch0023:      0023-CustodiaClient-fix-IPASecStore-config-on-ipa-4-7.patch
+Patch0024:      0024-Bump-krb5-min-version.patch
+Patch0025:      0025-ipa-backup-fix-python2-issue-with-os.mkdir.patch
+Patch0026:      0026-Do-not-run-trust-upgrade-code-if-master-lacks-Samba-.patch
+Patch0027:      0027-Make-sure-to-have-storage-space-for-tag.patch
+Patch0028:      0028-CVE-2019-10195-Don-t-log-passwords-embedded-in-comma.patch
+Patch0029:      0029-trust-upgrade-ensure-that-host-is-member-of-adtrust-.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1002:      1002-Package-copy-schema-to-ca.py.patch
 Patch1003:      1003-Revert-Increased-mod_wsgi-socket-timeout.patch
@@ -234,9 +196,9 @@ BuildRequires: java-1.7.0-openjdk-devel
 BuildRequires:  389-ds-base-devel >= %{ds_version}
 BuildRequires:  svrcore-devel
 %if 0%{?rhel}
-BuildRequires:  samba-devel >= 4.7.0
+BuildRequires:  samba-devel >= 4.10.0
 %else
-BuildRequires:  samba-devel >= 2:4.7.0
+BuildRequires:  samba-devel >= 2:4.10.0
 %endif
 BuildRequires:  libtalloc-devel
 BuildRequires:  libtevent-devel
@@ -443,10 +405,7 @@ Requires: oddjob
 Requires: gssproxy >= 0.7.0-2
 # 1.15.2: FindByNameAndCertificate (https://pagure.io/SSSD/sssd/issue/3050)
 Requires: sssd-dbus >= 1.15.2
-
-%if 0%{?centos} == 0
 Requires: system-logos >= 70.7.0
-%endif
 
 Provides: %{alt_name}-server = %{version}
 Conflicts: %{alt_name}-server
@@ -1003,9 +962,9 @@ cp -r %{_builddir}/freeipa-%{version} %{_builddir}/freeipa-%{version}-python3
 # with_python3
 
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#cp %SOURCE1 install/ui/images/header-logo.png
-#cp %SOURCE2 install/ui/images/login-screen-background.jpg
-#cp %SOURCE4 install/ui/images/product-name.png
+cp %SOURCE1 install/ui/images/header-logo.png
+cp %SOURCE2 install/ui/images/login-screen-background.jpg
+cp %SOURCE4 install/ui/images/product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 
 
@@ -1029,8 +988,7 @@ find \
 %configure --with-vendor-suffix=-%{release} \
            %{enable_server_option} \
            %{with_ipatests_option} \
-           %{linter_options} \
-           --with-ipaplatform=rhel
+           %{linter_options}
 
 %make_build
 
@@ -1051,8 +1009,7 @@ find \
 %configure --with-vendor-suffix=-%{release} \
            %{enable_server_option} \
            %{with_ipatests_option} \
-           %{linter_options} \
-           --with-ipaplatform=rhel
+           %{linter_options}
 popd
 %endif
 # with_python3
@@ -1139,11 +1096,9 @@ ln -s %{_bindir}/ipa-test-task-%{python2_version} %{buildroot}%{_bindir}/ipa-tes
 # remove files which are useful only for make uninstall
 find %{buildroot} -wholename '*/site-packages/*/install_files.txt' -exec rm {} \;
 
-%if 0%{?centos} == 0
 # RHEL spec file only: START: Replace login-screen-logo.png with a symlink
 ln -sf %{_datadir}/pixmaps/fedora-gdm-logo.png %{buildroot}%{_usr}/share/ipa/ui/images/login-screen-logo.png
 # RHEL spec file only: END: Replace login-screen-logo.png with a symlink
-%endif
 
 %find_lang %{gettext_domain}
 
@@ -1555,19 +1510,19 @@ fi
 %dir %{_sysconfdir}/ipa/html
 %config(noreplace) %{_sysconfdir}/ipa/html/ssbrowser.html
 %config(noreplace) %{_sysconfdir}/ipa/html/unauthorized.html
-%ghost %attr(0644,root,apache) %config(noreplace) %{_sysconfdir}/httpd/conf.d/ipa-rewrite.conf
-%ghost %attr(0644,root,apache) %config(noreplace) %{_sysconfdir}/httpd/conf.d/ipa.conf
-%ghost %attr(0644,root,apache) %config(noreplace) %{_sysconfdir}/httpd/conf.d/ipa-kdc-proxy.conf
-%ghost %attr(0644,root,apache) %config(noreplace) %{_sysconfdir}/httpd/conf.d/ipa-pki-proxy.conf
-%ghost %attr(0644,root,apache) %config(noreplace) %{_sysconfdir}/ipa/kdcproxy/ipa-kdc-proxy.conf
+%ghost %attr(0644,root,root) %config(noreplace) %{_sysconfdir}/httpd/conf.d/ipa-rewrite.conf
+%ghost %attr(0644,root,root) %config(noreplace) %{_sysconfdir}/httpd/conf.d/ipa.conf
+%ghost %attr(0644,root,root) %config(noreplace) %{_sysconfdir}/httpd/conf.d/ipa-kdc-proxy.conf
+%ghost %attr(0644,root,root) %config(noreplace) %{_sysconfdir}/httpd/conf.d/ipa-pki-proxy.conf
+%ghost %attr(0644,root,root) %config(noreplace) %{_sysconfdir}/ipa/kdcproxy/ipa-kdc-proxy.conf
 %dir %attr(0755,root,root) %{_sysconfdir}/ipa/dnssec
 %{_usr}/share/ipa/ipa.conf
 %{_usr}/share/ipa/ipa-rewrite.conf
 %{_usr}/share/ipa/ipa-pki-proxy.conf
-%ghost %attr(0644,root,apache) %config(noreplace) %{_usr}/share/ipa/html/ca.crt
-%ghost %attr(0644,root,apache) %{_usr}/share/ipa/html/krb.con
-%ghost %attr(0644,root,apache) %{_usr}/share/ipa/html/krb5.ini
-%ghost %attr(0644,root,apache) %{_usr}/share/ipa/html/krbrealm.con
+%ghost %attr(0644,root,root) %config(noreplace) %{_usr}/share/ipa/html/ca.crt
+%ghost %attr(0644,root,root) %{_usr}/share/ipa/html/krb.con
+%ghost %attr(0644,root,root) %{_usr}/share/ipa/html/krb5.ini
+%ghost %attr(0644,root,root) %{_usr}/share/ipa/html/krbrealm.con
 %dir %{_usr}/share/ipa/updates/
 %{_usr}/share/ipa/updates/*
 %dir %{_localstatedir}/lib/ipa
@@ -1576,8 +1531,8 @@ fi
 %attr(711,root,root) %dir %{_localstatedir}/lib/ipa/sysrestore
 %attr(700,root,root) %dir %{_localstatedir}/lib/ipa/sysupgrade
 %attr(755,root,root) %dir %{_localstatedir}/lib/ipa/pki-ca
-%ghost %{_localstatedir}/lib/ipa/pki-ca/publish
-%ghost %{_localstatedir}/named/dyndb-ldap/ipa
+%ghost %attr(775,root,pkiuser) %{_localstatedir}/lib/ipa/pki-ca/publish
+%ghost %attr(770,named,named) %{_localstatedir}/named/dyndb-ldap/ipa
 %dir %attr(0700,root,root) %{_sysconfdir}/ipa/custodia
 %dir %{_usr}/share/ipa/schema.d
 %attr(0644,root,root) %{_usr}/share/ipa/schema.d/README
@@ -1681,19 +1636,20 @@ fi
 %doc README.md Contributors.txt
 %license COPYING
 %dir %attr(0755,root,root) %{_sysconfdir}/ipa/
-%ghost %attr(0644,root,apache) %config(noreplace) %{_sysconfdir}/ipa/default.conf
-%ghost %attr(0644,root,apache) %config(noreplace) %{_sysconfdir}/ipa/ca.crt
+%ghost %attr(0644,root,root) %config(noreplace) %{_sysconfdir}/ipa/default.conf
+%ghost %attr(0644,root,root) %config(noreplace) %{_sysconfdir}/ipa/ca.crt
 %dir %attr(0755,root,root) %{_sysconfdir}/ipa/nssdb
 # old dbm format
-%ghost %config(noreplace) %{_sysconfdir}/ipa/nssdb/cert8.db
-%ghost %config(noreplace) %{_sysconfdir}/ipa/nssdb/key3.db
-%ghost %config(noreplace) %{_sysconfdir}/ipa/nssdb/secmod.db
+%ghost %attr(644,root,root) %config(noreplace) %{_sysconfdir}/ipa/nssdb/cert8.db
+%ghost %attr(644,root,root) %config(noreplace) %{_sysconfdir}/ipa/nssdb/key3.db
+%ghost %attr(644,root,root) %config(noreplace) %{_sysconfdir}/ipa/nssdb/secmod.db
+%ghost %attr(600,root,root) %config(noreplace) %{_sysconfdir}/ipa/nssdb/pwdfile.txt
 # new sql format
-%ghost %config(noreplace) %{_sysconfdir}/ipa/nssdb/cert9.db
-%ghost %config(noreplace) %{_sysconfdir}/ipa/nssdb/key4.db
-%ghost %config(noreplace) %{_sysconfdir}/ipa/nssdb/pkcs11.txt
-%ghost %config(noreplace) %{_sysconfdir}/ipa/nssdb/pwdfile.txt
-%ghost %config(noreplace) %{_sysconfdir}/pki/ca-trust/source/ipa.p11-kit
+%ghost %attr(644,root,root) %config(noreplace) %{_sysconfdir}/ipa/nssdb/cert9.db
+%ghost %attr(644,root,root) %config(noreplace) %{_sysconfdir}/ipa/nssdb/key4.db
+%ghost %attr(644,root,root) %config(noreplace) %{_sysconfdir}/ipa/nssdb/pkcs11.txt
+%ghost %attr(600,root,root) %config(noreplace) %{_sysconfdir}/ipa/nssdb/pwdfile.txt
+%ghost %attr(644,root,root) %config(noreplace) %{_sysconfdir}/pki/ca-trust/source/ipa.p11-kit
 %dir %{_localstatedir}/lib/ipa-client
 %dir %{_localstatedir}/lib/ipa-client/pki
 %dir %{_localstatedir}/lib/ipa-client/sysrestore
@@ -1795,35 +1751,87 @@ fi
 
 
 %changelog
-* Tue Feb 04 2020 CentOS Sources <bugs@centos.org> - 4.6.5-11.el7.centos.4
-- Roll in CentOS Branding
-
-* Mon Dec 16 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.5-11.el7_7.4
-- Resolves: #1781153 - After upgrade AD Trust Agents were removed from LDAP
+* Wed Dec 4 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.6-11.el7
+- Resolves: #1778777 - After upgrade AD Trust Agents were removed from LDAP
   - trust upgrade: ensure that host is member of adtrust agents
-- Resolves: #1777303 - CVE-2019-10195 ipa: batch API logging user passwords to /var/log/httpd/error_log
-  - CVE-2019-10195: Don't log passwords embedded in commands in calls using batch
-- Resolves: #1773953 - User incorrectly added to negative cache when backend is reconnecting to IPA service / timed out: error code 32 'No such object'
-  - extdom: unify error code handling especially LDAP_NO_SUCH_OBJECT
-  - ipa-extdom-extop: test timed out getgrgid_r
-- Resolves: #1770728 - Issue with adding multiple RHEL 7 IPA replica to RHEL 6 IPA master
-  - DL0 replica install: fix nsDS5ReplicaBindDN config 
-- Resolves: #1767300 - CVE-2019-14867 ipa: Denial of service in IPA server due to wrong use of ber_scanf()
-  - Make sure to have storage space for tag 
 
-* Mon Sep 30 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.5-11.el7_7.3
-- Resolves: #1756914 - Sub-CA key replication failure
+* Tue Nov 26 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.6-10.el7
+- Resolves: #1728123 - EMBARGOED CVE-2019-10195 ipa: FreeIPA: batch API logging user passwords to /var/log/httpd/error_log [rhel-7]
+  - CVE-2019-10195: Don't log passwords embedded in commands in calls using batch
+- Resolves: #1773550 - IPA upgrade fails for latest ipa package when adtrust is installed
+  - Do not run trust upgrade code if master lacks Samba bindings
+- Resolves: #1767302 - EMBARGOED CVE-2019-14867 ipa: Denial of service in IPA server due to wrong use of ber_scanf() [rhel-7.8]
+  - Make sure to have storage space for tag
+
+* Wed Oct 30 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.6-9.el7
+- Resolves: #1762317 - ipa-backup command is failing on rhel-7.8
+  -  ipa-backup: fix python2 issue with os.mkdir
+
+* Mon Sep 30 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.6-8.el7
+- Resolves: #1755223 - Sub-CA key replication failure
   - Handle missing LWCA certificate or chain
   - Fix CustodiaClient ccache handling
   - CustodiaClient: use ldapi when ldap_uri not specified
   - CustodiaClient: fix IPASecStore config on ipa-4-7
   - Bump krb5 min version
 
-* Tue Sep 17 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.5-11.el7_7.2
-- Resolves: #1752740 - when migrating trusted domain object structure, add default access control definitions, if they were missing in old trust objects
+* Tue Sep 24 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.6-7.el7
+- Resolves: #1754494 - ipa-replica-install does not enforce --server option
+  - replica install: enforce --server arg
+- Resolves: #1729638 - ipa_kdb: assertion failure from NULL lcontext pointer to ldap_get_values_len()
+  - Fix segfault in ipadb_parse_ldap_entry()
+  - Log INFO message when LDAP connection fails on startup
+  - Fix NULL pointer dereference in maybe_require_preauth()
+- Resolves: #1636765 - ipa-restore set wrong file permissions and ownership for /var/log/dirsrv/slapd- directory
+  - ipa-restore: Restore ownership and perms on 389-ds log directory
+
+* Tue Sep 17 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.6-6.el7
+- Resolves: #1752005 - Keyrings should not be used in containerized environment
+  - Don't configure KEYRING ccache in containers
+- Resolves: #1751951 - When master's IP address does not resolve to its name, ipa-replica-install fails
+  - Add container environment check to replicainstall
+- Resolves: #1750700 - when migrating trusted domain object structure, add default access control definitions, if they were missing in old trust objects
   - add default access control when migrating trust objects
   - adtrust: add default read_keys permission for TDO objects
   - Disable deprecated-lambda check in adtrust upgrade code
+
+* Mon Sep 09 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.6-5.el7
+- Resolves: #1749788 - ipa host-find --pkey-only includes SSH keys in output
+  - Don't return SSH keys with ipa host-find --pkey-only
+- Resolves: #1745108 - Bug 1497334 invalidating single-label domains introduces regression of usage for customers
+  - check for single-label domains only during server install
+- Resolves: #1583950 - IPA: IDM drops all custom attributes when moving account from preserved to stage
+  - user-stage: transfer all attributes from preserved to stage user
+  - xmlrpc test: add test for preserved > stage user
+
+* Fri Aug 23 2019 Alexander Bokovoy <abokovoy@redhat.com> - 4.6.6-4.el7
+- Resolves: 1744926 - rebuild against Samba 4.10 to solve undefined symbol: DEBUGLEVEL_CLASS
+- Backport patches to compile against Samba 4.10
+- Fix Python 2 compatibility in adtrustinstance
+
+* Mon Aug 19 2019 Alexander Bokovoy <abokovoy@redhat.com> - 4.6.6-3.el7
+- Resolves: 1717008 - User incorrectly added to negative cache when backend is reconnecting to IPA service / timed out: error code 32 'No such object'
+
+* Wed Aug 14 2019 Rob Crittenden <rcritten@redhat.com> - 4.6.6-2.el7
+- Rebuild
+
+* Mon Jul 29 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.6-1.el7
+- Resolves: 1733075 - Rebase IPA to latest 4.6.x version
+- Resolves: 1512952 - cert renewal is failing when ipa ca cert is renewed from self-signed > external ca > self-sign
+- Resolves: 1544470 - cn=cacert could show expired certificate
+- Resolves: 1581583 - Error message should be more useful while ipa-backup fails for insufficient space
+- Resolves: 1632351 - remove "last init status" from ipa-replica-manage list <node> if it's None.
+- Resolves: 1691939 - False error is shown when options are added to an existing sudo rule using 'sudooption'
+- Resolves: 1695685 - IPA Web UI is slow to display user details page
+- Resolves: 1702426 - ipa-server-common expected file permissions in package don't match runtime permissions
+- Resolves: 1711172 - Removing TLSv1.0, TLSv1.1 from nss.conf
+- Resolves: 1714076 - Issue with adding multiple RHEL 7 IPA replica to RHEL 6 IPA master
+- Resolves: 1714921 - x509.Name -> ipapython.dn.DN does not handle multi-valued RDNs
+- Resolves: 1720952 - Cannot modify TTL with ipa dnsrecord-mod --ttl alone on command line
+- Resolves: 1721550 - Staged user is not being recognized if the user entry doesn't have an objectClass "posixaccount"
+- Resolves: 1727304 - Restrict cipher lists used by openssl connections
+- Resolves: 1733209 - ipa-client-automount needs option to specify domain
+- Resolves: 1733265 - IPA webgui incorrectly display number of entries in ID views
 
 * Fri Jun 28 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.5-11.el7
 - Resolves: 1723473 - ipa upgrade fails with trust entry already exists
