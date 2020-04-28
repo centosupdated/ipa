@@ -55,19 +55,20 @@
 %if 0%{?rhel}
 %global package_name ipa
 %global alt_name freeipa
-%global krb5_version 1.17-7
+%global krb5_version 1.17-12
 %global krb5_kdb_version 7.0
 # 0.7.16: https://github.com/drkjam/netaddr/issues/71
-%global python_netaddr_version 0.7.16
+%global python_netaddr_version 0.7.19
 # Require 4.7.0 which brings Python 3 bindings
-%global samba_version 4.7.0
-%global selinux_policy_version 3.14.1-14
+%global samba_version 4.11.2-11
+# Require 3.14.3-24 - Allow ipa_ods_exporter_t domain to read krb5_keytab files
+%global selinux_policy_version 3.14.3-24
 %global slapi_nis_version 0.56.1-4
 %global python_ldap_version 3.1.0-1
 # python3-lib389
 # Fix for "Installation fails: Replica Busy"
 # https://pagure.io/389-ds-base/issue/49818
-%global ds_version 1.4.0.16
+%global ds_version 1.4.2.4-6
 
 %else
 # Fedora
@@ -101,7 +102,7 @@
 # 10.6.7 fixes UpdateNumberRange clone installation issue
 # https://pagure.io/freeipa/issue/7654 and empty token issue
 # and https://pagure.io/dogtagpki/issue/3073
-%global pki_version 10.7.1-2
+%global pki_version 10.8.0
 
 # https://pagure.io/certmonger/issue/90
 %global certmonger_version 0.79.7-3
@@ -111,10 +112,10 @@
 %if 0%{?fedora} == 28
 %global nss_version 3.41.0-3
 %else
-%global nss_version 3.41.0-1
+%global nss_version 3.44.0-4
 %endif
 
-%global sssd_version 2.2.0-1
+%global sssd_version 2.2.3-11
 
 %global kdcproxy_version 0.4-3
 
@@ -126,16 +127,16 @@
 
 # Work-around fact that RPM SPEC parser does not accept
 # "Version: @VERSION@" in freeipa.spec.in used for Autoconf string replacement
-%define IPA_VERSION 4.8.0
+%define IPA_VERSION 4.8.4
 %define AT_SIGN @
 # redefine IPA_VERSION only if its value matches the Autoconf placeholder
 %if "%{IPA_VERSION}" == "%{AT_SIGN}VERSION%{AT_SIGN}"
-     %define IPA_VERSION nonsense.to.please.RPM.SPEC.parser
+    %define IPA_VERSION nonsense.to.please.RPM.SPEC.parser
 %endif
 
 Name:           %{package_name}
 Version:        %{IPA_VERSION}
-Release:        13%{?dist}
+Release:        7%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 License:        GPLv3+
@@ -150,30 +151,17 @@ Source1:        https://releases.pagure.org/freeipa/freeipa-%{version}.tar.gz.as
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 
 # RHEL spec file only: START
-Patch0001:      0001-No-need-to-call-rhel-specific-domainname-service.patch
-Patch0002:      0002-Fix-test_webui.test_selinuxusermap.patch
-Patch0003:      0003-Remove-posixAccount-from-service_find-search-filter-2f9cbff_rhbz#1731437.patch
-Patch0004:      0004-Repeated-uninstallation-of-ipa-client-samba-crashes_rhbz#1732529.patch
-Patch0005:      0005-WebUI-Add-PKINIT-status-field-to-Configuration-page-a46383f_rhbz#1518153.patch
-Patch0006:      0006-external-ca-profile-fix_rhbz#1731813.patch
-Patch0007:      0007-Allow-insecure-binds-for-migration-8e207fd3_rhbz#1731963.patch
-Patch0008:      0008-install-Add-missing-scripts-to-app_DATA_rhbz#1741170.patch
-Patch0009:      0009-extdom-unify-error-code-handling-especially-LDAP_NO_SUCH_OBJECT_rhbz#1741530.patch
-Patch0010:      0010-Fix-automount-behavior-with-authselect_rhbz#1740167.patch
-Patch0011:      0011-adtrust-avoid-using-timestamp-in-klist-output_ed1c1626-rhbz#1750242.patch
-Patch0012:      0012-add-default-access-control-configuration-to-trusted-domain-objects_rhbz#1751707.patch
-Patch0013:      0013-Do-not-run-trust-upgrade-code-if-master-lacks-Samba-bindings_1854038_rhbz#1773516.patch
-Patch0014:      0014-CVE-2019-10195-and-CVE-2019-14867.patch
+Patch0001:      0001-DNS-install-check-Fix-overlapping-DNS-zone-from-the-master-itself_2c2cef7_rhbz#1784003.patch
+Patch0002:      0002-krbtktpolicy-reset.patch
+Patch0003:      0003-adtrust-print-DNS-records-for-external-DNS-case-after-role-is-enabled_936e27f_rhbz#1665051.patch
+Patch0004:      0004-AD-user-without-override-receive-InternalServerError-with-API_4db18be_rhbz#1782572.patch
+Patch0005:      0005-ipa-client-automount-fails-after-repeated-installation-uninstallation_rhbz#1790886.patch
+Patch0006:      0006-install-updates-move-external-members-past-schema-compat-update_14dbf04_rhbz#1803165.patch
+Patch0007:      0007-kdb-make-sure-audit_as_req-callback-signature-change-is-preserved_rhbz#1803786.patch
+Patch0008:      0008-Allow-an-empty-cookie-in-dogtag-ipa-ca-renew-agent-submit_3d7d58d_rhbz#1790663.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1002:      1002-4.8.0-Remove-csrgen.patch
 # RHEL spec file only: END
-
-# CentOS spec file only: START
-Source9001:     system-logo-icon.png
-Patch9001:      9001-Update-ipa.css.patch
-Patch9002:      9002-Update-login.less.patch
-Patch9003:      9003-Update-variables.less.patch
-# CentOS spec file only: END
 
 # For the timestamp trick in patch application
 BuildRequires:  diffstat
@@ -183,7 +171,7 @@ BuildRequires:  openldap-devel
 # will cause the build to fail due to unsatisfied dependencies.
 # DAL version change may cause code crash or memory leaks, it is better to fail early.
 BuildRequires:  krb5-kdb-version = %{krb5_kdb_version}
-BuildRequires:  krb5-devel >= %{krb5_version}
+BuildRequires:  krb5-kdb-devel-version = %{krb5_kdb_version}
 # 1.27.4: xmlrpc_curl_xportparms.gssapi_delegation
 BuildRequires:  xmlrpc-c-devel >= 1.27.4
 BuildRequires:  popt-devel
@@ -328,7 +316,7 @@ Requires: %{name}-common = %{version}-%{release}
 Requires: python3-ipaserver = %{version}-%{release}
 Requires: python3-ldap >= %{python_ldap_version}
 Requires: 389-ds-base >= %{ds_version}
-Requires: openldap-clients > 2.4.35-4
+Requires: openldap-clients >= 2.4.46-11
 Requires: nss >= %{nss_version}
 Requires: nss-tools >= %{nss_version}
 Requires(post): krb5-server >= %{krb5_version}
@@ -462,7 +450,7 @@ If you are installing an IPA server, you need to install this package.
 Summary: IPA integrated DNS server with support for automatic DNSSEC signing
 BuildArch: noarch
 Requires: %{name}-server = %{version}-%{release}
-Requires: bind-dyndb-ldap >= 11.0-2
+Requires: bind-dyndb-ldap >= 11.2-2
 Requires: bind >= 9.11.0-6.P2
 Requires: bind-utils >= 9.11.0-6.P2
 Requires: bind-pkcs11 >= 9.11.0-6.P2
@@ -801,8 +789,7 @@ export PYTHON=%{__python3}
 %configure --with-vendor-suffix=-%{release} \
            %{enable_server_option} \
            %{with_ipatests_option} \
-           %{linter_options} \
-           --with-ipaplatform=rhel
+           %{linter_options}
 
 # run build in default dir
 # -Onone is workaround for https://bugzilla.redhat.com/show_bug.cgi?id=1398405
@@ -1026,10 +1013,16 @@ if [ $1 -gt 1 ] ; then
             cp /etc/ipa/ca.crt /var/lib/ipa-client/pki/kdc-ca-bundle.pem
             cp /etc/ipa/ca.crt /var/lib/ipa-client/pki/ca-bundle.pem
         fi
+
+        %{python} -c 'from ipaclient.install.client import configure_krb5_snippet; configure_krb5_snippet()' >>/var/log/ipaupgrade.log 2>&1
     fi
 
     if [ $restore -ge 2 ]; then
         %{python} -c 'from ipaclient.install.client import update_ipa_nssdb; update_ipa_nssdb()' >/var/log/ipaupgrade.log 2>&1
+    fi
+
+    if [ $restore -ge 2 ]; then
+        sed -E --in-place=.orig 's/^(HostKeyAlgorithms ssh-rsa,ssh-dss)$/# disabled by ipa-client update\n# \1/' /etc/ssh/ssh_config
     fi
 fi
 
@@ -1189,6 +1182,7 @@ fi
 %{_usr}/share/ipa/*.ldif
 %{_usr}/share/ipa/*.uldif
 %{_usr}/share/ipa/*.template
+%{_usr}/share/ipa/bind.ipa-ext.conf
 %dir %{_usr}/share/ipa/advise
 %dir %{_usr}/share/ipa/advise/legacy
 %{_usr}/share/ipa/advise/legacy/*.template
@@ -1235,6 +1229,7 @@ fi
 %ghost %attr(0644,root,apache) %config(noreplace) %{_sysconfdir}/httpd/conf.d/ipa-pki-proxy.conf
 %ghost %attr(0644,root,apache) %config(noreplace) %{_sysconfdir}/ipa/kdcproxy/ipa-kdc-proxy.conf
 %ghost %attr(0644,root,apache) %config(noreplace) %{_usr}/share/ipa/html/ca.crt
+%ghost %attr(0640,root,named) %config(noreplace) %{_sysconfdir}/named/ipa-ext.conf
 %ghost %attr(0644,root,apache) %{_usr}/share/ipa/html/krb.con
 %ghost %attr(0644,root,apache) %{_usr}/share/ipa/html/krb5.ini
 %ghost %attr(0644,root,apache) %{_usr}/share/ipa/html/krbrealm.con
@@ -1403,24 +1398,92 @@ fi
 
 
 %changelog
-* Tue Dec 17 2019 CentOS Sources <bugs@centos.org> - 4.8.0-13.el8.centos
-- Apply debranding changes
+* Wed Mar 18 2020 Thomas Woerner <twoerner@redhat.com> - 4.8.4-7
+- Update dependencies for openldap-client
+  Resolves: RHBZ#1781799
 
-* Tue Nov 26 2019 Alexander Bokovoy <abokovoy@redhat.com> - 4.8.0-13
+* Mon Feb 17 2020 Thomas Woerner <twoerner@redhat.com> - 4.8.4-6
+- Allow an empty cookie in dogtag-ipa-ca-renew-agent-submit
+  Resolves: RHBZ#1790663
+
+* Mon Feb 17 2020 Thomas Woerner <twoerner@redhat.com> - 4.8.4-5
+- Fixed weekday in 4.8.4-2 changelog date
+  Related: RHBZ#1784003
+- adtrust: print DNS records for external DNS case after role is enabled
+  Resolves: RHBZ#1665051
+- AD user without override receive InternalServerError with API
+  Resolves: RHBZ#1782572
+- ipa-client-automount fails after repeated installation/uninstallation
+  Resolves: RHBZ#1790886
+- install/updates: move external members past schema compat update
+  Resolves: RHBZ#1803165
+- kdb: make sure audit_as_req callback signature change is preserved
+  Resolves: RHBZ#1803786
+
+* Wed Jan 29 2020 Thomas Woerner <twoerner@redhat.com> - 4.8.4-4
+- Update dependencies for samba, 389-ds and sssd
+  Resolves: RHBZ#1792848
+
+* Fri Jan 17 2020 Alexander Bokovoy <abokovoy@redhat.com> - 4.8.4-3
+- Depend on krb5-kdb-version-devel for BuildRequires
+- Update nss dependency to 3.44.0-4
+- Reset per-indicator Kebreros policy
+  Resolves: RHBZ#1784761
+
+* Sat Dec 14 2019 Thomas Woerner <twoerner@redhat.com> - 4.8.4-2
+- DNS install check: Fix overlapping DNS zone from the master itself
+  Resolves: RHBZ#1784003
+
+* Sat Dec 14 2019 Thomas Woerner <twoerner@redhat.com> - 4.8.4-1
+- Rebase to upstream release 4.8.4
+  - Removed upstream patches 0001 to 0008 that are part of version 4.8.3-3
+  Resolves: RHBZ#1782658
+  Resolves: RHBZ#1782169
+  Resolves: RHBZ#1783046
+  Related: RHBZ#1748987
+
+* Mon Dec  2 2019 Thomas Woerner <twoerner@redhat.com> - 4.8.3-3
+- Fix otptoken_sync plugin
+  Resolves: RHBZ#1777811
+
+* Mon Dec  2 2019 Thomas Woerner <twoerner@redhat.com> - 4.8.3-2
+- Use default crypto policy for TLS and enable TLS 1.3 support
+  Resolves: RHBZ#1777809
+- Covscan fixes
+  Resolves: RHBZ#1777920
+- Change pki_version to 10.8.0
+  Related: RHBZ#1748987
+
+* Thu Nov 28 2019 Alexander Bokovoy <abokovoy@redhat.com> - 4.8.3-1
+- Rebase to security release 4.8.3 (CVE-2019-14867, CVE-2019-10195)
+  Resolves: RHBZ#1767304
+  Resolves: RHBZ#1776939
+- Support KDC ticket policies for authentication indicators
+  Resolves: RHBZ#1777564
+
+* Tue Nov 26 2019 Alexander Bokovoy <abokovoy@redhat.com> - 4.8.2-4
 - CVE-2019-14867: Denial of service in IPA server due to wrong use of ber_scanf()
-  Resolves: RHBZ#1767303
+  Resolves: RHBZ#1767304
 - CVE-2019-10195: Don't log passwords embedded in commands in calls using batch
-  Resolves: RHBZ#1728125
+  Resolves: RHBZ#1776939
 
-* Thu Nov 21 2019 Thomas Woerner <twoerner@redhat.com> - 4.8.0-12
+* Fri Nov 22 2019 Thomas Woerner <twoerner@redhat.com> - 4.8.2-3
+- Use default ssh host key algorithms
+  Resolves: RHBZ#1756432
 - Do not run trust upgrade code if master lacks Samba bindings
-  Resolves: RHBZ#1773516
+  Resolves: RHBZ#1757064
+- Finish group membership management UI
+  Resolves: RHBZ#1773528
 
-* Mon Sep 23 2019 Thomas Woerner <twoerner@redhat.com> - 4.8.0-11
-- Adtrust: avoid using timestamp in klist output
-  Resolves: RHBZ#1750242
-- Add default access control configuration to trusted domain objects
-  Resolves: RHBZ#1751707
+* Mon Nov 18 2019 Thomas Woerner <twoerner@redhat.com> - 4.8.2-2
+- Update dependency for bind-dndb-ldap to 11.2-2
+  Related: RHBZ#1762813
+
+* Thu Nov 14 2019 Thomas Woerner <twoerner@redhat.com> - 4.8.2-1
+- Rebase to upstream release 4.8.2
+  - Removed upstream patches 0001 to 0010 that are part of version 4.8.2
+  - Updated branding patch
+  Resolves: RHBZ#1748987
 
 * Thu Aug 29 2019 Thomas Woerner <twoerner@redhat.com> - 4.8.0-10
 - Fix automount behavior with authselect
