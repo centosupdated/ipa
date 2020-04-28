@@ -1398,6 +1398,9 @@ fi
 
 
 %changelog
+* Tue Apr 28 2020 CentOS Sources <bugs@centos.org> - 4.8.4-7.el8.centos
+- Apply debranding changes
+
 * Wed Mar 18 2020 Thomas Woerner <twoerner@redhat.com> - 4.8.4-7
 - Update dependencies for openldap-client
   Resolves: RHBZ#1781799
