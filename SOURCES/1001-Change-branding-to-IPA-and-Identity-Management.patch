@@ -1,4 +1,4 @@
-From 4565a6730faa3eb5ea5da1e226d7a624930f86c5 Mon Sep 17 00:00:00 2001
+From d8fd3c7d8b326fc51a601bd00172a44c1adbe810 Mon Sep 17 00:00:00 2001
 From: Jan Cholasta <jcholast@redhat.com>
 Date: Tue, 14 Mar 2017 15:48:07 +0000
 Subject: [PATCH] Change branding to IPA and Identity Management
@@ -20,7 +20,7 @@ Subject: [PATCH] Change branding to IPA and Identity Management
  install/share/schema.d/README              |   4 +-
  install/tools/ipa-adtrust-install          |   4 +-
  install/tools/ipa-replica-conncheck        |   2 +-
- install/tools/man/ipa-adtrust-install.1    |   2 +-
+ install/tools/man/ipa-adtrust-install.1    |   4 +-
  install/tools/man/ipa-advise.1             |   4 +-
  install/tools/man/ipa-backup.1             |   2 +-
  install/tools/man/ipa-ca-install.1         |   2 +-
@@ -61,7 +61,7 @@ Subject: [PATCH] Change branding to IPA and Identity Management
  ipaserver/install/server/replicainstall.py |   2 +-
  ipaserver/plugins/certprofile.py           |   2 +-
  ipaserver/plugins/sudorule.py              |   4 +-
- 57 files changed, 171 insertions(+), 126 deletions(-)
+ 57 files changed, 172 insertions(+), 127 deletions(-)
 
 diff --git a/client/man/default.conf.5 b/client/man/default.conf.5
 index f21d9d5b7a02e9c9858bb44cf3f2f4c16655901a..d6c1e42d1af3a2085451f43240d7e719143bb10b 100644
@@ -116,7 +116,7 @@ index b669b175af7df909f7b62dbce56cc219e154b153..9547288615698232458877afcd10a0de
  ipa\-client\-install \- Configure an IPA client
  .SH "SYNOPSIS"
 diff --git a/client/man/ipa-getkeytab.1 b/client/man/ipa-getkeytab.1
-index 39ff0d5da85b5a641328a512feeb06bc9c1ab9d7..bf1e72a3672a72554f9563a41d4eeed88bfd272b 100644
+index 21ba651c4ac78d09bc57d498b38591fdbfd1d151..acfc41ae1bd0a1b23536aa7d8a7fed4aa2ef5ed0 100644
 --- a/client/man/ipa-getkeytab.1
 +++ b/client/man/ipa-getkeytab.1
 @@ -17,7 +17,7 @@
@@ -128,7 +128,7 @@ index 39ff0d5da85b5a641328a512feeb06bc9c1ab9d7..bf1e72a3672a72554f9563a41d4eeed8
  .SH "NAME"
  ipa\-getkeytab \- Get a keytab for a Kerberos principal
  .SH "SYNOPSIS"
-@@ -117,7 +117,7 @@ GSSAPI or EXTERNAL.
+@@ -120,7 +120,7 @@ GSSAPI or EXTERNAL.
  \fB\-r\fR
  Retrieve mode. Retrieve an existing key from the server instead of generating a
  new one. This is incompatibile with the \-\-password option, and will work only
@@ -315,7 +315,7 @@ index a91a2a7e7b18a9c78a1a7bb6daf59a13b72799fc..f63b6792aabbc6c08231176931703031
          self.ports_open_cond = threading.Condition()
  
 diff --git a/install/tools/man/ipa-adtrust-install.1 b/install/tools/man/ipa-adtrust-install.1
-index b11065806f37174f0f2a0f84f9b606d981e0415d..9d535b72a382d6882263c17a2fec1646b890549c 100644
+index b11065806f37174f0f2a0f84f9b606d981e0415d..f70f316f6a49bd12f845941ba7f75d17c7054b90 100644
 --- a/install/tools/man/ipa-adtrust-install.1
 +++ b/install/tools/man/ipa-adtrust-install.1
 @@ -16,7 +16,7 @@
@@ -327,6 +327,15 @@ index b11065806f37174f0f2a0f84f9b606d981e0415d..9d535b72a382d6882263c17a2fec1646
  .SH "NAME"
  ipa\-adtrust\-install \- Prepare an IPA server to be able to establish trust relationships with AD domains
  .SH "SYNOPSIS"
+@@ -87,7 +87,7 @@ ldapmodify command info the directory server.
+ .TP
+ \fB\-\-add\-agents\fR
+ Add IPA masters to the list that allows to serve information about
+-users from trusted forests. Starting with FreeIPA 4.2, a regular IPA master
++users from trusted forests. Starting with IPA 4.2, a regular IPA master
+ can provide this information to SSSD clients. IPA masters aren't added
+ to the list automatically as restart of the LDAP service on each of them
+ is required. The host where ipa\-adtrust\-install is being run is added
 diff --git a/install/tools/man/ipa-advise.1 b/install/tools/man/ipa-advise.1
 index 4c494aab90fe307bf0a2bf82677efda4b5e67e3e..515bbddbe4de8a38a2797d6aa5e95c1ae76fb718 100644
 --- a/install/tools/man/ipa-advise.1
@@ -374,7 +383,7 @@ index 99ff918789f2178c7b1132b2e7d911900430f3cf..fb6382fcdddcb7358671b67e72c72a4d
  ipa\-ca\-install \- Install a CA on a server
  .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipa-cacert-manage.1 b/install/tools/man/ipa-cacert-manage.1
-index 0cd34ee77e8b007073af2fbc66875c0e6c11bbfd..84fbc1a7cbe9715b8bdbd1aa9952605ed9bc5719 100644
+index 31df3d1973f4bf813e09b97561a3be654dd14a48..a08c8f76fb1c94c1baf3b26c8b165d5c7cd22c38 100644
 --- a/install/tools/man/ipa-cacert-manage.1
 +++ b/install/tools/man/ipa-cacert-manage.1
 @@ -16,7 +16,7 @@
@@ -640,7 +649,7 @@ index 5f401818a47b64854c2f25fcab4ebb8f96cd3b9e..80a1e70bff1871678259c8436915420c
  ipa\-restore \- Restore an IPA master
  .SH "SYNOPSIS"
 diff --git a/install/tools/man/ipa-server-certinstall.1 b/install/tools/man/ipa-server-certinstall.1
-index 00fd03b6bc2184ec2bbc099fd9799551c07d2390..aa9bb7b8567beadcd068e03f7de21043373af281 100644
+index 79bd7c885d11423e86e77e76f3e9e3c06bbedb4c..3f12a5af275f769353812903d0ac6bcbe297903c 100644
 --- a/install/tools/man/ipa-server-certinstall.1
 +++ b/install/tools/man/ipa-server-certinstall.1
 @@ -16,7 +16,7 @@
@@ -1049,7 +1058,7 @@ index 5ea4f2e1cc80c995997888aaf44f500524beb796..8bea61fd7ddeff0790b9d875afd24680
      print("This includes:")
      if setup_ca:
 diff --git a/ipaserver/install/server/replicainstall.py b/ipaserver/install/server/replicainstall.py
-index 14e8b2c3a76525c6ec2a16ca26fa032aab694a59..bff4a0b501ac519c373ea045a721efaeb2d74e13 100644
+index cc349ae409cbe5106d69a5e5c96f2817caecff5a..e7efc52466679419ee38e44d5aa2fdfa5581f584 100644
 --- a/ipaserver/install/server/replicainstall.py
 +++ b/ipaserver/install/server/replicainstall.py
 @@ -628,7 +628,7 @@ def check_domain_level_is_supported(current):
@@ -1097,5 +1106,5 @@ index 643215985e932cae6e8d954596194032655b25d4..68baa0174ed88ede3f42092fb68150b5
  """) + _("""
  To enable the binddn run the following command to set the password:
 -- 
-2.20.1
+2.25.2
 

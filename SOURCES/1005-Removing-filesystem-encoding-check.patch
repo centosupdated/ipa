@@ -1,4 +1,4 @@
-From 71c6e313993ff468d3c5c58a2555825bebc09083 Mon Sep 17 00:00:00 2001
+From 7e066641bbb3407ec024aae0ef1c69cc188f6f36 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Tibor=20Dudl=C3=A1k?= <tdudlak@redhat.com>
 Date: Fri, 10 Aug 2018 13:16:38 +0200
 Subject: [PATCH] Removing filesystem encoding check
@@ -62,7 +62,7 @@ index 6356d523e8c0ac63e8892292dd9991c9ee8211aa..ae940798779d20cb83b7f96a625c6fac
  # 1000 - 1999: Authentication errors
  class AuthenticationError(PublicError):
 diff --git a/ipalib/plugable.py b/ipalib/plugable.py
-index 3a5a322f4b753302c58af9cfcb5a29f09e8350bb..535df5c007d99b73e5ff31f5fc4813c0fcf956ac 100644
+index 7d141fc43da731a59db42827ca6acae7f069bb09..4cfed1601378c9d5b33cdf57ae224c5015869e91 100644
 --- a/ipalib/plugable.py
 +++ b/ipalib/plugable.py
 @@ -491,11 +491,6 @@ class API(ReadOnly):
@@ -126,5 +126,5 @@ index b660532bd6e8db964b8287845ed1b5ebbcb43b9b..60309c58f250a263c8c3d13b0b47773b
  IPA_NOT_CONFIGURED = b'IPA is not configured on this system'
  IPA_CLIENT_NOT_CONFIGURED = b'IPA client is not configured on this system'
 -- 
-2.20.1
+2.25.2
 
