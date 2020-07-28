@@ -1517,6 +1517,9 @@ fi
 
 
 %changelog
+* Tue Jul 28 2020 CentOS Sources <bugs@centos.org> - 4.8.7-4.el8.centos
+- Apply debranding changes
+
 * Mon Jun 29 2020 Thomas Woerner <twoerner@redhat.com> - 4.8.7-4
 - Remove client-epn left over files for ONLY_CLIENT
   Related: RHBZ#1847999
