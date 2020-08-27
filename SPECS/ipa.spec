@@ -53,7 +53,7 @@
 %endif
 
 # Include SELinux subpackage
-%if 0%{?fedora} >= 30 || 0%{?rhel} > 8
+%if 0%{?fedora} >= 30 || 0%{?rhel} >= 8
     %global with_selinux 1
     %global selinuxtype targeted
     %global modulename ipa
@@ -67,11 +67,11 @@
 # 0.7.16: https://github.com/drkjam/netaddr/issues/71
 %global python_netaddr_version 0.7.19
 # Require 4.7.0 which brings Python 3 bindings
-%global samba_version 4.12.3-0
+%global samba_version 4.12.3-12
 %global slapi_nis_version 0.56.4
 # Require 3.14.3-24 - Allow ipa_ods_exporter_t domain to read krb5_keytab files
 # SELinux context for /etc/named directory, RHBZ#1759495
-%global selinux_policy_version 3.14.3-43
+%global selinux_policy_version 3.14.3-52
 %global slapi_nis_version 0.56.1-4
 %global python_ldap_version 3.1.0-1
 # python3-lib389
@@ -112,11 +112,9 @@
 # Fedora
 %endif
 
-# Require Dogtag PKI 10.6.8-3 (10.6.7 was never pushed to stable)
-# 10.6.7 fixes UpdateNumberRange clone installation issue
-# https://pagure.io/freeipa/issue/7654 and empty token issue
-# and https://pagure.io/dogtagpki/issue/3073
-%global pki_version 10.8.0
+# PKIConnection has been modified to always validate certs.
+# https://pagure.io/freeipa/issue/8379
+%global pki_version 10.9.0-0.4
 
 # https://pagure.io/certmonger/issue/90
 %global certmonger_version 0.79.7-3
@@ -151,7 +149,7 @@
 
 Name:           %{package_name}
 Version:        %{IPA_VERSION}
-Release:        4%{?dist}
+Release:        10%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 License:        GPLv3+
@@ -170,6 +168,18 @@ Patch0001:      0001-WebUI-Fix-IPA-Error-3007-RequirmentError-while-addin_rhbz#1
 Patch0002:      0002-EPN-does-not-ship-its-default-configuration_rhbz#1847999.patch
 Patch0003:      0003-Use-256-bit-AJP-secret_rhbz#1849914.patch
 Patch0004:      0004-baseuser-fix-ipanthomedirectorydrive-option-name_rhbz#1851411.patch
+Patch0005:      0005-selinux-don-t-audit-rules-deny-fetching-trust-topology_rhbz#1845596.patch
+Patch0006:      0006-fix-iPAddress-cert-issuance-for-1-host-service_rhbz#1846352.patch
+Patch0007:      0007-Specify-cert_paths-when-calling-PKIConnection_rhbz#1849155.patch
+Patch0008:      0008-Add-missing-SELinux-rule-for-ipa-custodia.sock_rhbz#1857157.patch
+Patch0009:      0009-ipa-client-install-use-the-authselect-backup-during_rhbz#1810179.patch
+Patch0010:      0010-Replace-SSLCertVerificationError-with-CertificateErr_rhbz#1858318.patch
+Patch0011:      0011-Fix-AVC-denial-during-ipa-adtrust-install---add-agents_rhbz#1859213.patch
+Patch0012:      0012-CAless-installation-set-the-perms-on-KDC-cert-file_rhbz#1863616.patch
+Patch0013:      0013-IPA-EPN-Use-a-helper-to-retrieve-LDAP-attributes-fro_rhbz#1866938.patch
+Patch0014:      0014-IPA-EPN-enhance-input-validation_rhbz#1866291.patch
+Patch0015:      0015-IPA-EPN-Fix-SMTP-connection-error-handling_rhbz#1863079.patch
+Patch0016:      0016-Set-mode-of-etc-ipa-ca.crt-to-0644-in-CA-less-instal_rhbz#1870202.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1002:      1002-4.8.0-Remove-csrgen.patch
 Patch1003:      1003-Revert-WebUI-use-python3-rjsmin-to-minify-JavaScript.patch
@@ -497,7 +507,7 @@ Requires: %{name}-common = %{version}-%{release}
 Requires: samba >= %{samba_version}
 Requires: samba-winbind
 Requires: libsss_idmap
-Obsoletes: ipa-idoverride-memberof-plugin
+Obsoletes: ipa-idoverride-memberof-plugin <= 0.1
 
 Requires(post): python3
 Requires: python3-samba
@@ -564,6 +574,9 @@ Obsoletes: %{alt_name}-admintools < 4.4.1
 
 Obsoletes: %{name}-admintools < 4.4.1
 Provides: %{name}-admintools = %{version}-%{release}
+
+# Conflict with crypto-policies < 20200629-1 to get AD-SUPPORT policy module
+Conflicts: crypto-policies < 20200629-1
 
 %description client
 IPA is an integrated solution to provide centrally managed Identity (users,
@@ -1517,6 +1530,55 @@ fi
 
 
 %changelog
+* Wed Aug 19 2020 Thomas Woerner <twoerner@redhat.com> - 4.8.7-10
+- Set mode of /etc/ipa/ca.crt to 0644 in CA-less installations
+  Resolves: RHBZ#1870202
+
+* Mon Aug 17 2020 Thomas Woerner <twoerner@redhat.com> - 4.8.7-9
+- CAless installation: set the perms on KDC cert file
+  Resolves: RHBZ#1863616
+- EPN: handle empty attributes
+  Resolves: RHBZ#1866938
+- IPA-EPN: enhance input validation
+  Resolves: RHBZ#1866291
+- EPN: enhance input validation
+  Resolves: RHBZ#1863079
+- Require new samba build 4.12.3-52
+  Related: RHBZ#1868558
+- Require new selinux-policy build 3.14.3-52
+  Related: RHBZ#1869311
+
+* Fri Jul 31 2020 Thomas Woerner <twoerner@redhat.com> - 4.8.7-8
+- [WebUI] IPA Error 3007: RequirmentError" while adding members in
+  "User ID overrides" tab (updated)
+  Resolves: RHBZ#1757045
+- ipa-client-install: use the authselect backup during uninstall
+  Resolves: RHBZ#1810179
+- Replace SSLCertVerificationError with CertificateError for py36
+  Resolves: RHBZ#1858318
+- Fix AVC denial during ipa-adtrust-install --add-agents
+  Resolves: RHBZ#1859213
+
+* Wed Jul 15 2020 Thomas Woerner <twoerner@redhat.com> - 4.8.7-7
+- replica install failing with avc denial for custodia component
+  Resolves: RHBZ#1857157
+
+* Tue Jul 14 2020 Thomas Woerner <twoerner@redhat.com> - 4.8.7-6
+- selinux don't audit rules deny fetching trust topology
+  Resolves: RHBZ#1845596
+- fix iPAddress cert issuance for >1 host/service
+  Resolves: RHBZ#1846352
+- Specify cert_paths when calling PKIConnection
+  Resolves: RHBZ#1849155
+- Update crypto policy to allow AD-SUPPORT when installing IPA
+  Resolves: RHBZ#1851139
+- Add version to ipa-idoverride-memberof obsoletes
+  Related: RHBZ#1846434
+
+* Thu Jul 02 2020 Thomas Woerner <twoerner@redhat.com> - 4.8.7-5
+- Add missing ipa-selinux package
+  Resolves: RHBZ#1853263
+
 * Mon Jun 29 2020 Thomas Woerner <twoerner@redhat.com> - 4.8.7-4
 - Remove client-epn left over files for ONLY_CLIENT
   Related: RHBZ#1847999
