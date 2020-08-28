@@ -291,3 +291,119 @@ index 5f2b1fdc2..7622e65dc 100644
 -- 
 2.26.2
 
+From f6c460aee8542d4d81cd9970d71051c240156973 Mon Sep 17 00:00:00 2001
+From: Serhii Tsymbaliuk <stsymbal@redhat.com>
+Date: Thu, 16 Jul 2020 18:52:24 +0200
+Subject: [PATCH] WebUI: Fix error "unknown command
+ 'idoverrideuser_add_member'"
+
+There was wrong IPA.associator class used for 'Groups' -> 'User ID overrides' association,
+as a result a wrong command was sent to the server.
+
+Ticket: https://pagure.io/freeipa/issue/8416
+
+Signed-off-by: Serhii Tsymbaliuk <stsymbal@redhat.com>
+Reviewed-By: Petr Vobornik <pvoborni@redhat.com>
+Reviewed-By: Alexander Bokovoy <abokovoy@redhat.com>
+---
+ install/ui/src/freeipa/group.js | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/install/ui/src/freeipa/group.js b/install/ui/src/freeipa/group.js
+index 2984bd4b2..61c19a82f 100644
+--- a/install/ui/src/freeipa/group.js
++++ b/install/ui/src/freeipa/group.js
+@@ -209,7 +209,6 @@ return {
+         {
+             $type: 'association',
+             name: 'member_idoverrideuser',
+-            associator: IPA.serial_associator,
+             add_title: '@i18n:objects.group.add_idoverride_user',
+             remove_title: '@i18n:objects.group.remove_idoverride_users',
+             columns: [
+-- 
+2.26.2
+
+From e35739b7e9f6bb016b37abbd92bdaee71a59a288 Mon Sep 17 00:00:00 2001
+From: Serhii Tsymbaliuk <stsymbal@redhat.com>
+Date: Wed, 29 Jul 2020 09:41:36 +0200
+Subject: [PATCH] WebUI tests: Add test case to cover user ID override feature
+
+The test case includes adding an user ID override to Default Trust View
+and adding the ID override to some IPA group.
+
+Ticket: https://pagure.io/freeipa/issue/8416
+
+Signed-off-by: Serhii Tsymbaliuk <stsymbal@redhat.com>
+Reviewed-By: Petr Vobornik <pvoborni@redhat.com>
+Reviewed-By: Alexander Bokovoy <abokovoy@redhat.com>
+---
+ ipatests/test_webui/test_trust.py | 41 +++++++++++++++++++++++++++++++
+ 1 file changed, 41 insertions(+)
+
+diff --git a/ipatests/test_webui/test_trust.py b/ipatests/test_webui/test_trust.py
+index c04c2fcd8..605f8a2a7 100644
+--- a/ipatests/test_webui/test_trust.py
++++ b/ipatests/test_webui/test_trust.py
+@@ -21,6 +21,8 @@
+ Trust tests
+ """
+ 
++import ipatests.test_webui.data_group as group
++import ipatests.test_webui.data_idviews as idview
+ from ipatests.test_webui.ui_driver import UI_driver
+ from ipatests.test_webui.ui_driver import screenshot
+ from ipatests.test_webui.task_range import range_tasks
+@@ -29,6 +31,8 @@ import pytest
+ ENTITY = 'trust'
+ CONFIG_ENTITY = 'trustconfig'
+ 
++DEFAULT_TRUST_VIEW = 'Default Trust View'
++
+ CONFIG_DATA = {
+     'mod': [
+         ['combobox', 'ipantfallbackprimarygroup', 'admins'],
+@@ -164,3 +168,40 @@ class test_trust(trust_tasks):
+ 
+         self.mod_record(CONFIG_ENTITY, CONFIG_DATA)
+         self.mod_record(CONFIG_ENTITY, CONFIG_DATA2)
++
++    @screenshot
++    def test_group_member_idoverrideuser(self):
++
++        self.init_app()
++
++        # Create new trust
++        data = self.get_data()
++        self.add_record(ENTITY, data)
++
++        # Create an user ID override
++        ad_domain = self.config.get('ad_domain')
++        ad_admin = self.config.get('ad_admin')
++        idoverrideuser_pkey = '{}@{}'.format(ad_admin, ad_domain).lower()
++
++        self.navigate_to_record(DEFAULT_TRUST_VIEW, entity=idview.ENTITY)
++        self.add_record(idview.ENTITY, {
++            'pkey': idoverrideuser_pkey,
++            'add': [
++                ('textbox', 'ipaanchoruuid_default', idoverrideuser_pkey),
++            ],
++        }, facet='idoverrideuser')
++
++        # Create new group and add the user ID override there
++        self.navigate_to_entity(group.ENTITY)
++        self.add_record(group.ENTITY, group.DATA)
++        self.navigate_to_record(group.PKEY)
++        self.add_associations([idoverrideuser_pkey],
++                              facet='member_idoverrideuser', delete=True)
++
++        # Clean up data
++        self.navigate_to_entity(group.ENTITY)
++        self.delete_record(group.PKEY)
++        self.navigate_to_record(DEFAULT_TRUST_VIEW, entity=idview.ENTITY)
++        self.delete_record(idoverrideuser_pkey)
++        self.navigate_to_entity(ENTITY)
++        self.delete_record(ad_domain)
+-- 
+2.26.2
+
