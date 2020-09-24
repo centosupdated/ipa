@@ -149,7 +149,7 @@
 
 Name:           %{package_name}
 Version:        %{IPA_VERSION}
-Release:        10%{?dist}
+Release:        12%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 License:        GPLv3+
@@ -180,6 +180,10 @@ Patch0013:      0013-IPA-EPN-Use-a-helper-to-retrieve-LDAP-attributes-fro_rhbz#1
 Patch0014:      0014-IPA-EPN-enhance-input-validation_rhbz#1866291.patch
 Patch0015:      0015-IPA-EPN-Fix-SMTP-connection-error-handling_rhbz#1863079.patch
 Patch0016:      0016-Set-mode-of-etc-ipa-ca.crt-to-0644-in-CA-less-instal_rhbz#1870202.patch
+Patch0017:      0017-SELinux-Policy-let-custodia-replicate-keys_rhbz#1868432.patch
+Patch0018:      0018-dogtaginstance.py-add-debug-to-pkispawn_rhbz#1879604.patch
+Patch0019:      0019-SELinux-add-dedicated-policy-for-ipa-pki-retrieve-key-ipatests-enhance-TestSubCAkeyReplication_rhbz#1870202.patch
+Patch0020:      0020-SELinux-do-not-double-define-node_t-and-pki_tomcat_c_rhbz#1870202.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1002:      1002-4.8.0-Remove-csrgen.patch
 Patch1003:      1003-Revert-WebUI-use-python3-rjsmin-to-minify-JavaScript.patch
@@ -744,7 +748,7 @@ Conflicts: %{alt_name}-python < %{version}
 # This ensures that the *-selinux package and all it’s dependencies are not
 # pulled into containers and other systems that do not use SELinux. The
 # policy defines types and file contexts for client and server.
-Requires:       (%{name}-selinux if selinux-policy-%{selinuxtype})
+Requires:       (%{name}-selinux = %{version}-%{release} if selinux-policy-%{selinuxtype})
 %endif
 
 %description common
@@ -1530,6 +1534,20 @@ fi
 
 
 %changelog
+* Wed Sep 23 2020 Thomas Woerner <twoerner@redhat.com> - 4.8.7-12
+- Require selinux sub package in the proper version
+  Related: RHBZ#1868432
+- SELinux: do not double-define node_t and pki_tomcat_cert_t
+  Related: RHBZ#1868432
+- SELinux: add dedicated policy for ipa-pki-retrieve-key + ipatests
+  Related: RHBZ#1868432
+- dogtaginstance.py: add --debug to pkispawn
+  Resolves: RHBZ#1879604
+
+* Thu Sep 10 2020 Thomas Woerner <twoerner@redhat.com> - 4.8.7-11
+- SELinux Policy: let custodia replicate keys
+  Resolves: RHBZ#1868432
+
 * Wed Aug 19 2020 Thomas Woerner <twoerner@redhat.com> - 4.8.7-10
 - Set mode of /etc/ipa/ca.crt to 0644 in CA-less installations
   Resolves: RHBZ#1870202
