@@ -1,4 +1,4 @@
-From a483fba7c235e8d4eba90c289594e76e85f4d8e4 Mon Sep 17 00:00:00 2001
+From 01b67a52f7a6fcfbc9d84a9410c11fe05a1119e8 Mon Sep 17 00:00:00 2001
 From: Jan Cholasta <jcholast@redhat.com>
 Date: Tue, 14 Mar 2017 16:07:15 +0000
 Subject: [PATCH] Package copy-schema-to-ca.py
@@ -10,10 +10,10 @@ This reverts commit f4c7f1dd8a9ce530a8291219a904686ee47e59c7.
  2 files changed, 5 insertions(+), 2 deletions(-)
 
 diff --git a/freeipa.spec.in b/freeipa.spec.in
-index 0f96778f758cb21c01e31ff35e70c79f020aa2d3..c71b257cd9a28c083c8bc95d13a4c1351916a385 100644
+index 8f10f383d2bbb66f460af599f23d6b310dbd4de6..fe0d0c4a9f1945fda49337d97433e1f0945b16fd 100644
 --- a/freeipa.spec.in
 +++ b/freeipa.spec.in
-@@ -1489,6 +1489,7 @@ fi
+@@ -1495,6 +1495,7 @@ fi
  # END
  %dir %{_usr}/share/ipa
  %{_usr}/share/ipa/wsgi.py*
@@ -22,10 +22,10 @@ index 0f96778f758cb21c01e31ff35e70c79f020aa2d3..c71b257cd9a28c083c8bc95d13a4c135
  %{_usr}/share/ipa/*.ldif
  %{_usr}/share/ipa/*.uldif
 diff --git a/ipaserver/install/cainstance.py b/ipaserver/install/cainstance.py
-index 1f22d120478a6d4019663281d3191a27a5ee09ea..6f49b8bfa88e00388aec17f26169aa3df399193d 100644
+index 922185c4b948fa7a5d1bcab6b2be3b34e99f66d4..8fead26f50cb4f045db6d60f9ca71dd9312f0aea 100644
 --- a/ipaserver/install/cainstance.py
 +++ b/ipaserver/install/cainstance.py
-@@ -1579,9 +1579,11 @@ def replica_ca_install_check(config, promote):
+@@ -1581,9 +1581,11 @@ def replica_ca_install_check(config, promote):
      else:
          logger.critical(
              'The master CA directory server does not have necessary schema. '
@@ -40,5 +40,5 @@ index 1f22d120478a6d4019663281d3191a27a5ee09ea..6f49b8bfa88e00388aec17f26169aa3d
  
  
 -- 
-2.23.0
+2.25.4
 

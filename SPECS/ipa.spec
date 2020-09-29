@@ -93,7 +93,7 @@
 
 # Work-around fact that RPM SPEC parser does not accept
 # "Version: @VERSION@" in freeipa.spec.in used for Autoconf string replacement
-%define IPA_VERSION 4.6.6
+%define IPA_VERSION 4.6.8
 %define AT_SIGN @
 # redefine IPA_VERSION only if its value matches the Autoconf placeholder
 %if "%{IPA_VERSION}" == "%{AT_SIGN}VERSION%{AT_SIGN}"
@@ -102,7 +102,7 @@
 
 Name:           ipa
 Version:        %{IPA_VERSION}
-Release:        11%{?dist}
+Release:        5%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
@@ -110,48 +110,27 @@ License:        GPLv3+
 URL:            http://www.freeipa.org/
 Source0:        https://releases.pagure.org/freeipa/freeipa-%{version}.tar.gz
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#Source1:        header-logo.png
-#Source2:        login-screen-background.jpg
-#Source4:        product-name.png
+Source1:        header-logo.png
+Source2:        login-screen-background.jpg
+Source4:        product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
 # RHEL spec file only: START
-Patch0001:      0001-extdom-unify-error-code-handling.patch
-Patch0002:      0002-Use-unicode-strings-for-Python-2-version.patch
-Patch0003:      0003-ipa_sam-remove-dependency-to-talloc_strackframe.h.patch
-Patch0004:      0004-Remove-ZERO_STRUCT-call.patch
-Patch0005:      0005-ipasam-use-SID-formatting-calls-to-libsss_idmap.patch
-Patch0006:      0006-user-stage-transfer-all-attributes-from-preserved-to.patch
-Patch0007:      0007-xmlrpc-test-add-test-for-preserved-stage-user.patch
-Patch0008:      0008-Don-t-return-SSH-keys-with-ipa-host-find-pkey-only.patch
-Patch0009:      0009-check-for-single-label-domains-only-during-server-in.patch
-Patch0010:      0010-Don-t-configure-KEYRING-ccache-in-containers.patch
-Patch0011:      0011-Add-container-environment-check-to-replicainstall.patch
-Patch0012:      0012-add-default-access-control-when-migrating-trust-obje.patch
-Patch0013:      0013-adtrust-add-default-read_keys-permission-for-TDO-obj.patch
-Patch0014:      0014-Disable-deprecated-lambda-check-in-adtrust-upgrade-c.patch
-Patch0015:      0015-Fix-segfault-in-ipadb_parse_ldap_entry.patch
-Patch0016:      0016-ipa-restore-Restore-ownership-and-perms-on-389-ds-lo.patch
-Patch0017:      0017-replica-install-enforce-server-arg.patch
-Patch0018:      0018-Log-INFO-message-when-LDAP-connection-fails-on-start.patch
-Patch0019:      0019-Fix-NULL-pointer-dereference-in-maybe_require_preaut.patch
-Patch0020:      0020-Handle-missing-LWCA-certificate-or-chain.patch
-Patch0021:      0021-Fix-CustodiaClient-ccache-handling.patch
-Patch0022:      0022-CustodiaClient-use-ldapi-when-ldap_uri-not-specified.patch
-Patch0023:      0023-CustodiaClient-fix-IPASecStore-config-on-ipa-4-7.patch
-Patch0024:      0024-Bump-krb5-min-version.patch
-Patch0025:      0025-ipa-backup-fix-python2-issue-with-os.mkdir.patch
-Patch0026:      0026-Do-not-run-trust-upgrade-code-if-master-lacks-Samba-.patch
-Patch0027:      0027-Make-sure-to-have-storage-space-for-tag.patch
-Patch0028:      0028-CVE-2019-10195-Don-t-log-passwords-embedded-in-comma.patch
-Patch0029:      0029-trust-upgrade-ensure-that-host-is-member-of-adtrust-.patch
+Patch0001:      0001-Add-interactive-prompt-for-the-LDAP-bind-password-to.patch
+Patch0002:      0002-CVE-2020-1722-prevent-use-of-too-long-passwords.patch
+Patch0003:      0003-Man-pages-fix-syntax-issues.patch
+Patch0004:      0004-Web-UI-Upgrade-jQuery-version-2.0.3-3.4.1.patch
+Patch0005:      0005-Make-check_required_principal-case-insensitive.patch
+Patch0006:      0006-ipa-advise-fallback-to-usr-libexec-platform-python-i.patch
+Patch0007:      0007-WebUI-Apply-jQuery-patch-to-fix-htmlPrefilter-issue.patch
+Patch0008:      0008-ipa-adtrust-install-avoid-failure-when-replica-is-of.patch
+Patch0009:      0009-ipa-pwd-extop-use-timegm-instead-of-mktime-to-preser.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1002:      1002-Package-copy-schema-to-ca.py.patch
 Patch1003:      1003-Revert-Increased-mod_wsgi-socket-timeout.patch
 Patch1004:      1004-Remove-csrgen.patch
 Patch1005:      1005-Removing-filesystem-encoding-check.patch
-Patch1006:      ipa-centos-branding.patch
 # RHEL spec file only: END
 
 BuildRequires: libtool, automake, autoconf
@@ -361,8 +340,9 @@ Requires: python2-ipaserver = %{version}-%{release}
 Requires: python-ldap >= %{python2_ldap_version}
 Requires: 389-ds-base >= %{ds_version}
 Requires: openldap-clients > 2.4.35-4
-Requires: nss >= 3.14.3-12.0
-Requires: nss-tools >= 3.14.3-12.0
+# nss 3.44: https://bugzilla.redhat.com/show_bug.cgi?id=1754902
+Requires: nss >= 3.44.0-7
+Requires: nss-tools >= 3.44.0-7
 Requires(post): krb5-server >= %{krb5_version}
 Requires(post): krb5-server >= %{krb5_base_version}, krb5-server < %{krb5_base_version}.100
 Requires: krb5-pkinit-openssl >= %{krb5_version}
@@ -428,7 +408,7 @@ Conflicts: ipa-tests < 3.3.3-9
 
 # RHEL spec file only: START
 # https://bugzilla.redhat.com/show_bug.cgi?id=1296140
-Obsoletes: redhat-access-plugin-ipa
+Obsoletes: redhat-access-plugin-ipa <= 0.9.1-2
 Conflicts: redhat-access-plugin-ipa
 # RHEL spec file only: END
 
@@ -963,9 +943,9 @@ cp -r %{_builddir}/freeipa-%{version} %{_builddir}/freeipa-%{version}-python3
 # with_python3
 
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#cp %SOURCE1 install/ui/images/header-logo.png
-#cp %SOURCE2 install/ui/images/login-screen-background.jpg
-#cp %SOURCE4 install/ui/images/product-name.png
+cp %SOURCE1 install/ui/images/header-logo.png
+cp %SOURCE2 install/ui/images/login-screen-background.jpg
+cp %SOURCE4 install/ui/images/product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 
 
@@ -1290,6 +1270,10 @@ if [ $1 -gt 1 ] ; then
     if [ $restore -ge 2 ]; then
         python2 -c 'from ipaclient.install.client import update_ipa_nssdb; update_ipa_nssdb()' >/var/log/ipaupgrade.log 2>&1
     fi
+
+    if [ $restore -ge 2 ]; then
+        sed -E --in-place=.orig 's/^(HostKeyAlgorithms ssh-rsa,ssh-dss)$/# disabled by ipa-client update\n# \1/' /etc/ssh/ssh_config
+    fi
 fi
 
 
@@ -1372,6 +1356,7 @@ fi
 %{_libexecdir}/ipa/ipa-otpd
 %dir %{_libexecdir}/ipa/oddjob
 %attr(0755,root,root) %{_libexecdir}/ipa/oddjob/org.freeipa.server.conncheck
+%attr(0755,root,root) %{_libexecdir}/ipa/oddjob/org.freeipa.server.trust-enable-agent
 %config(noreplace) %{_sysconfdir}/dbus-1/system.d/org.freeipa.server.conf
 %config(noreplace) %{_sysconfdir}/oddjobd.conf.d/ipa-server.conf
 %dir %{_libexecdir}/ipa/certmonger
@@ -1644,7 +1629,6 @@ fi
 %ghost %attr(644,root,root) %config(noreplace) %{_sysconfdir}/ipa/nssdb/cert8.db
 %ghost %attr(644,root,root) %config(noreplace) %{_sysconfdir}/ipa/nssdb/key3.db
 %ghost %attr(644,root,root) %config(noreplace) %{_sysconfdir}/ipa/nssdb/secmod.db
-%ghost %attr(600,root,root) %config(noreplace) %{_sysconfdir}/ipa/nssdb/pwdfile.txt
 # new sql format
 %ghost %attr(644,root,root) %config(noreplace) %{_sysconfdir}/ipa/nssdb/cert9.db
 %ghost %attr(644,root,root) %config(noreplace) %{_sysconfdir}/ipa/nssdb/key4.db
@@ -1752,8 +1736,83 @@ fi
 
 
 %changelog
-* Tue Mar 31 2020 CentOS Sources <bugs@centos.org> - 4.6.6-11.el7.centos
-- Roll in CentOS Branding
+* Thu Jun 18 2020 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.8-5.el7
+- Resolves: #1826659 IPA: Ldap authentication failure due to Kerberos principal expiration UTC timestamp
+  -  ipa-pwd-extop: use timegm() instead of mktime() to preserve timezone offset
+
+* Fri Jun 5 2020 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.8-4.el7
+- Resolves: #1842950 ipa-adtrust-install fails when replica is offline
+  - ipa-adtrust-install: avoid failure when replica is offline
+- Resolves: #1831856 CVE-2020-11022 ipa: jquery: Cross-site scripting due to improper injQuery.htmlPrefilter method
+  - WebUI: Apply jQuery patch to fix htmlPrefilter issue
+
+* Tue May 12 2020 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.8-3.el7
+- Resolves: #1834385 Man page syntax issue detected by rpminspect
+  - Man pages: fix syntax issues
+- Resolves: #1829787 ipa service-del deletes the required principal when specified in lower/upper case
+  - Make check_required_principal() case-insensitive
+- Resolves: #1825829 ipa-advise on a RHEL7 IdM server generate a configuration script for client having hardcoded python3
+  - ipa-advise: fallback to /usr/libexec/platform-python if python3 not found
+- Resolves: #1812020 CVE-2015-9251 ipa: js-jquery: Cross-site scripting via cross-domain ajax requests
+  - Web UI: Upgrade jQuery version 2.0.3 -> 3.4.1
+- Resolves: #1713487 CVE-2019-11358 ipa: js-jquery: prototype pollution in object's prototype leading to denial of service or remote code execution or property injection
+  - Web UI: Upgrade jQuery version 2.0.3 -> 3.4.1
+
+* Wed Apr 15 2020 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.8-2.el7
+- Resolves: #1802408 CVE-2020-1722 ipa: No password length restriction leads to denial of service
+  - Add interactive prompt for the LDAP bind password to ipa-getkeytab
+  - CVE-2020-1722: prevent use of too long passwords
+
+* Thu Apr 2 2020 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.8-1.el7
+- Resolves: #1819725 - Rebase IPA to latest 4.6.x version
+- Resolves: #1817927 - host-add --password logs cleartext userpassword to Apache error log
+- Resolves: #1817923 - IPA upgrade is failing with error "Failed to get request: bus, object_path and dbus_interface must not be None."
+- Resolves: #1817922 - covscan memory leaks report
+- Resolves: #1817919 - Enable compat tree to provide information about AD users and groups on trust agents
+- Resolves: #1817918 - Secure tomcat AJP connector
+- Resolves: #1817886 - ipa group-add-member: prevent adding IPA objects as external members
+- Resolves: #1788718 - ipa-server-install incorrectly setting slew mode (-x) when setting up ntpd
+
+* Tue Mar 24 2020 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.6-12.el7
+- Resolves: #1754902 - Running ipa-server-install fails when RHEL 7.7 packages are installed on RHEL 7.6
+- Resolves: #1404770 - ID Views: do not allow custom Views for the masters
+  - idviews: prevent applying to a master
+- Resolves: #1801791 - Compatibility Schema difference in functionality for systems following RHEL 7.5 -> 7.6 upgrade path as opposed to new RHEL 7.6 systems
+  - install/updates: move external members past schema compat update
+- Resolves: #1795890 - ipa-pkinit-manage enable fails on replica if it doesn't host the CA
+  - pkinit setup: fix regression on master install
+  - pkinit enable: use local dogtag only if host has CA
+- Resolves: #1788907 - Renewed certs are not picked up by IPA CAs
+  - Allow an empty cookie in dogtag-ipa-ca-renew-agent-submit
+- Resolves: #1780548 - Man page ipa-cacert-manage does not display correctly on RHEL
+  - ipa-cacert-manage man page: fix indentation
+- Resolves: #1782587 - add "systemctl restart sssd" to warning message when adding trust agents to replicas
+  - adtrust.py: mention restarting sssd when adding trust agents
+- Resolves: #1771356 - Default client configuration breaks ssh in FIPS mode
+  - Use default ssh host key algorithms
+- Resolves: #1755535 - ipa-advise on a RHEL7 IdM server is not able to generate a configuration script for a RHEL8 IdM client
+  - smartcard: make the ipa-advise script compatible with authselect/authconfig
+- Resolves: #1758406 - KRA authentication fails when IPA CA has custom Subject DN
+  - upgrade: fix ipakra people entry 'description' attribute
+  - krainstance: set correct issuer DN in uid=ipakra entry
+- Resolves: #1756568 - ipa-server-certinstall man page does not match built-in help
+  - ipa-server-certinstall manpage: add missing options
+- Resolves: #1206690 - UPG not being enforced properly
+  - ipa user_add: do not check group if UPG is disabled
+- Resolves: #1811982 - CVE-2018-14042 ipa: bootstrap: Cross-site Scripting (XSS) in the data-container property of tooltip.
+- Resolves: #1811978 - CVE-2018-14040 ipa: bootstrap: Cross-site Scripting (XSS) in the collapse data-parent attribute
+- Resolves: #1811972 - CVE-2016-10735 ipa: bootstrap: XSS in the data-target attribute
+- Resolves: #1811969 -CVE-2018-20676 ipa: bootstrap: XSS in the tooltip data-viewport attribute
+- Resolves: #1811966 - CVE-2018-20677 ipa: bootstrap: XSS in the affix configuration target property
+- Resolves: #1811962 - CVE-2019-8331 ipa: bootstrap: XSS in the tooltip or popover data-template attribute
+  - Web UI: Upgrade Bootstrap version 3.3.7 -> 3.4.1
+- Resolves: #1769791 - Invisible part of notification area in Web UI intercepts clicks of some page elements
+  - WebUI: Fix notification area layout
+- Resolves: #1545755 - ipa-replica-prepare should not update pki admin password
+  - Fix indentation levels
+  - ipa-pwd-extop: use SLAPI_BIND_TARGET_SDN
+  - ipa-pwd-extop: don't check password policy for non-Kerberos account set by DM or a passsync manager
+  - Don't save password history on non-Kerberos accounts
 
 * Wed Dec 4 2019 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.6-11.el7
 - Resolves: #1778777 - After upgrade AD Trust Agents were removed from LDAP
