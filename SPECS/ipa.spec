@@ -149,7 +149,7 @@
 
 Name:           %{package_name}
 Version:        %{IPA_VERSION}
-Release:        12%{?dist}
+Release:        13%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 License:        GPLv3+
@@ -184,6 +184,7 @@ Patch0017:      0017-SELinux-Policy-let-custodia-replicate-keys_rhbz#1868432.pat
 Patch0018:      0018-dogtaginstance.py-add-debug-to-pkispawn_rhbz#1879604.patch
 Patch0019:      0019-SELinux-add-dedicated-policy-for-ipa-pki-retrieve-key-ipatests-enhance-TestSubCAkeyReplication_rhbz#1870202.patch
 Patch0020:      0020-SELinux-do-not-double-define-node_t-and-pki_tomcat_c_rhbz#1870202.patch
+Patch0021:      0021-Fix-nsslapd-db-lock-tuning-of-BDB-backend_rhbz#1882472.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1002:      1002-4.8.0-Remove-csrgen.patch
 Patch1003:      1003-Revert-WebUI-use-python3-rjsmin-to-minify-JavaScript.patch
@@ -1534,6 +1535,10 @@ fi
 
 
 %changelog
+* Thu Oct 08 2020 Thomas Woerner <twoerner@redhat.com> - 4.8.7-13
+- Fix nsslapd-db-lock tuning of BDB backend
+  Resolves: RHBZ#1882472
+
 * Wed Sep 23 2020 Thomas Woerner <twoerner@redhat.com> - 4.8.7-12
 - Require selinux sub package in the proper version
   Related: RHBZ#1868432
