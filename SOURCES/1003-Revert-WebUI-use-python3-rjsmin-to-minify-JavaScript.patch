@@ -35,19 +35,19 @@ This reverts commit d986e844bbd37ccc7a532175631a55acd315cda3.
 #         - systemd
 #         - 389-ds-base-dev
 #         - libssl-dev
-diff --git a/freeipa.spec.in b/freeipa.spec.in
-index b6eb79593..a4682497a 100755
---- a/freeipa.spec.in
-+++ b/freeipa.spec.in
-@@ -191,7 +191,7 @@ BuildRequires:  libsss_idmap-devel
- BuildRequires:  libsss_certmap-devel
- BuildRequires:  libsss_nss_idmap-devel >= %{sssd_version}
- BuildRequires:  nodejs(abi)
--BuildRequires:  python3-rjsmin
-+BuildRequires:  uglify-js
- BuildRequires:  libverto-devel
- BuildRequires:  libunistring-devel
- # 0.13.0: https://bugzilla.redhat.com/show_bug.cgi?id=1584773
+#diff --git a/freeipa.spec.in b/freeipa.spec.in
+#index b6eb79593..a4682497a 100755
+#--- a/freeipa.spec.in
+#+++ b/freeipa.spec.in
+#@@ -191,7 +191,7 @@ BuildRequires:  libsss_idmap-devel
+# BuildRequires:  libsss_certmap-devel
+# BuildRequires:  libsss_nss_idmap-devel >= %{sssd_version}
+# BuildRequires:  nodejs(abi)
+#-BuildRequires:  python3-rjsmin
+#+BuildRequires:  uglify-js
+# BuildRequires:  libverto-devel
+# BuildRequires:  libunistring-devel
+# # 0.13.0: https://bugzilla.redhat.com/show_bug.cgi?id=1584773
 diff --git a/install/ui/build/freeipa/Makefile.am b/install/ui/build/freeipa/Makefile.am
 index f4d97819e..05e82f4da 100644
 --- a/install/ui/build/freeipa/Makefile.am
@@ -98,37 +98,37 @@ index 2c4e0ecac..0772532d4 100644
 -Full Dojo license is in LICENSE file.
 +Full Dojo license is in LICENSE file.
 \ No newline at end of file
-diff --git a/install/ui/util/compile.sh b/install/ui/util/compile.sh
-index 1516b815f..d14f90ab0 100755
---- a/install/ui/util/compile.sh
-+++ b/install/ui/util/compile.sh
-@@ -26,14 +26,14 @@ RDIR=$DIR/../release
- usage() {
- cat <<-__EOF__;
- NAME
--     compile.sh - Compiles layer file of Dojo build using Python rjsmin.
-+     compile.sh - Compiles layer file of Dojo build using uglify.js.
-                   Deletes all other files.
- 
- SYNOPSIS
-      path/to/compile.sh [--help] --release RELEASE --layer NAME/NAME
- 
- DESCRIPTION
--     Compiles layer file of Dojo build output using Python rjsmin.
-+     Compiles layer file of Dojo build output using uglify.js.
-      Deletes all other files.
- 
- OPTIONS
-@@ -105,7 +105,7 @@ if [[ ! $OUTPUT_FILE ]] ; then
-     OUTPUT_FILE=$RDIR/$RELEASE/$LAYER.js
- fi
- 
--# compile using python rjsmin
-+# compile using uglifyjs
- echo "Minimizing: $RDIR/$RELEASE/$LAYER.js"
- echo "Target file: $OUTPUT_FILE"
--${PYTHON:-python3} -m rjsmin < $RDIR/$RELEASE/$LAYER.js > $OUTPUT_FILE
-+uglifyjs $RDIR/$RELEASE/$LAYER.js > $OUTPUT_FILE
--- 
-2.26.2
+#diff --git a/install/ui/util/compile.sh b/install/ui/util/compile.sh
+#index 1516b815f..d14f90ab0 100755
+#--- a/install/ui/util/compile.sh
+#+++ b/install/ui/util/compile.sh
+#@@ -26,14 +26,14 @@ RDIR=$DIR/../release
+# usage() {
+# cat <<-__EOF__;
+# NAME
+#-     compile.sh - Compiles layer file of Dojo build using Python rjsmin.
+#+     compile.sh - Compiles layer file of Dojo build using uglify.js.
+#                   Deletes all other files.
+# 
+# SYNOPSIS
+#      path/to/compile.sh [--help] --release RELEASE --layer NAME/NAME
+# 
+# DESCRIPTION
+#-     Compiles layer file of Dojo build output using Python rjsmin.
+#+     Compiles layer file of Dojo build output using uglify.js.
+#      Deletes all other files.
+# 
+# OPTIONS
+#@@ -105,7 +105,7 @@ if [[ ! $OUTPUT_FILE ]] ; then
+#     OUTPUT_FILE=$RDIR/$RELEASE/$LAYER.js
+# fi
+# 
+#-# compile using python rjsmin
+#+# compile using uglifyjs
+# echo "Minimizing: $RDIR/$RELEASE/$LAYER.js"
+# echo "Target file: $OUTPUT_FILE"
+#-${PYTHON:-python3} -m rjsmin < $RDIR/$RELEASE/$LAYER.js > $OUTPUT_FILE
+#+uglifyjs $RDIR/$RELEASE/$LAYER.js > $OUTPUT_FILE
+#-- 
+#2.26.2
 
