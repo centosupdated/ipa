@@ -100,23 +100,23 @@ https://bugzilla.redhat.com/show_bug.cgi?id=1432630
  delete mode 100644 ipatests/test_ipaclient/data/test_csrgen/templates/identity_base.tmpl
  delete mode 100644 ipatests/test_ipaclient/test_csrgen.py
 
-diff -urN freeipa-4.8.0/freeipa.spec.in freeipa-4.8.0.removed_csrgen/freeipa.spec.in
---- freeipa-4.8.0/freeipa.spec.in	2019-06-29 10:01:30.458735813 +0200
-+++ freeipa-4.8.0.removed_csrgen/freeipa.spec.in	2019-07-03 13:24:38.471222723 +0200
-@@ -1247,13 +1247,6 @@
- %dir %{python3_sitelib}/ipaclient/remote_plugins/2_*
- %{python3_sitelib}/ipaclient/remote_plugins/2_*/*.py
- %{python3_sitelib}/ipaclient/remote_plugins/2_*/__pycache__/*.py*
--%dir %{python3_sitelib}/ipaclient/csrgen
--%dir %{python3_sitelib}/ipaclient/csrgen/profiles
--%{python3_sitelib}/ipaclient/csrgen/profiles/*.json
--%dir %{python3_sitelib}/ipaclient/csrgen/rules
--%{python3_sitelib}/ipaclient/csrgen/rules/*.json
--%dir %{python3_sitelib}/ipaclient/csrgen/templates
--%{python3_sitelib}/ipaclient/csrgen/templates/*.tmpl
- %{python3_sitelib}/ipaclient-*.egg-info
- 
- 
+#diff -urN freeipa-4.8.0/freeipa.spec.in freeipa-4.8.0.removed_csrgen/freeipa.spec.in
+#--- freeipa-4.8.0/freeipa.spec.in	2019-06-29 10:01:30.458735813 +0200
+#+++ freeipa-4.8.0.removed_csrgen/freeipa.spec.in	2019-07-03 13:24:38.471222723 +0200
+#@@ -1247,13 +1247,6 @@
+# %dir %{python3_sitelib}/ipaclient/remote_plugins/2_*
+# %{python3_sitelib}/ipaclient/remote_plugins/2_*/*.py
+# %{python3_sitelib}/ipaclient/remote_plugins/2_*/__pycache__/*.py*
+#-%dir %{python3_sitelib}/ipaclient/csrgen
+#-%dir %{python3_sitelib}/ipaclient/csrgen/profiles
+#-%{python3_sitelib}/ipaclient/csrgen/profiles/*.json
+#-%dir %{python3_sitelib}/ipaclient/csrgen/rules
+#-%{python3_sitelib}/ipaclient/csrgen/rules/*.json
+#-%dir %{python3_sitelib}/ipaclient/csrgen/templates
+#-%{python3_sitelib}/ipaclient/csrgen/templates/*.tmpl
+# %{python3_sitelib}/ipaclient-*.egg-info
+# 
+# 
 diff -urN freeipa-4.8.0/ipaclient/csrgen/profiles/caIPAserviceCert.json freeipa-4.8.0.removed_csrgen/ipaclient/csrgen/profiles/caIPAserviceCert.json
 --- freeipa-4.8.0/ipaclient/csrgen/profiles/caIPAserviceCert.json	2019-07-03 08:42:41.844539797 +0200
 +++ freeipa-4.8.0.removed_csrgen/ipaclient/csrgen/profiles/caIPAserviceCert.json	1970-01-01 01:00:00.000000000 +0100
