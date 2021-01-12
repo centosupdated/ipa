@@ -165,7 +165,7 @@
 # "Version: @VERSION@" in freeipa.spec.in used for Autoconf string replacement
 %define IPA_VERSION 4.9.0
 # Release candidate version -- uncomment with one percent for RC versions
-%global rc_version rc3
+#%%global rc_version %%nil
 %define AT_SIGN @
 # redefine IPA_VERSION only if its value matches the Autoconf placeholder
 %if "%{IPA_VERSION}" == "%{AT_SIGN}VERSION%{AT_SIGN}"
@@ -176,7 +176,7 @@
 
 Name:           %{package_name}
 Version:        %{IPA_VERSION}
-Release:        0.5%{?rc_version:.%rc_version}%{?dist}
+Release:        1%{?rc_version:.%rc_version}%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 License:        GPLv3+
@@ -1677,6 +1677,10 @@ fi
 
 
 %changelog
+* Mon Jan  4 2021 Thomas Woerner <twoerner@redhat.com> - 4.9.0-1
+- Upstream final release FreeIPA 4.9.0
+  Related: RHBZ#1891832
+
 * Fri Dec 11 2020 Thomas Woerner <twoerner@redhat.com> - 4.9.0-0.5.rc3
 - Upstream pre release FreeIPA 4.9.0rc3
   Related: RHBZ#1891832
