@@ -149,7 +149,7 @@
 
 Name:           %{package_name}
 Version:        %{IPA_VERSION}
-Release:        13%{?dist}
+Release:        14%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 License:        GPLv3+
@@ -185,6 +185,12 @@ Patch0018:      0018-dogtaginstance.py-add-debug-to-pkispawn_rhbz#1879604.patch
 Patch0019:      0019-SELinux-add-dedicated-policy-for-ipa-pki-retrieve-key-ipatests-enhance-TestSubCAkeyReplication_rhbz#1870202.patch
 Patch0020:      0020-SELinux-do-not-double-define-node_t-and-pki_tomcat_c_rhbz#1870202.patch
 Patch0021:      0021-Fix-nsslapd-db-lock-tuning-of-BDB-backend_rhbz#1882472.patch
+Patch0022:      0022-rpcserver-fallback-to-non-armored-kinit-in-case-of-trusted-domains_rhbz#1914821.patch
+Patch0023:      0023-pylint-remove-unused-variable_rhbz#1914821.patch
+Patch0024:      0024-wgi-plugins.py-ignore-empty-plugin-directories_rhbz#1895910.patch
+Patch0025:      0025-ipatests-support-subordinate-upn-suffixes_rhbz#1914823.patch
+Patch0026:      0026-ipa-kdb-support-subordinate-superior-UPN-suffixes_rhbz#1914823.patch
+Patch0027:      0027-ad-trust-accept-subordinate-domains-of-the-forest-trust-root_rhbz#1914823.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1002:      1002-4.8.0-Remove-csrgen.patch
 Patch1003:      1003-Revert-WebUI-use-python3-rjsmin-to-minify-JavaScript.patch
@@ -862,7 +868,6 @@ export PATH=/usr/bin:/usr/sbin:$PATH
 
 export PYTHON=%{__python3}
 %configure --with-vendor-suffix=-%{release} \
-           --with-ipaplatform=rhel \
            %{enable_server_option} \
            %{with_ipatests_option} \
            %{linter_options}
@@ -1536,6 +1541,20 @@ fi
 
 
 %changelog
+* Tue Jan 12 2021 Rafael Jeffman <rjeffman@redhat.com> - 4.8.7-14
+- wgi/plugins.py: ignore empty plugin directories
+  Resolves: RHBZ#1895910
+- rpcserver: fallback to non-armored kinit in case of trusted domains
+  Resolves: RHBZ#1914821
+- pylint: remove unused variable
+  Resolves: RHBZ#1914821
+- ipa-kdb: support subordinate/superior UPN suffixes
+  Resolves: RHBZ#1914823
+- ad trust: accept subordinate domains of the forest trust root
+  Resolves: RHBZ#1914823
+- ipatests: support subordinate upn suffixes
+  Resolves: RHBZ#1914823
+
 * Thu Oct 08 2020 Thomas Woerner <twoerner@redhat.com> - 4.8.7-13
 - Fix nsslapd-db-lock tuning of BDB backend
   Resolves: RHBZ#1882472
