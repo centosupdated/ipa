@@ -102,7 +102,7 @@
 
 Name:           ipa
 Version:        %{IPA_VERSION}
-Release:        5%{?dist}
+Release:        5%{?dist}.4
 Summary:        The Identity, Policy and Audit system
 
 Group:          System Environment/Base
@@ -110,9 +110,9 @@ License:        GPLv3+
 URL:            http://www.freeipa.org/
 Source0:        https://releases.pagure.org/freeipa/freeipa-%{version}.tar.gz
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#Source1:        header-logo.png
-#Source2:        login-screen-background.jpg
-#Source4:        product-name.png
+Source1:        header-logo.png
+Source2:        login-screen-background.jpg
+Source4:        product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
@@ -126,6 +126,16 @@ Patch0006:      0006-ipa-advise-fallback-to-usr-libexec-platform-python-i.patch
 Patch0007:      0007-WebUI-Apply-jQuery-patch-to-fix-htmlPrefilter-issue.patch
 Patch0008:      0008-ipa-adtrust-install-avoid-failure-when-replica-is-of.patch
 Patch0009:      0009-ipa-pwd-extop-use-timegm-instead-of-mktime-to-preser.patch
+Patch0010:      0010-fix-cert-find-errors-in-CA-less-deployment.patch
+Patch0011:      0011-fix-iPAddress-cert-issuance-for-1-host-service.patch
+Patch0012:      0012-CAless-installation-set-the-perms-on-KDC-cert-file.patch
+Patch0013:      0013-ipatests-check-KDC-cert-permissions-in-CA-less-insta.patch
+Patch0014:      0014-WebUI-Fix-jQuery-DOM-manipulation-issues.patch
+Patch0015:      0015-wgi-plugins.py-ignore-empty-plugin-directories.patch
+Patch0016:      0016-Improve-PKI-subsystem-detection.patch
+Patch0017:      0017-ipatests-add-test-for-PKI-subsystem-detection.patch
+Patch0018:      0018-ipatest-fix-test_upgrade.py-TestUpgrade-test_kra_det.patch
+Patch0019:      0019-Add-more-indices.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1002:      1002-Package-copy-schema-to-ca.py.patch
 Patch1003:      1003-Revert-Increased-mod_wsgi-socket-timeout.patch
@@ -386,10 +396,7 @@ Requires: oddjob
 Requires: gssproxy >= 0.7.0-2
 # 1.15.2: FindByNameAndCertificate (https://pagure.io/SSSD/sssd/issue/3050)
 Requires: sssd-dbus >= 1.15.2
-
-%if 0%{?centos} == 0
 Requires: system-logos >= 70.7.0
-%endif
 
 Provides: %{alt_name}-server = %{version}
 Conflicts: %{alt_name}-server
@@ -946,9 +953,9 @@ cp -r %{_builddir}/freeipa-%{version} %{_builddir}/freeipa-%{version}-python3
 # with_python3
 
 # RHEL spec file only: START: Change branding to IPA and Identity Management
-#cp %SOURCE1 install/ui/images/header-logo.png
-#cp %SOURCE2 install/ui/images/login-screen-background.jpg
-#cp %SOURCE4 install/ui/images/product-name.png
+cp %SOURCE1 install/ui/images/header-logo.png
+cp %SOURCE2 install/ui/images/login-screen-background.jpg
+cp %SOURCE4 install/ui/images/product-name.png
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 
 
@@ -972,8 +979,7 @@ find \
 %configure --with-vendor-suffix=-%{release} \
            %{enable_server_option} \
            %{with_ipatests_option} \
-           %{linter_options} \
-           --with-ipaplatform=rhel
+           %{linter_options}
 
 %make_build
 
@@ -994,8 +1000,7 @@ find \
 %configure --with-vendor-suffix=-%{release} \
            %{enable_server_option} \
            %{with_ipatests_option} \
-           %{linter_options} \
-           --with-ipaplatform=rhel
+           %{linter_options}
 popd
 %endif
 # with_python3
@@ -1082,11 +1087,9 @@ ln -s %{_bindir}/ipa-test-task-%{python2_version} %{buildroot}%{_bindir}/ipa-tes
 # remove files which are useful only for make uninstall
 find %{buildroot} -wholename '*/site-packages/*/install_files.txt' -exec rm {} \;
 
-%if 0%{?centos} == 0
 # RHEL spec file only: START: Replace login-screen-logo.png with a symlink
 ln -sf %{_datadir}/pixmaps/fedora-gdm-logo.png %{buildroot}%{_usr}/share/ipa/ui/images/login-screen-logo.png
 # RHEL spec file only: END: Replace login-screen-logo.png with a symlink
-%endif
 
 %find_lang %{gettext_domain}
 
@@ -1743,8 +1746,24 @@ fi
 
 
 %changelog
-* Tue Sep 29 2020 CentOS Sources <bugs@centos.org> - 4.6.8-5.el7.centos
-- Roll in CentOS Branding
+* Fri Jan 29 2021 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.8-5.el7_9.4
+- Resolves: #1897253 IPA WebUI inaccessible after upgrading to RHEL 8.3.- idoverride-memberof.js missing
+  - wgi/plugins.py: ignore empty plugin directories
+- Resolves: #1895197 improve IPA PKI susbsystem detection by other means than a directory presence, use pki-server subsystem-find
+  - Improve PKI subsystem detection
+  - ipatests: add test for PKI subsystem detection
+  - ipatest: fix test_upgrade.py::TestUpgrade::()::test_kra_detection
+- Resolves: #1892793 Authentication and login times are over several seconds due to unindexed ipaExternalMember
+  - Add more indices
+- Resolves: #1884819 IdM Web UI shows users as disabled
+  - fix cert-find errors in CA-less deployment
+- Resolves: #1863619 CA-less install does not set required permissions on KDC certificate
+  - CAless installation: set the perms on KDC cert file
+  - ipatests: check KDC cert permissions in CA less install
+- Resolves: #1859248 CVE-2020-11023 ipa: jquery: Passing HTML containing <option> elements to manipulation methods could result in untrusted code execution
+  - WebUI: Fix jQuery DOM manipulation issues
+- Resolves: #1846349 cannot issue certs with multiple IP addresses corresponding to different hosts
+  - fix iPAddress cert issuance for >1 host/service
 
 * Thu Jun 18 2020 Florence Blanc-Renaud <frenaud@redhat.com> - 4.6.8-5.el7
 - Resolves: #1826659 IPA: Ldap authentication failure due to Kerberos principal expiration UTC timestamp
