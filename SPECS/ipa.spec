@@ -163,7 +163,7 @@
 
 # Work-around fact that RPM SPEC parser does not accept
 # "Version: @VERSION@" in freeipa.spec.in used for Autoconf string replacement
-%define IPA_VERSION 4.9.0
+%define IPA_VERSION 4.9.2
 # Release candidate version -- uncomment with one percent for RC versions
 #%%global rc_version %%nil
 %define AT_SIGN @
@@ -176,7 +176,7 @@
 
 Name:           %{package_name}
 Version:        %{IPA_VERSION}
-Release:        1%{?rc_version:.%rc_version}%{?dist}
+Release:        3%{?rc_version:.%rc_version}%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 License:        GPLv3+
@@ -194,10 +194,20 @@ Source1:        https://releases.pagure.org/freeipa/freeipa-%{version}%{?rc_vers
 # RHEL spec file only: END: Change branding to IPA and Identity Management
 
 # RHEL spec file only: START
-%if 0%{?rhel} == 8 && %{NON_DEVELOPER_BUILD}
+%if %{NON_DEVELOPER_BUILD}
+%if 0%{?rhel} >= 8
+Patch0001:      0001-ipatests_libsss_sudo_and_sudo_pagure#8530_rhbz#1932289.patch
+Patch0002:      0002-ipatests-error-message-check-in-uninstall-log-for-KR_rhbz#1932289.patch
+Patch0003:      0003-ipatests-skip-tests-for-AD-trust-with-shared-secret-_rhbz#1932289.patch
+Patch0004:      0004-ipatests-ipa-cert-fix_pagure#8600_rhbz#1932289.patch
+Patch0005:      0005-ipatests-test-Samba-mount-with-NTLM-authentication_rhbz#1932289.patch
+Patch0006:      0006-ipatests_do_not_ignore_zonemgr_pagure#8718_rhbz#1932289.patch
+Patch0007:      0007-ipatests_ipa-cert-fix_renews_pagure#7885_rhbz#1932289.patch
+Patch0008:      0008-ipatests-use-whole-date-when-calling-journalctl-sinc_rhbz#1932289.patch
+Patch0009:      0009-ipa-kdb-do-not-use-OpenLDAP-functions-with-NULL-LDAP_rhbz#1932784.patch
+Patch0010:      0010-ipa-client-install-output-a-warning-if-sudo-is-not-p_rhbz#1939371.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
-Patch1002:      1002-4.8.0-Remove-csrgen.patch
-Patch1003:      1003-Revert-WebUI-use-python3-rjsmin-to-minify-JavaScript.patch
+%endif
 %endif
 # RHEL spec file only: END
 
@@ -331,6 +341,7 @@ BuildRequires:  python3-lxml
 BuildRequires:  python3-netaddr >= %{python_netaddr_version}
 BuildRequires:  python3-netifaces
 BuildRequires:  python3-paste
+BuildRequires:  python3-pexpect
 BuildRequires:  python3-pki >= %{pki_version}
 BuildRequires:  python3-polib
 BuildRequires:  python3-pyasn1
@@ -845,10 +856,13 @@ Requires: python3-ipaserver = %{version}-%{release}
 Requires: iptables
 Requires: python3-coverage
 Requires: python3-cryptography >= 1.6
+Requires: python3-pexpect
 %if 0%{?fedora}
 # These packages do not exist on RHEL and for ipatests use
 # they are installed on the controller through other means
 Requires: ldns-utils
+# update-crypto-policies
+Requires: crypto-policies-scripts
 Requires: python3-polib
 Requires: python3-pytest >= 3.9.1
 Requires: python3-pytest-multihost >= 0.5
@@ -1581,17 +1595,6 @@ fi
 %dir %{python3_sitelib}/ipaclient/remote_plugins/2_*
 %{python3_sitelib}/ipaclient/remote_plugins/2_*/*.py
 %{python3_sitelib}/ipaclient/remote_plugins/2_*/__pycache__/*.py*
-%if 0%{?rhel}
-# RHEL spec file only: DELETED: Remove csrgen
-%else
-%dir %{python3_sitelib}/ipaclient/csrgen
-%dir %{python3_sitelib}/ipaclient/csrgen/profiles
-%{python3_sitelib}/ipaclient/csrgen/profiles/*.json
-%dir %{python3_sitelib}/ipaclient/csrgen/rules
-%{python3_sitelib}/ipaclient/csrgen/rules/*.json
-%dir %{python3_sitelib}/ipaclient/csrgen/templates
-%{python3_sitelib}/ipaclient/csrgen/templates/*.tmpl
-%endif
 %{python3_sitelib}/ipaclient-*.egg-info
 
 
@@ -1677,6 +1680,25 @@ fi
 
 
 %changelog
+* Fri Mar 19 2021 Thomas Woerner <twoerner@redhat.com> - 4.9.2-3
+- ipa-client-install displays false message
+  'sudo binary does not seem to be present on this system'
+  Resolves: RHBZ#1939371
+
+* Thu Mar  4 2021 Thomas Woerner <twoerner@redhat.com> - 4.9.2-2
+- Sync ipatests from upstream to RHEL packages for FreeIPA 4.9 branch
+  Resolves: RHBZ#1932289
+- Fix krb5kdc is crashing intermittently on IPA server
+  Resolves: RHBZ#1932784
+
+* Mon Feb 15 2021 Alexander Bokovoy <abokovoy@redhat.com> - 4.9.2-1
+- Upstream release FreeIPA 4.9.2
+  Related: RHBZ#1891832
+
+* Wed Jan 27 2021 Alexander Bokovoy <abokovoy@redhat.com> - 4.9.1-1
+- Upstream release FreeIPA 4.9.1
+  Related: RHBZ#1891832
+
 * Mon Jan  4 2021 Thomas Woerner <twoerner@redhat.com> - 4.9.0-1
 - Upstream final release FreeIPA 4.9.0
   Related: RHBZ#1891832
