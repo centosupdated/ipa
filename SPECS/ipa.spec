@@ -149,7 +149,7 @@
 
 Name:           %{package_name}
 Version:        %{IPA_VERSION}
-Release:        14%{?dist}
+Release:        16%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 License:        GPLv3+
@@ -191,6 +191,8 @@ Patch0024:      0024-wgi-plugins.py-ignore-empty-plugin-directories_rhbz#1895910
 Patch0025:      0025-ipatests-support-subordinate-upn-suffixes_rhbz#1914823.patch
 Patch0026:      0026-ipa-kdb-support-subordinate-superior-UPN-suffixes_rhbz#1914823.patch
 Patch0027:      0027-ad-trust-accept-subordinate-domains-of-the-forest-trust-root_rhbz#1914823.patch
+Patch0028:      0028-ipa-kdb-fix-crash-in-MS-PAC-cache-init-code.patch
+Patch0029:      0029-ipa-kdb-do-not-use-OpenLDAP-functions-with-NULL-LDAP_rhbz#1935146.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1002:      1002-4.8.0-Remove-csrgen.patch
 Patch1003:      1003-Revert-WebUI-use-python3-rjsmin-to-minify-JavaScript.patch
@@ -868,7 +870,6 @@ export PATH=/usr/bin:/usr/sbin:$PATH
 
 export PYTHON=%{__python3}
 %configure --with-vendor-suffix=-%{release} \
-           --with-ipaplatform=rhel \
            %{enable_server_option} \
            %{with_ipatests_option} \
            %{linter_options}
@@ -1542,6 +1543,14 @@ fi
 
 
 %changelog
+* Tue Mar  9 2021 Thomas Woerner <twoerner@redhat.com> - 4.8.7-16
+- Fix krb5kdc is crashing intermittently on IPA server
+  Resolves: RHBZ#1935146
+
+* Fri Feb 19 2021 Alexander Bokovoy <abokovoy@redhat.com> - 4.8.7-15
+- ipa-kdb: fix crash in MS-PAC cache init code
+  Resolves: RHBZ#1930562
+
 * Tue Jan 12 2021 Rafael Jeffman <rjeffman@redhat.com> - 4.8.7-14
 - wgi/plugins.py: ignore empty plugin directories
   Resolves: RHBZ#1895910
