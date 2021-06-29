@@ -208,6 +208,7 @@ Patch0009:      0009-ipa-kdb-do-not-use-OpenLDAP-functions-with-NULL-LDAP_rhbz#1
 Patch0010:      0010-ipa-client-install-output-a-warning-if-sudo-is-not-p_rhbz#1939371.patch
 Patch0011:      0011-Only-attempt-to-upgrade-ACME-configuration-files-if-_rhbz#1959984.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
+Patch2000:      0001-Also-use-uglifyjs-on-CentOS-Stream-8.patch
 %endif
 %endif
 # RHEL spec file only: END
