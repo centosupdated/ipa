@@ -128,7 +128,7 @@
 %if 0%{?rhel} == 8
 # PKIConnection has been modified to always validate certs.
 # https://pagure.io/freeipa/issue/8379
-%global pki_version 10.9.0-0.4
+%global pki_version 10.10.5-2
 %else
 # New KRA profile, ACME support
 # https://pagure.io/freeipa/issue/8545
@@ -176,7 +176,7 @@
 
 Name:           %{package_name}
 Version:        %{IPA_VERSION}
-Release:        3%{?rc_version:.%rc_version}%{?dist}
+Release:        4%{?rc_version:.%rc_version}%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 License:        GPLv3+
@@ -206,6 +206,7 @@ Patch0007:      0007-ipatests_ipa-cert-fix_renews_pagure#7885_rhbz#1932289.patch
 Patch0008:      0008-ipatests-use-whole-date-when-calling-journalctl-sinc_rhbz#1932289.patch
 Patch0009:      0009-ipa-kdb-do-not-use-OpenLDAP-functions-with-NULL-LDAP_rhbz#1932784.patch
 Patch0010:      0010-ipa-client-install-output-a-warning-if-sudo-is-not-p_rhbz#1939371.patch
+Patch0011:      0011-Only-attempt-to-upgrade-ACME-configuration-files-if-_rhbz#1959984.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 %endif
 %endif
@@ -1680,6 +1681,10 @@ fi
 
 
 %changelog
+* Wed May 26 2021 Thomas Woerner <twoerner@redhat.com> - 4.9.2-4
+- Only attempt to upgrade ACME configuration files if deployed
+  Resolves: RHBZ#1959984
+
 * Fri Mar 19 2021 Thomas Woerner <twoerner@redhat.com> - 4.9.2-3
 - ipa-client-install displays false message
   'sudo binary does not seem to be present on this system'
