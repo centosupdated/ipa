@@ -1,4 +1,4 @@
-From 17675289caa161c6574d1afbc813bd91efe71064 Mon Sep 17 00:00:00 2001
+From 47575ded74d9bd4b0691b0e356453629e8d00e49 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Tibor=20Dudl=C3=A1k?= <tdudlak@redhat.com>
 Date: Fri, 10 Aug 2018 13:16:38 +0200
 Subject: [PATCH] Removing filesystem encoding check
