@@ -191,7 +191,7 @@
 
 Name:           %{package_name}
 Version:        %{IPA_VERSION}
-Release:        4%{?rc_version:.%rc_version}%{?dist}
+Release:        6%{?rc_version:.%rc_version}%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 License:        GPLv3+
@@ -217,6 +217,13 @@ Patch0003:      0003-stageuser-add-ipauserauthtypeclass-when-required_rhbz#19796
 Patch0004:      0004-man-page-update-ipa-server-upgrade.1_rhbz#1973273.patch
 Patch0005:      0005-Fall-back-to-krbprincipalname-when-validating-host-a_rhbz#1979625.patch
 Patch0006:      0006-rhel-platform-add-a-named-crypto-policy-support_rhbz#1982956.patch
+Patch0007:      0007-Catch-and-log-errors-when-adding-CA-profiles_rhbz#1999142.patch
+Patch0008:      0008-selinux-policy-allow-custodia-to-access-proc-cpuinfo_rhbz#1998129.patch
+Patch0009:      0009-extdom-return-LDAP_NO_SUCH_OBJECT-if-domains-differ_rhbz#2000263.patch
+Patch0010:      0010-migrate-ds-workaround-to-detect-compat-tree_rhbz#1999992.patch
+Patch0011:      0011-Test-ldapsearch-with-base-scope-works-with-_rhbz#2000553.patch
+Patch0012:      0012-ipatests-Test-unsecure-nsupdate_rhbz#2000553.patch
+Patch0013:      0013-Don-t-store-entries-with-a-usercertificate-in-the-LD_rhbz#1999893.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 %endif
 %endif
@@ -1702,6 +1709,22 @@ fi
 
 
 %changelog
+* Fri Sep 17 2021 Thomas Woerner <twoerner@redhat.com> - 4.9.6-6
+- Don't store entries with a usercertificate in the LDAP cache
+  Resolves: RHBZ#1999893
+
+* Mon Sep 13 2021 Thomas Woerner <twoerner@redhat.com> - 4.9.6-5
+- Catch and log errors when adding CA profiles
+  Resolves: RHBZ#1999142
+- selinux policy: allow custodia to access /proc/cpuinfo
+  Resolves: RHBZ#1998129
+- extdom: LDAP_INVALID_SYNTAX returned instead of LDAP_NO_SUCH_OBJECT
+  Resolves: RHBZ#2000263
+- ipa migrate-ds command fails to warn when compat plugin is enabled
+  Resolves: RHBZ#1999992
+- Backport latest test fixes in python3-ipatests
+  Resolves: RHBZ#2000553
+
 * Thu Jul 22 2021 Thomas Woerner <twoerner@redhat.com> - 4.9.6-4
 - ipatests: NAMED_CRYPTO_POLICY_FILE not defined for RHEL
   Resolves: RHBZ#1982956
