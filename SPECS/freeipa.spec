@@ -1,3 +1,5 @@
+%define ipa_requires_gt()  %(LC_ALL="C" echo '%*' | xargs -r rpm -q --qf 'Requires: %%{name} >= %%{epoch}:%%{version}-%%{release}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not")
+
 # ipatests enabled by default, can be disabled with --without ipatests
 %bcond_without ipatests
 # default to not use XML-RPC in Rawhide, can be turned around with --with ipa_join_xml
@@ -69,7 +71,7 @@
 # 0.7.16: https://github.com/drkjam/netaddr/issues/71
 %global python_netaddr_version 0.7.19
 # Require 4.7.0 which brings Python 3 bindings
-%global samba_version 4.12.3-12
+%global samba_version 4.15.2-2
 %global selinux_policy_version 3.14.3-52
 %global slapi_nis_version 0.56.4
 %global python_ldap_version 3.1.0-1
@@ -111,7 +113,7 @@
 %if 0%{?fedora} < 34
 %global ds_version 1.4.4.16-1
 %else
-%global ds_version 2.0.5-1
+%global ds_version 2.0.7-1
 %endif
 
 # Fix for TLS 1.3 PHA, RHBZ#1775146
@@ -183,7 +185,7 @@
 
 # Work-around fact that RPM SPEC parser does not accept
 # "Version: @VERSION@" in freeipa.spec.in used for Autoconf string replacement
-%define IPA_VERSION 4.9.6
+%define IPA_VERSION 4.9.8
 # Release candidate version -- uncomment with one percent for RC versions
 #%%global rc_version %%nil
 %define AT_SIGN @
@@ -196,7 +198,7 @@
 
 Name:           %{package_name}
 Version:        %{IPA_VERSION}
-Release:        9%{?rc_version:.%rc_version}%{?dist}
+Release:        1%{?rc_version:.%rc_version}%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 License:        GPLv3+
@@ -216,66 +218,8 @@ Source1:        https://releases.pagure.org/freeipa/freeipa-%{version}%{?rc_vers
 # RHEL spec file only: START
 %if %{NON_DEVELOPER_BUILD}
 %if 0%{?rhel} >= 8
-Patch0001:      0001-Remove-unneeded-dependency-on-python-coverage.patch
-Patch0002:      0002-Add-checks-to-prevent-adding-auth-indicators-to-inte.patch
-Patch0003:      0003-ipatests-ensure-auth-indicators-can-t-be-added-to-in.patch
-Patch0004:      0004-stageuser-add-ipauserauthtypeclass-when-required.patch
-Patch0005:      0005-XMLRPC-test-add-a-test-for-stageuser-add-user-auth-t.patch
-Patch0006:      0006-augeas-bump-version-for-rhel9.patch
-Patch0007:      0007-man-page-update-ipa-server-upgrade.1.patch
-Patch0008:      0008-Add-basic-support-for-subordinate-user-group-ids.patch
-Patch0009:      0009-Redesign-subid-feature.patch
-Patch0010:      0010-Use-389-DS-dnaInterval-setting-to-assign-intervals.patch
-Patch0011:      0011-Fix-ipa-server-upgrade.patch
-Patch0012:      0012-Fix-oid-of-ipaUserDefaultSubordinateId.patch
-Patch0013:      0013-WebUI-Improve-subordinate-ids-user-workflow.patch
-Patch0014:      0014-Test-DNA-plugin-configuration.patch
-Patch0015:      0015-Fall-back-to-krbprincipalname-when-validating-host-a.patch
-Patch0016:      0016-spec-file-Trust-controller-role-should-pull-sssd-win.patch
-Patch0017:      0017-Use-new-method-in-check-to-prevent-removal-of-last-K.patch
-Patch0018:      0018-ipatests-test-removing-last-KRA-when-it-is-not-runni.patch
-Patch0019:      0019-rhel-platform-add-a-named-crypto-policy-support.patch
-Patch0020:      0020-Index-Fix-definition-for-memberOf.patch
-Patch0021:      0021-ipatests-use-whole-date-when-calling-journalctl-sinc.patch
-Patch0022:      0022-ipatests-Fix-for-test_source_ipahealthcheck_ipa_host.patch
-Patch0023:      0023-ipatests-test_ipahealthcheck-print-a-message-if-a-sy.patch
-Patch0024:      0024-ipatests-test_installation-move-tracking_reqs-depend.patch
-Patch0025:      0025-webui-tests-close-notification-when-revoking-cert.patch
-Patch0026:      0026-ipatests-Test-ipa-cert-fix-warns-when-startup-direct.patch
-Patch0027:      0027-webui-tests-fix-algo-for-finding-available-idrange.patch
-Patch0028:      0028-ipatests-smbclient-k-use-kerberos-desired.patch
-Patch0029:      0029-test_acme-refactor-with-tasks.patch
-Patch0030:      0030-test_acme-make-password-renewal-more-robust.patch
-Patch0031:      0031-tasks.py-fix-flake8-reported-issues.patch
-Patch0032:      0032-Fix-ldapupdate.get_sub_dict-for-missing-named-user.patch
-Patch0033:      0033-freeipa.spec.in-remove-python3-pexpect-from-Requires.patch
-Patch0034:      0034-ipa-getkeytab-add-option-to-discover-servers-using-D.patch
-Patch0035:      0035-ipa-getkeytab-fix-compiler-warnings.patch
-Patch0036:      0036-ipatests-test-ipa-getkeytab-server-option.patch
-Patch0037:      0037-ipatests-Test-for-OTP-when-the-LDAP-connection-timed.patch
-Patch0038:      0038-ipatests-verify-that-getcert-output-includes-the-iss.patch
-Patch0039:      0039-ipatests-Look-for-warning-into-stderr-instead-of-std.patch
-Patch0040:      0040-ipatests-use-krb5_trace-in-TestIpaAdTrustInstall.patch
-Patch0041:      0041-ipatests-Test-ldapsearch-with-base-scope-works-with-.patch
-Patch0042:      0042-ipatests-skip-test_basesearch_compat_tree-on-fedora.patch
-Patch0043:      0043-ipatests-Refactor-test_check_otpd_after_idle_timeout.patch
-Patch0044:      0044-ipatests-Test-unsecure-nsupdate.patch
-Patch0045:      0045-ipatests-Fix-TestAJPSecretUpgrade-tests-on-systems-w.patch
-Patch0046:      0046-ipatests-test_ipahealthcheck-Verify-permissions-for-.patch
-Patch0047:      0047-ipatests-test-to-renew-certs-on-replica-using-ipa-ce.patch
-Patch0048:      0048-ipatests-wait-while-http-ldap-pkinit-cert-get-renew-.patch
-Patch0049:      0049-ipatests-refactor-test_ipa_cert_fix-with-tasks.patch
-Patch0050:      0050-ipatests-use-whole-date-for-journalctl-since.patch
-Patch0051:      0051-selinux-policy-allow-custodia-to-access-proc-cpuinfo.patch
-Patch0052:      0052-extdom-return-LDAP_NO_SUCH_OBJECT-if-domains-differ.patch
-Patch0053:      0053-subid-subid-match-display-the-owner-s-ID-not-DN.patch
-Patch0054:      0054-migrate-ds-workaround-to-detect-compat-tree.patch
-Patch0055:      0055-Don-t-store-entries-with-a-usercertificate-in-the-LD.patch
-Patch0056:      0056-ipatests-Test-that-a-user-can-be-issued-multiple-cer.patch
-Patch0057:      0057-Parse-getStatus-as-JSON-not-XML.patch
-Patch0058:      0058-Parse-cert-chain-as-JSON-not-XML.patch
-Patch0059:      0059-Specify-PKI-installation-log-paths.patch
-Patch0060:      0060-Make-Dogtag-return-XML-for-ipa-cert-find.patch
+Patch0001:      0001-ipa-kdb-issue-PAC_REQUESTER_SID-only-for-TGTs.patch
+Patch0002:      0002-ipa-kdb-fix-requester-SID-check-according-to-MS-KILE.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 %endif
 %endif
@@ -528,6 +472,8 @@ Requires: gssproxy >= 0.7.0-2
 Requires: sssd-dbus >= %{sssd_version}
 Requires: libpwquality
 Requires: cracklib-dicts
+# NDR libraries are internal in Samba and change with version without changing SONAME
+%ipa_requires_gt samba-client-libs
 
 Provides: %{alt_name}-server = %{version}
 Conflicts: %{alt_name}-server
@@ -627,9 +573,11 @@ Requires: %{name}-server = %{version}-%{release}
 Requires: bind-dyndb-ldap >= 11.2-2
 Requires: bind >= %{bind_version}
 Requires: bind-utils >= %{bind_version}
+# bind-dnssec-utils is required by the OpenDNSSec integration
+# https://pagure.io/freeipa/issue/9026
+Requires: bind-dnssec-utils >= %{bind_version}
 %if %{with bind_pkcs11}
 Requires: bind-pkcs11 >= %{bind_version}
-Requires: bind-pkcs11-utils >= %{bind_version}
 %else
 Requires: softhsm >= %{softhsm_version}
 Requires: openssl-pkcs11 >= %{openssl_pkcs11_version}
@@ -1433,6 +1381,7 @@ fi
 %dir %{_libexecdir}/ipa/oddjob
 %attr(0755,root,root) %{_libexecdir}/ipa/oddjob/org.freeipa.server.conncheck
 %attr(0755,root,root) %{_libexecdir}/ipa/oddjob/org.freeipa.server.trust-enable-agent
+%attr(0755,root,root) %{_libexecdir}/ipa/oddjob/org.freeipa.server.config-enable-sid
 %config(noreplace) %{_sysconfdir}/dbus-1/system.d/org.freeipa.server.conf
 %config(noreplace) %{_sysconfdir}/oddjobd.conf.d/ipa-server.conf
 %dir %{_libexecdir}/ipa/certmonger
@@ -1762,6 +1711,17 @@ fi
 %endif
 
 %changelog
+* Thu Dec 02 2021 Florence Blanc-Renaud <frenaud@redhat.com> - 4.9.8-1
+- Resolves: rhbz#2015608 - [Rebase] Rebase ipa to latest 4.9.x release RHEL9
+- Resolves: rhbz#1825010 - Concerns regarding 'ipa pwpolicy-mod --minlife 24 --maxlife 1'
+- Resolves: rhbz#1966289 - Info about searchrecordslimit set search limit to 10,000 after upgrade
+- Resolves: rhbz#1980356 - reinstalling samba client causes winbindd coredump
+- Resolves: rhbz#1986054 - fix automountlocation-tofiles output
+- Resolves: rhbz#2020205 - Missing bind-pkcs11-utils causing failures in OpenDNSSec
+- Resolves: rhbz#2021445 - CVE-2020-25719 ipa: samba: Samba AD DC did not always rely on the SID and PAC in Kerberos tickets
+  - ipa-kdb: issue PAC_REQUESTER_SID only for TGTs
+  - ipa-kdb: fix requester SID check according to MS-KILE and MS-SFU updates
+
 * Tue Oct 5 2021 Florence Blanc-Renaud <frenaud@redhat.com> - 4.9.6-9
 - Resolves: rhbz#2010701 ipa-server-install fails while 'configuring certificate server instance'
   - Parse getStatus as JSON not XML
