@@ -198,7 +198,7 @@
 
 Name:           %{package_name}
 Version:        %{IPA_VERSION}
-Release:        1%{?rc_version:.%rc_version}%{?dist}
+Release:        5%{?rc_version:.%rc_version}%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 License:        GPLv3+
@@ -220,6 +220,27 @@ Source1:        https://releases.pagure.org/freeipa/freeipa-%{version}%{?rc_vers
 %if 0%{?rhel} >= 8
 Patch0001:      0001-ipa-kdb-issue-PAC_REQUESTER_SID-only-for-TGTs.patch
 Patch0002:      0002-ipa-kdb-fix-requester-SID-check-according-to-MS-KILE.patch
+Patch0003:      0003-ipatests-Fix-test_ipa_cert_fix.py-TestCertFixReplica.patch
+Patch0004:      0004-Extend-test-to-see-if-replica-is-not-shown-when-runn.patch
+Patch0005:      0005-ipatests-Test-default-value-of-nsslapd-sizelimit.patch
+Patch0006:      0006-ipatests-Test-empty-cert-request-doesn-t-force-certm.patch
+Patch0007:      0007-Test-cases-for-ipa-replica-conncheck-command.patch
+Patch0008:      0008-PEP8-Fixes.patch
+Patch0009:      0009-ipatests-webui-Tests-for-subordinate-ids.patch
+Patch0010:      0010-Config-plugin-return-EmptyModlist-when-no-change-is-.patch
+Patch0011:      0011-config-plugin-add-a-test-ensuring-EmptyModlist-is-re.patch
+Patch0012:      0012-ipatests-webui-Use-safe-loader-for-loading-YAML-conf.patch
+Patch0013:      0013-Added-test-automation-for-SHA384withRSA-CSR-support.patch
+Patch0014:      0014-ipa-pki-proxy.conf-provide-access-to-kra-admin-kra-g.patch
+Patch0015:      0015-ipa-kdb-do-not-remove-keys-for-hardened-auth-enabled.patch
+Patch0016:      0016-ipatests-add-case-for-hardened-only-ticket-policy.patch
+Patch0017:      0017-Don-t-always-override-the-port-in-import_included_pr.patch
+Patch0018:      0018-Remove-ipa-join-errors-from-behind-the-debug-option.patch
+Patch0019:      0019-Enable-the-ccache-sweep-timer-during-installation.patch
+Patch0020:      0020-Test-ipa-ccache-sweep.timer-enabled-by-default-durin.patch
+Patch0021:      0021-ipa_cldap-fix-memory-leak.patch
+Patch0022:      0022-ipatests-remove-additional-check-for-failed-units_rhbz#2053025.patch
+Patch0023:      0023-ipatests-fix-TestOTPToken-rhbz#2053025.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 %endif
 %endif
@@ -1711,6 +1732,43 @@ fi
 %endif
 
 %changelog
+* Mon Feb 14 2022 Alexander Bokovoy <abokovoy@redhat.com> - 4.9.8-5
+- Resolves: rhbz#2053025
+  - add IPA test suite fixes
+
+* Mon Feb 14 2022 Alexander Bokovoy <abokovoy@redhat.com> - 4.9.8-4
+- Resolves: rhbz#2053586 IPA LDAP plugin ipa-cldap memory leak
+  - fix memory leak in CLDAP responder
+
+* Fri Feb 11 2022 Florence Blanc-Renaud <frenaud@redhat.com> - 4.9.8-3
+- Resolves: rhbz#2050540 Unable to join RHEL 8.5 Replica to RHEL 7.9 Master for migration purposes
+  - Don't always override the port in import_included_profiles
+- Resolves: rhbz#2051582 Enable ipa-ccache-sweep.timer during server installation
+  - Test ipa-ccache-sweep.timer enabled by default during installation
+  - Enable the ccache sweep timer during installation
+- Resolves: rhbz#2051844 ipa-join tests are failing due to changes in expected output
+  - Remove ipa-join errors from behind the debug option
+
+* Thu Feb 03 2022 Florence Blanc-Renaud <frenaud@redhat.com> - 4.9.8-2
+- Resolves: rhbz#2040619 - Changing default pac type to 'nfs:NONE and MS-PAC' doesnot display error 'ipa: ERROR: no modifications to be performed'
+  - Config plugin: return EmptyModlist when no change is applied
+  - config plugin: add a test ensuring EmptyModlist is returned
+- Resolves: rhbz#2048510 - [rhel-9.0] Backport latest test fixes in python3-ipatests
+  - ipatests: webui: Tests for subordinate ids.
+  - ipatests: webui: Use safe-loader for loading YAML configuration file
+  - ipatests: Fix test_ipa_cert_fix.py::TestCertFixReplica teardown
+  - Test cases for ipa-replica-conncheck command
+  - PEP8 Fixes
+  - ipatests: Test empty cert request doesn't force certmonger to segfault
+  - ipatests: Test default value of nsslapd-sizelimit.
+  - Extend test to see if replica is not shown when running `ipa-replica-manage list -v <FQDN>`
+  - Added test automation for SHA384withRSA CSR support
+- Resolves: rhbz#2049104 - User can't log in after ipa-user-mod --user-auth-type=hardened
+  - ipa-kdb: do not remove keys for hardened auth-enabled users
+  - ipatests: add case for hardened-only ticket policy
+- Resolves: rhbz#2049174 - KRA GetStatus service blocked by IPA proxy
+  - ipa-pki-proxy.conf: provide access to /kra/admin/kra/getStatus
+
 * Thu Dec 02 2021 Florence Blanc-Renaud <frenaud@redhat.com> - 4.9.8-1
 - Resolves: rhbz#2015608 - [Rebase] Rebase ipa to latest 4.9.x release RHEL9
 - Resolves: rhbz#1825010 - Concerns regarding 'ipa pwpolicy-mod --minlife 24 --maxlife 1'
