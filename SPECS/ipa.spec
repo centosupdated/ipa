@@ -191,7 +191,7 @@
 
 Name:           %{package_name}
 Version:        %{IPA_VERSION}
-Release:        2%{?rc_version:.%rc_version}%{?dist}
+Release:        7%{?rc_version:.%rc_version}%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 License:        GPLv3+
@@ -212,6 +212,18 @@ Source1:        https://releases.pagure.org/freeipa/freeipa-%{version}%{?rc_vers
 %if %{NON_DEVELOPER_BUILD}
 %if 0%{?rhel} >= 8
 Patch0001:      0001-Revert-freeipa.spec-depend-on-bind-dnssec-utils.patch
+Patch0002:      0002-Config-plugin-return-EmptyModlist-when-no-change-is-applied_rhbz#2031825.patch
+Patch0003:      0003-Custodia-use-a-stronger-encryption-algo-when-exporting-keys_rhbz#2032806.patch
+Patch0004:      0004-ipa-kdb-do-not-remove-keys-for-hardened-auth-enabled-users_rhbz#2033342.patch
+Patch0005:      0005-ipa-pki-proxy.conf-provide-access-to-kra-admin-kra-getStatus_rhbz#2049167.patch
+Patch0006:      0006-Backport-latest-test-fxes-in-python3-ipatests_rhbz#2048509.patch
+Patch0007:      0007-Don-t-always-override-the-port-in-import_included_profiles_rhbz#2022483.patch
+Patch0008:      0008-Remove-ipa-join-errors-from-behind-the-debug-option_rhbz#2048558.patch
+Patch0009:      0009-Enable-the-ccache-sweep-timer-during-installation_rhbz#2051575.patch
+Patch0010:      0010-ipatests-remove-additional-check-for-failed-units_rhbz#2053024.patch
+Patch0011:      0011-ipa_cldap-fix-memory-leak_rhbz#2032738.patch
+Patch0012:      0012-ipatests-fix-TestOTPToken-test_check_otpd_after_idle_timeout_rhbz#2053024.patch
+Patch0013:      0013-Backport_test_fixes_in_python3_ipatests_rhbz#2057505.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 %endif
 %endif
@@ -1702,6 +1714,41 @@ fi
 
 
 %changelog
+* Thu Feb 24 2022 Rafael Jeffman <rjeffman@redhat.com> - 4.9.8-7
+- ipatests: Backport test fixes in python3-ipatests.
+  Resolves: RHBZ#2057505
+
+* Mon Feb 14 2022 Rafael Jeffman <rjeffman@redhat.com> - 4.9.8-6
+- ipatests: fix TestOTPToken::test_check_otpd_after_idle_timeout
+  Related: RHBZ#2053024
+
+* Mon Feb 14 2022 Rafael Jeffman <rjeffman@redhat.com> - 4.9.8-5
+- ipatests: remove additional check for failed units.
+  Resolves: RHBZ#2053024
+- ipa-cldap: fix memory leak.
+  Resolves: RHBZ#2032738
+
+* Thu Feb 10 2022 Rafael Jeffman <rjeffman@redhat.com> - 4.9.8-4
+- Don't always override the port in import_included_profiles
+  Fixes: RHBZ#2022483
+- Remove ipa-join errors from behind the debug option
+  Fixes: RHBZ#2048558
+- Enable the ccache sweep timer during installation
+  Fixes: RHBZ#2051575
+
+* Thu Feb 3 2022 Rafael Jeffman <rjeffman@redhat.com> - 4.9.8-3
+- Config plugin: return EmptyModlist when no change is applied.
+  Resolves: RHBZ#2031825
+- Custodia: use a stronger encryption algo when exporting keys.
+  Resolves: RHBZ#2032806
+- ipa-kdb: do not remove keys for hardened auth-enabled users.
+  Resolves: RHBZ#2033342
+- ipa-pki-proxy.conf: provide access to /kra/admin/kra/getStatus
+  Resolves: RHBZ#2049167
+- Backport latest test fxes in python3 ipatests.
+  Resolves: RHBZ#2048509
+- Removed unused patch files that were part of 4.9.8 rebase.
+
 * Fri Dec 10 2021 Rafael Jeffman <rjeffman@redhat.com> - 4.9.8-2
 - Revert bind-pkcs11-utils configuration in freeipa.spec.
   Resolves: RHBZ#2026732
@@ -2262,7 +2309,7 @@ fi
   - Checks if replica-s4u2proxy.ldif should be applied
 - Resolves: #1493150 [RFE] set nsslapd-ignore-time-skew: on by default
   - ds: ignore time skew during initial replication step
-  - ipa-replica-manage: implicitly ignore initial time skew in force-sync 
+  - ipa-replica-manage: implicitly ignore initial time skew in force-sync
 - Resolves: #1500218 Replica installation at domain-level 0 fails against
   upgraded ipa-server
   - Fix ipa-replica-conncheck when called with --principal
@@ -2306,29 +2353,29 @@ fi
 - Use OpenJDK 8 to bootstrap on AArch64 until RH1482244 is resolved in
   buildroot
 - Resolves: #1470177 - Rebase IPA to latest 4.5.x version
-- Resolves: #1398594 ipa topologysuffix-verify should only warn about 
-  maximum number of replication agreements. 
-- Resolves: #1404236 Web UI: Change "Host Based" and "Role Based" 
-  to "Host-Based" and "Role-Based" 
+- Resolves: #1398594 ipa topologysuffix-verify should only warn about
+  maximum number of replication agreements.
+- Resolves: #1404236 Web UI: Change "Host Based" and "Role Based"
+  to "Host-Based" and "Role-Based"
 - Resolves: #1409786 Second phase of --external-ca ipa-server-install
   setup fails when dirsrv is not running
-- Resolves: #1451576 ipa cert-request failed to generate certificate from csr 
-- Resolves: #1452086 Pagination Size under Customization in IPA WebUI 
+- Resolves: #1451576 ipa cert-request failed to generate certificate from csr
+- Resolves: #1452086 Pagination Size under Customization in IPA WebUI
   accepts negative values
-- Resolves: #1458169 --force-join option is not mentioned in 
-  ipa-replica-install man page 
-- Resolves: #1463186 IPA shouldn't allow objectclass if not all in lower case 
-- Resolves: #1478322 user-show command fails when sizelimit is configured 
-  to number <= number of entity which is user member of 
+- Resolves: #1458169 --force-join option is not mentioned in
+  ipa-replica-install man page
+- Resolves: #1463186 IPA shouldn't allow objectclass if not all in lower case
+- Resolves: #1478322 user-show command fails when sizelimit is configured
+  to number <= number of entity which is user member of
 - Resolves: #1496775 Enterprise principals should be able to trigger
   a refresh of the trusted domain data in the KDC
-- Resolves: #1502533 Changing cert-find to go through the proxy 
+- Resolves: #1502533 Changing cert-find to go through the proxy
   instead of using the port 8080
 - Resolves: #1502663 pkinit-status command fails after an upgrade from
   a pre-4.5 IPA
 - Resolves: #1498168 Error when trying to modify a PTR record
 - Resolves: #1457876 ipa-backup fails silently
-- Resolves: #1493531 In case full PKINIT configuration is failing during 
+- Resolves: #1493531 In case full PKINIT configuration is failing during
   server/replica install the error message should be more meaningful.
 - Resolves: #1449985 Suggest CA installation command in KRA installation
   warning
@@ -2379,7 +2426,7 @@ fi
   - Restore old version of caIPAserviceCert for upgrade only
 
 * Fri Jul 28 2017 Pavel Vomacka <pvomacka@redhat.com> - 4.5.0-21.el7.1
-- Resolves: #1455946 Provide a tooling automating the configuration 
+- Resolves: #1455946 Provide a tooling automating the configuration
   of Smart Card authentication on a FreeIPA master
   - smart-card advises: configure systemwide NSS DB also on master
   - smart-card advises: add steps to store smart card signing CA cert
@@ -2393,7 +2440,7 @@ fi
   - smart card advises: use a wrapper around Bash `for` loops
   - smart card advise: use password when changing trust flags on HTTP cert
   - smart-card-advises: ensure that krb5-pkinit is installed on client
-- Resolves: #1475238 Use CommonNameToSANDefault in default profile 
+- Resolves: #1475238 Use CommonNameToSANDefault in default profile
   (new installs only)
   - Add CommonNameToSANDefault to default cert profile
 - Resolves: #1464205 NULL LDAP context in call to ldap_search_ext_s
@@ -2416,11 +2463,11 @@ fi
 * Wed Jun 21 2017 Pavel Vomacka <pvomacka@redhat.com> - 4.5.0-19.el7
 - Resolves: #1462112 ipaserver installation fails in FIPS mode: OpenSSL
   internal error, assertion failed: Digest MD4 forbidden in FIPS mode!
-  - ipa-sam: replace encode_nt_key() with E_md4hash() 
+  - ipa-sam: replace encode_nt_key() with E_md4hash()
   - ipa_pwd_extop: do not generate NT hashes in FIPS mode
 - Resolves: #1377973 ipa-server-install fails when the provided or resolved
-  IP address is not found on local interfaces 
-  - Fix local IP address validation 
+  IP address is not found on local interfaces
+  - Fix local IP address validation
   - ipa-dns-install: remove check for local ip address
   - refactor CheckedIPAddress class
   - CheckedIPAddress: remove match_local param
@@ -2433,7 +2480,7 @@ fi
   - kra: promote: Get ticket before calling custodia
 
 * Wed Jun 14 2017 Pavel Vomacka <pvomacka@redhat.com> - 4.5.0-17.el7
-- Resolve: #1455946 Provide a tooling automating the configuration 
+- Resolve: #1455946 Provide a tooling automating the configuration
   of Smart Card authentication on a FreeIPA master
   - server certinstall: update KDC master entry
   - pkinit manage: introduce ipa-pkinit-manage
@@ -2458,7 +2505,7 @@ fi
   - Revert setting sessionMaxAge for old clients
 
 * Wed Jun 7 2017 Pavel Vomacka <pvomacka@redhat.com> - 4.5.0-15.el7
-- Resolves: #1442233 IPA client commands fail when pointing to replica 
+- Resolves: #1442233 IPA client commands fail when pointing to replica
   - httpinstance: wait until the service entry is replicated
 - Resolves: #1456769 ipaAnchorUUID index incorrectly configured and then
   not indexed
@@ -2472,7 +2519,7 @@ fi
 - Resolves: #1452763 ipa certmaprule change not reflected in krb5kdc workers
   - ipa-kdb: reload certificate mapping rules periodically
 - Resolves: #1455541 after upgrade login from web ui breaks
-  - kdc.key should not be visible to all 
+  - kdc.key should not be visible to all
 - Resolves: #1435606 Add pkinit_indicator option to KDC configuration
   - ipa-kdb: add pkinit authentication indicator in case of a successful
     certauth
@@ -2484,7 +2531,7 @@ fi
   - fix incorrect suffix handling in topology checks
 
 * Wed May 24 2017 Pavel Vomacka <pvomacka@redhat.com> - 4.5.0-14.el7
-- Resolves: #1438731 Extend ipa-server-certinstall and ipa-certupdate to 
+- Resolves: #1438731 Extend ipa-server-certinstall and ipa-certupdate to
   handle PKINIT certificates/anchors
   - certdb: add named trust flag constants
   - certdb, certs: make trust flags argument mandatory
@@ -2506,7 +2553,7 @@ fi
   - server install: fix KDC certificate validation in CA-less
 - Resolves: #1451228 ipa-kra-install fails when primary KRA server has been
   decommissioned
-  - ipa-kra-install: fix pkispawn setting for pki_security_domain_hostname 
+  - ipa-kra-install: fix pkispawn setting for pki_security_domain_hostname
 - Resolves: #1451712 KRA installation fails on server that was originally
   installed as CA-less
   - ipa-ca-install: append CA cert chain into /etc/ipa/ca.crt
@@ -2532,14 +2579,14 @@ fi
   - krb5: make sure KDC certificate is readable
 - Resolves: #1455862 "ipa: ERROR: an internal error has occurred" on executing
   command "ipa cert-request --add" after upgrade
-  - Change python-cryptography to python2-cryptography 
+  - Change python-cryptography to python2-cryptography
 
 * Thu May 18 2017 Pavel Vomacka <pvomacka@redhat.com> - 4.5.0-13.el7
 - Resolves: #1451804 "AttributeError: 'tuple' object has no attribute 'append'"
-  error observed during ipa upgrade with latest package. 
+  error observed during ipa upgrade with latest package.
   - ipa-server-install: fix uninstall
 - Resolves: #1445390 ipa-[ca|kra]-install with invalid DM password break
-  replica 
+  replica
   - ca install: merge duplicated code for DM password
   - installutils: add DM password validator
   - ca, kra install: validate DM password
@@ -2549,11 +2596,11 @@ fi
   - python2-ipalib: add missing python dependency
   - installer service: fix typo in service entry
   - upgrade: add missing suffix to http instance
-- Resolves: #1444791 Update man page of ipa-kra-install 
+- Resolves: #1444791 Update man page of ipa-kra-install
   - ipa-kra-install manpage: document domain-level 1
 - Resolves: #1441493 ipa cert-show raises stack traces when
-  --certificate-out=/tmp 
-  - cert-show: writable files does not mean dirs 
+  --certificate-out=/tmp
+  - cert-show: writable files does not mean dirs
 - Resolves: #1441192 Add the name of URL parameter which will be check for
   username during cert login
   - Bump version of ipa.conf file
@@ -2568,9 +2615,9 @@ fi
   - renew agent: always export CSR on IPA CA certificate renewal
   - renew agent: get rid of virtual profiles
   - ipa-cacert-manage: add --external-ca-type
-- Resolves: #1441593 error adding authenticator indicators to host 
+- Resolves: #1441593 error adding authenticator indicators to host
   - Fixing adding authenticator indicators to host
-- Resolves: #1449525 Set directory ownership in spec file 
+- Resolves: #1449525 Set directory ownership in spec file
   - Added plugins directory to ipaclient subpackages
   - ipaclient: fix missing RPM ownership
 - Resolves: #1451279 otptoken-add-yubikey KeyError: 'ipatokenotpdigits'
