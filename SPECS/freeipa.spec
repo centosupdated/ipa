@@ -66,7 +66,7 @@
 %if 0%{?rhel}
 %global package_name ipa
 %global alt_name freeipa
-%global krb5_version 1.18.2-2
+%global krb5_version 1.19.1-15
 %global krb5_kdb_version 8.0
 # 0.7.16: https://github.com/drkjam/netaddr/issues/71
 %global python_netaddr_version 0.7.19
@@ -198,7 +198,7 @@
 
 Name:           %{package_name}
 Version:        %{IPA_VERSION}
-Release:        5%{?rc_version:.%rc_version}%{?dist}
+Release:        7%{?rc_version:.%rc_version}%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 License:        GPLv3+
@@ -241,6 +241,18 @@ Patch0020:      0020-Test-ipa-ccache-sweep.timer-enabled-by-default-durin.patch
 Patch0021:      0021-ipa_cldap-fix-memory-leak.patch
 Patch0022:      0022-ipatests-remove-additional-check-for-failed-units_rhbz#2053025.patch
 Patch0023:      0023-ipatests-fix-TestOTPToken-rhbz#2053025.patch
+Patch0024:      0024-ipatests-Tests-for-Autoprivate-group.patch
+Patch0025:      0025-mark-xfail-for-test_idoverride_with_auto_private_gro.patch
+Patch0026:      0026-Mark-xfail-test_gidnumber_not_corresponding_existing.patch
+Patch0027:      0027-KRB-instance-make-provision-to-work-with-crypto-poli.patch
+Patch0028:      0028-tests-ensure-AD-SUPPORT-subpolicy-is-active.patch
+Patch0029:      0029-ipatests-extend-AES-keyset-to-SHA2-based-ones.patch
+Patch0030:      0030-freeipa.spec-bump-crypto-policies-dependency-for-Cen.patch
+Patch0031:      0031-Kerberos-instance-default-to-AES256-SHA2-for-master-.patch
+Patch0032:      0032-test_otp-do-not-use-paramiko-unless-it-is-really-nee.patch
+Patch0033:      0033-test_krbtpolicy-skip-SPAKE-related-tests-in-FIPS-mod.patch
+Patch0034:      0034-Support-AES-for-KRA-archival-wrapping.patch
+Patch0035:      0035-Set-AES-as-default-for-KRA-archival-wrapping.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 %endif
 %endif
@@ -712,6 +724,12 @@ Provides: %{name}-admintools = %{version}-%{release}
 # Conflict with crypto-policies < 20200629-1 to get AD-SUPPORT policy module
 Conflicts: crypto-policies < 20200629-1
 %endif
+
+%if 0%{?rhel} == 9
+# Conflict with crypto-policies < 20220223-1 to get upgraded AD-SUPPORT and
+# AD-SUPPORT-LEGACY policy modules
+Conflicts: crypto-policies < 20220223-1
+%endif 
 
 %description client
 IPA is an integrated solution to provide centrally managed Identity (users,
@@ -1732,6 +1750,24 @@ fi
 %endif
 
 %changelog
+* Mon Mar 21 2022 Florence Blanc-Renaud <frenaud@redhat.com> - 4.9.8-7
+- Resolves: rhbz#2057471 Consequences of FIPS crypto policy tightening in RHEL 9
+  - KRB instance: make provision to work with crypto policy without SHA-1 HMAC types
+  - tests: ensure AD-SUPPORT subpolicy is active
+  - ipatests: extend AES keyset to SHA2-based ones
+  - freeipa.spec: bump crypto-policies dependency for CentOS 9 Stream
+  - Kerberos instance: default to AES256-SHA2 for master key encryption
+  - test_otp: do not use paramiko unless it is really needed
+  - test_krbtpolicy: skip SPAKE-related tests in FIPS mode
+  - Support AES for KRA archival wrapping
+  - Set AES as default for KRA archival wrapping
+
+* Thu Feb 24 2022 Florence Blanc-Renaud <frenaud@redhat.com> - 4.9.8-6
+- Resolves: rhbz#2057467 Backport latest test fixes in python3-ipatests
+  - ipatests: Tests for Autoprivate group.
+  - mark xfail for test_idoverride_with_auto_private_group[hybrid]
+  - Mark xfail test_gidnumber_not_corresponding_existing_group[true,hybrid]
+
 * Mon Feb 14 2022 Alexander Bokovoy <abokovoy@redhat.com> - 4.9.8-5
 - Resolves: rhbz#2053025
   - add IPA test suite fixes
