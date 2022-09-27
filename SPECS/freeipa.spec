@@ -150,8 +150,8 @@
 # RHEL 8.2+, F32+ has 3.58
 %global nss_version 3.44.0-4
 
-# RHEL 8.3+, F32+
-%global sssd_version 2.4.0
+# RHEL 8.7+, F35+, adds IdP integration
+%global sssd_version 2.7.0
 
 %define krb5_base_version %(LC_ALL=C /usr/bin/pkgconf --modversion krb5 | grep -Eo '^[^.]+\.[^.]+' || echo %krb5_version)
 %global kdcproxy_version 0.4-3
@@ -185,7 +185,7 @@
 
 # Work-around fact that RPM SPEC parser does not accept
 # "Version: @VERSION@" in freeipa.spec.in used for Autoconf string replacement
-%define IPA_VERSION 4.9.8
+%define IPA_VERSION 4.10.0
 # Release candidate version -- uncomment with one percent for RC versions
 #%%global rc_version %%nil
 %define AT_SIGN @
@@ -198,7 +198,7 @@
 
 Name:           %{package_name}
 Version:        %{IPA_VERSION}
-Release:        7%{?rc_version:.%rc_version}%{?dist}
+Release:        6%{?rc_version:.%rc_version}%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 License:        GPLv3+
@@ -218,41 +218,20 @@ Source1:        https://releases.pagure.org/freeipa/freeipa-%{version}%{?rc_vers
 # RHEL spec file only: START
 %if %{NON_DEVELOPER_BUILD}
 %if 0%{?rhel} >= 8
-Patch0001:      0001-ipa-kdb-issue-PAC_REQUESTER_SID-only-for-TGTs.patch
-Patch0002:      0002-ipa-kdb-fix-requester-SID-check-according-to-MS-KILE.patch
-Patch0003:      0003-ipatests-Fix-test_ipa_cert_fix.py-TestCertFixReplica.patch
-Patch0004:      0004-Extend-test-to-see-if-replica-is-not-shown-when-runn.patch
-Patch0005:      0005-ipatests-Test-default-value-of-nsslapd-sizelimit.patch
-Patch0006:      0006-ipatests-Test-empty-cert-request-doesn-t-force-certm.patch
-Patch0007:      0007-Test-cases-for-ipa-replica-conncheck-command.patch
-Patch0008:      0008-PEP8-Fixes.patch
-Patch0009:      0009-ipatests-webui-Tests-for-subordinate-ids.patch
-Patch0010:      0010-Config-plugin-return-EmptyModlist-when-no-change-is-.patch
-Patch0011:      0011-config-plugin-add-a-test-ensuring-EmptyModlist-is-re.patch
-Patch0012:      0012-ipatests-webui-Use-safe-loader-for-loading-YAML-conf.patch
-Patch0013:      0013-Added-test-automation-for-SHA384withRSA-CSR-support.patch
-Patch0014:      0014-ipa-pki-proxy.conf-provide-access-to-kra-admin-kra-g.patch
-Patch0015:      0015-ipa-kdb-do-not-remove-keys-for-hardened-auth-enabled.patch
-Patch0016:      0016-ipatests-add-case-for-hardened-only-ticket-policy.patch
-Patch0017:      0017-Don-t-always-override-the-port-in-import_included_pr.patch
-Patch0018:      0018-Remove-ipa-join-errors-from-behind-the-debug-option.patch
-Patch0019:      0019-Enable-the-ccache-sweep-timer-during-installation.patch
-Patch0020:      0020-Test-ipa-ccache-sweep.timer-enabled-by-default-durin.patch
-Patch0021:      0021-ipa_cldap-fix-memory-leak.patch
-Patch0022:      0022-ipatests-remove-additional-check-for-failed-units_rhbz#2053025.patch
-Patch0023:      0023-ipatests-fix-TestOTPToken-rhbz#2053025.patch
-Patch0024:      0024-ipatests-Tests-for-Autoprivate-group.patch
-Patch0025:      0025-mark-xfail-for-test_idoverride_with_auto_private_gro.patch
-Patch0026:      0026-Mark-xfail-test_gidnumber_not_corresponding_existing.patch
-Patch0027:      0027-KRB-instance-make-provision-to-work-with-crypto-poli.patch
-Patch0028:      0028-tests-ensure-AD-SUPPORT-subpolicy-is-active.patch
-Patch0029:      0029-ipatests-extend-AES-keyset-to-SHA2-based-ones.patch
-Patch0030:      0030-freeipa.spec-bump-crypto-policies-dependency-for-Cen.patch
-Patch0031:      0031-Kerberos-instance-default-to-AES256-SHA2-for-master-.patch
-Patch0032:      0032-test_otp-do-not-use-paramiko-unless-it-is-really-nee.patch
-Patch0033:      0033-test_krbtpolicy-skip-SPAKE-related-tests-in-FIPS-mod.patch
-Patch0034:      0034-Support-AES-for-KRA-archival-wrapping.patch
-Patch0035:      0035-Set-AES-as-default-for-KRA-archival-wrapping.patch
+Patch0001:      0001-Only-calculate-LDAP-password-grace-when-the-password.patch
+Patch0002:      0002-webui-Do-not-allow-empty-pagination-size.patch
+Patch0003:      0003-ipatests-add-nightly-definitions-for-ipa-4-10-branch.patch
+Patch0004:      0004-Added-a-check-while-removing-cert_dir-.-The-teardown.patch
+Patch0005:      0005-ipatests-healthcheck-test-if-system-is-FIPS-enabled.patch
+Patch0006:      0006-Disabling-gracelimit-does-not-prevent-LDAP-binds.patch
+Patch0007:      0007-ipatests-ipa-client-install-subid-adds-entry-in-nssw.patch
+Patch0008:      0008-webui-Allow-grace-login-limit.patch
+Patch0009:      0009-Additional-tests-for-RSN-v3.patch
+Patch0010:      0010-check_repl_update-in-progress-is-a-boolean.patch
+Patch0011:      0011-ipatests-Fix-expected-object-classes.patch
+Patch0012:      0012-doc-Update-LDAP-grace-period-design-with-default-val.patch
+Patch0013:      0013-Set-default-gracelimit-on-group-password-policies-to.patch
+Patch0014:      0014-Set-default-on-group-pwpolicy-with-no-grace-limit-in.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 %endif
 %endif
@@ -353,7 +332,9 @@ BuildRequires:  python3-wheel
 
 %if %{with doc}
 BuildRequires: python3-sphinx
-BuildRequires: python3-m2r
+BuildRequires: plantuml
+BuildRequires: fontconfig
+BuildRequires: google-noto-sans-vf-fonts
 %endif
 
 #
@@ -639,8 +620,8 @@ Requires: %{name}-common = %{version}-%{release}
 
 Requires: samba >= %{samba_version}
 Requires: samba-winbind
-Requires: libsss_idmap
 Requires: sssd-winbind-idmap
+Requires: libsss_idmap
 %if 0%{?rhel}
 Obsoletes: ipa-idoverride-memberof-plugin <= 0.1
 %endif
@@ -681,7 +662,12 @@ Requires: python3-sssdconfig >= %{sssd_version}
 Requires: cyrus-sasl-gssapi%{?_isa}
 Requires: chrony
 Requires: krb5-workstation >= %{krb5_version}
-Requires: authselect >= 0.4-2
+# authselect: sssd profile with-subid
+%if 0%{?fedora} >= 36
+Requires: authselect >= 1.4.0
+%else
+Requires: authselect >= 1.2.5
+%endif
 Requires: curl
 # NIS domain name config: /usr/lib/systemd/system/*-domainname.service
 # All Fedora 28+ and RHEL8+ contain the service in hostname package
@@ -693,6 +679,7 @@ Requires: xmlrpc-c >= 1.27.4
 Requires: jansson
 %endif
 Requires: sssd-ipa >= %{sssd_version}
+Requires: sssd-idp >= %{sssd_version}
 Requires: certmonger >= %{certmonger_version}
 Requires: nss-tools >= %{nss_version}
 Requires: bind-utils
@@ -729,7 +716,7 @@ Conflicts: crypto-policies < 20200629-1
 # Conflict with crypto-policies < 20220223-1 to get upgraded AD-SUPPORT and
 # AD-SUPPORT-LEGACY policy modules
 Conflicts: crypto-policies < 20220223-1
-%endif 
+%endif
 
 %description client
 IPA is an integrated solution to provide centrally managed Identity (users,
@@ -1089,6 +1076,7 @@ rm %{buildroot}/%{plugin_dir}/libipa_extdom_extop.la
 rm %{buildroot}/%{plugin_dir}/libipa_range_check.la
 rm %{buildroot}/%{plugin_dir}/libipa_otp_counter.la
 rm %{buildroot}/%{plugin_dir}/libipa_otp_lasttoken.la
+rm %{buildroot}/%{plugin_dir}/libipa_graceperiod.la
 rm %{buildroot}/%{plugin_dir}/libtopology.la
 rm %{buildroot}/%{_libdir}/krb5/plugins/kdb/ipadb.la
 rm %{buildroot}/%{_libdir}/samba/pdb/ipasam.la
@@ -1272,6 +1260,7 @@ if [ $1 -gt 1 ] ; then
 
         %{__python3} -c 'from ipaclient.install.client import configure_krb5_snippet; configure_krb5_snippet()' >>/var/log/ipaupgrade.log 2>&1
         %{__python3} -c 'from ipaclient.install.client import update_ipa_nssdb; update_ipa_nssdb()' >>/var/log/ipaupgrade.log 2>&1
+        chmod 0600 /var/log/ipaupgrade.log
         SSH_CLIENT_SYSTEM_CONF="/etc/ssh/ssh_config"
         if [ -f "$SSH_CLIENT_SYSTEM_CONF" ]; then
             sed -E --in-place=.orig 's/^(HostKeyAlgorithms ssh-rsa,ssh-dss)$/# disabled by ipa-client update\n# \1/' "$SSH_CLIENT_SYSTEM_CONF"
@@ -1447,6 +1436,7 @@ fi
 %attr(755,root,root) %{plugin_dir}/libipa_sidgen.so
 %attr(755,root,root) %{plugin_dir}/libipa_sidgen_task.so
 %attr(755,root,root) %{plugin_dir}/libipa_extdom_extop.so
+%attr(755,root,root) %{plugin_dir}/libipa_graceperiod.so
 %attr(755,root,root) %{_libdir}/krb5/plugins/kdb/ipadb.so
 %{_mandir}/man1/ipa-replica-conncheck.1*
 %{_mandir}/man1/ipa-replica-install.1*
@@ -1750,8 +1740,47 @@ fi
 %endif
 
 %changelog
-* Mon Mar 21 2022 Florence Blanc-Renaud <frenaud@redhat.com> - 4.9.8-7
-- Resolves: rhbz#2057471 Consequences of FIPS crypto policy tightening in RHEL 9
+* Fri Aug 19 2022 Florence Blanc-Renaud <flo@redhat.com> - 4.10.0-6
+- Resolves: rhbz#2110014 ldap bind occurs when admin user changes password with gracelimit=0
+- Resolves: rhbz#2112901 RFE: Allow grace login limit to be set in IPA WebUI
+- Resolves: rhbz#2115495 group password policy by default does not allow grace logins
+- Resolves: rhbz#2116966 ipa-replica-manage displays traceback: Unexpected error: 'bool' object has no attribute 'lower'
+
+* Thu Jul 28 2022 Francisco Trivino <ftrivino@redhat.com> - 4.10.0-5
+- Resolves: rhbz#2109645
+  - Rebuild for samba-4.16.3-101.el9
+
+* Thu Jul 21 2022 Francisco Trivino <ftrivino@redhat.com> - 4.10.0-4
+- Resolves: rhbz#2109645
+  - Rebuild for samba-4.16.3-100.el9
+
+* Fri Jul 15 2022 Florence Blanc-Renaud <flo@redhat.com> - 4.10.0-3
+- Resolves: rhbz#2105294 IdM WebUI Pagination Size should not allow empty value
+
+* Thu Jun 30 2022 Florence Blanc-Renaud <frenaud@redhat.com> - 4.10.0-2
+- Resolves: rhbz#2091988 [RFE] Add code to check password expiration on ldap bind
+
+* Thu Jun 30 2022 Florence Blanc-Renaud <frenaud@redhat.com> - 4.10.0-1
+- Resolves: rhbz#747959 [RFE] Support random serial numbers in IPA certificates
+- Resolves: rhbz#2100227 [UX] Preserving a user account produces output saying it was deleted
+
+* Fri Jun 17 2022 Florence Blanc-Renaud <frenaud@redhat.com> - 4.9.10-1
+- Resolves: rhbz#2079469 [Rebase] Rebase ipa to latest 4.9.x release
+- Resolves: rhbz#2012911 named journalctl logs shows 'zone testrealm.test/IN: serial (serialnumber) write back to LDAP failed.'
+- Resolves: rhbz#2069202 [RFE] add support for authenticating against external IdP services using OAUTH2 preauthenticaiton mechanism provided by SSSD
+- Resolves: rhbz#2083218 ipa-dnskeysyncd floods /var/log/messages with DEBUG messages
+- Resolves: rhbz#2089750 RFE: Improve error message with more detail for ipa-replica-install command
+- Resolves: rhbz#2091988 [RFE] Add code to check password expiration on ldap bind
+- Resolves: rhbz#2094400 [RFE] ipa-client-install should provide option to enable subid: sss in /etc/nsswitch.conf
+- Resolves: rhbz#2096922 secret in ipa-pki-proxy.conf is not changed if new requiredSecret value is present in /etc/pki/pki-tomcat/server.xml
+
+* Wed Apr 06 2022 Florence Blanc-Renaud <frenaud@redhat.com> - 4.9.8-8
+- Resolves: rhbz#2067971 Consequences of FIPS crypto policy tightening in RHEL 9
+  - tests: ensure AD-SUPPORT subpolicy is active in more cases
+  - ipatests: fix check for AD topology being present
+
+* Thu Mar 24 2022 Florence Blanc-Renaud <frenaud@redhat.com> - 4.9.8-7
+- Resolves: rhbz#2067971 Consequences of FIPS crypto policy tightening in RHEL 9
   - KRB instance: make provision to work with crypto policy without SHA-1 HMAC types
   - tests: ensure AD-SUPPORT subpolicy is active
   - ipatests: extend AES keyset to SHA2-based ones
