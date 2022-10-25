@@ -191,7 +191,7 @@
 
 Name:           %{package_name}
 Version:        %{IPA_VERSION}
-Release:        7%{?rc_version:.%rc_version}%{?dist}
+Release:        8%{?rc_version:.%rc_version}%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 License:        GPLv3+
@@ -224,6 +224,7 @@ Patch0010:      0010-ipatests-remove-additional-check-for-failed-units_rhbz#2053
 Patch0011:      0011-ipa_cldap-fix-memory-leak_rhbz#2032738.patch
 Patch0012:      0012-ipatests-fix-TestOTPToken-test_check_otpd_after_idle_timeout_rhbz#2053024.patch
 Patch0013:      0013-Backport_test_fixes_in_python3_ipatests_rhbz#2057505.patch
+Patch0014:      0014-fix-canonicalization-issue-in-Web-UI_rhbz#2133051.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 %endif
 %endif
@@ -1714,6 +1715,10 @@ fi
 
 
 %changelog
+* Fri Oct 7 2022 Rafael Jeffman <rjeffman@redhat.com> - 4.9.8-8
+- Fix canonicalization issue in Web UI
+  Resolves: RHBZ#2133051
+
 * Thu Feb 24 2022 Rafael Jeffman <rjeffman@redhat.com> - 4.9.8-7
 - ipatests: Backport test fixes in python3-ipatests.
   Resolves: RHBZ#2057505
