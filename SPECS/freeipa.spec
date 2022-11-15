@@ -198,7 +198,7 @@
 
 Name:           %{package_name}
 Version:        %{IPA_VERSION}
-Release:        6%{?rc_version:.%rc_version}%{?dist}
+Release:        7%{?rc_version:.%rc_version}%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 License:        GPLv3+
@@ -232,6 +232,7 @@ Patch0011:      0011-ipatests-Fix-expected-object-classes.patch
 Patch0012:      0012-doc-Update-LDAP-grace-period-design-with-default-val.patch
 Patch0013:      0013-Set-default-gracelimit-on-group-password-policies-to.patch
 Patch0014:      0014-Set-default-on-group-pwpolicy-with-no-grace-limit-in.patch
+Patch0015:      0015-fix-canonicalization-issue-in-Web-UI.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 %endif
 %endif
@@ -1740,6 +1741,10 @@ fi
 %endif
 
 %changelog
+* Tue Oct 25 2022 Rafael Jeffman <rjeffman@redhat.com> - 4.10.0-7
+- Resolves: rhbz#2124547 Attempt to log in as "root" user with admin's password in Web UI does not properly fail
+- Resolves: rhbz#2137555 Attempt to log in as "root" user with admin's password in Web UI does not properly fail [rhel-9.1.0.z]
+
 * Fri Aug 19 2022 Florence Blanc-Renaud <flo@redhat.com> - 4.10.0-6
 - Resolves: rhbz#2110014 ldap bind occurs when admin user changes password with gracelimit=0
 - Resolves: rhbz#2112901 RFE: Allow grace login limit to be set in IPA WebUI
