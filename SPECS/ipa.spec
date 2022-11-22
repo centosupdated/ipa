@@ -68,8 +68,7 @@
 %global krb5_kdb_version 8.0
 # 0.7.16: https://github.com/drkjam/netaddr/issues/71
 %global python_netaddr_version 0.7.19
-# Require 4.14.5-13 which brings CVE-2020-25717 fixes
-%global samba_version 4.14.5-13
+%global samba_version 4.17.2-1
 %global selinux_policy_version 3.14.3-52
 %global slapi_nis_version 0.56.4
 %global python_ldap_version 3.1.0-1
@@ -93,8 +92,7 @@
 # 0.7.16: https://github.com/drkjam/netaddr/issues/71
 %global python_netaddr_version 0.7.16
 
-# Require 4.14.6 which brings CVE-2020-25717 fixes
-%global samba_version 2:4.14.6
+%global samba_version 2:4.17.2
 
 # 3.14.5-45 or later includes a number of interfaces fixes for IPA interface
 %global selinux_policy_version 3.14.5-45
@@ -191,7 +189,7 @@
 
 Name:           %{package_name}
 Version:        %{IPA_VERSION}
-Release:        3%{?rc_version:.%rc_version}%{?dist}
+Release:        7%{?rc_version:.%rc_version}%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 License:        GPLv3+
@@ -215,6 +213,12 @@ Patch0001:      0001-ipa-otpd-Fix-build-on-older-versions-of-gcc.patch
 Patch0002:      0002-webui-IdP-Remove-arrow-notation-due-to-uglify-js-lim.patch
 Patch0003:      0003-Preserve-user-fix-the-confusing-summary_rhbz#2022028.patch
 Patch0004:      0004-Only-calculate-LDAP-password-grace-when-the-password_rhbz#782917.patch
+Patch0005:      0005-Add-end-to-end-integration-tests-for-external-IdP.patch
+Patch0006:      0006-webui-Do-not-allow-empty-pagination-size_rhbz#2094672.patch
+Patch0007:      0007-webui-Allow-grace-login-limit_rhbz#2109243.patch
+Patch0008:      0008-check_repl_update-in-progress-is-a-boolean_rhbz#2117303.patch
+Patch0009:      0009-Disabling-gracelimit-does-not-prevent-LDAP-binds_rhbz#2109236.patch
+Patch0010:      0010-Set-passwordgracelimit-to-match-global-policy-on-group-pw-policies_rhbz#2115475.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1002:      1002-Revert-freeipa.spec-depend-on-bind-dnssec-utils.patch
 %endif
@@ -1717,6 +1721,28 @@ fi
 %endif
 
 %changelog
+* Tue Nov 1  2022 Rafael Jeffman <rjeffman@redhat.com> - 4.9.10-7
+- Rebuild to samba 4.17.2.
+  Related: RHBZ#2132051
+
+* Mon Aug 22 2022 Rafael Jeffman <rjeffman@redhat.com> - 4.9.10-6
+- webui: Allow grace login limit
+  Resolves: RHBZ#2109243
+- check_repl_update: in progress is a boolean
+  Resolves: RHBZ#2117303
+- Disabling gracelimit does not prevent LDAP binds
+  Resolves: RHBZ#2109236
+- Set passwordgracelimit to match global policy on group pw policies
+  Resolves: RHBZ#2115475
+
+* Tue Jul 19 2022 Rafael Jeffman <rjeffman@redhat.com> - 4.9.10-5
+- webui: Do not allow empty pagination size
+  Resolves: RHBZ#2094672
+
+* Tue Jul 12 2022 Rafael Jeffman <rjeffman@redhat.com> - 4.9.10-4
+- Add end to end integration tests for external IdP
+  Resolves: RHBZ#2106346
+
 * Thu Jul 07 2022 Rafael Jeffman <rjeffman@redhat.com> - 4.9.10-3
 - Add explicit dependency for libvert-libev
   Resolves: RHBZ#2104929
