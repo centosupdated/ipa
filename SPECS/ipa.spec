@@ -191,7 +191,7 @@
 
 Name:           %{package_name}
 Version:        %{IPA_VERSION}
-Release:        3%{?rc_version:.%rc_version}%{?dist}
+Release:        9%{?rc_version:.%rc_version}%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 License:        GPLv3+
@@ -215,6 +215,15 @@ Patch0001:      0001-ipa-otpd-Fix-build-on-older-versions-of-gcc.patch
 Patch0002:      0002-webui-IdP-Remove-arrow-notation-due-to-uglify-js-lim.patch
 Patch0003:      0003-Preserve-user-fix-the-confusing-summary_rhbz#2022028.patch
 Patch0004:      0004-Only-calculate-LDAP-password-grace-when-the-password_rhbz#782917.patch
+Patch0005:      0005-Add-end-to-end-integration-tests-for-external-IdP.patch
+Patch0006:      0006-webui-Do-not-allow-empty-pagination-size_rhbz#2094672.patch
+Patch0007:      0007-webui-Allow-grace-login-limit_rhbz#2109243.patch
+Patch0008:      0008-check_repl_update-in-progress-is-a-boolean_rhbz#2117303.patch
+Patch0009:      0009-Disabling-gracelimit-does-not-prevent-LDAP-binds_rhbz#2109236.patch
+Patch0010:      0010-Set-passwordgracelimit-to-match-global-policy-on-group-pw-policies_rhbz#2115475.patch
+Patch0011:      0011-fix-canonicalization-issue-in-Web-UI_rhbz#2133050.patch
+Patch0012:      0012-Defer-creating-the-final-krb5-conf-on-clients_rhbz#2150246.patch
+Patch0013:      0013-Vault-fix-interoperability-issues-with-older-RHEL-systems_rhbz#2148255.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1002:      1002-Revert-freeipa.spec-depend-on-bind-dnssec-utils.patch
 %endif
@@ -1712,11 +1721,43 @@ fi
 %if %{with selinux}
 %files selinux
 %{_datadir}/selinux/packages/%{selinuxtype}/%{modulename}.pp.*
-%ghost %{_sharedstatedir}/selinux/%{selinuxtype}/active/modules/200/%{modulename}
+%ghost %verify(not md5 size mode mtime) %{_sharedstatedir}/selinux/%{selinuxtype}/active/modules/200/%{modulename}
 # with selinux
 %endif
 
 %changelog
+* Mon Dec 5 2022 Rafael Jeffman <rjeffman@redhat.com> - 4.9.10-9
+- Exclude installed policy module file from RPM verification
+  Resolves: RHBZ#2150243
+
+* Fri Dec 2 2022 Rafael Jeffman <rjeffman@redhat.com> - 4.9.10-8
+- Defer creating the final krb5.conf on clients
+  Resolves: RHBZ#2150246
+- Vault: fix interoperability issues with older RHEL systems
+  Resolves: RHBZ#2148255
+
+* Thu Oct 13 2022 Rafael Jeffman <rjeffman@redhat.com> - 4.9.10-7
+- Fix canonicalization issue in Web UI
+  Resolves: RHBZ#2133050
+
+* Mon Aug 22 2022 Rafael Jeffman <rjeffman@redhat.com> - 4.9.10-6
+- webui: Allow grace login limit
+  Resolves: RHBZ#2109243
+- check_repl_update: in progress is a boolean
+  Resolves: RHBZ#2117303
+- Disabling gracelimit does not prevent LDAP binds
+  Resolves: RHBZ#2109236
+- Set passwordgracelimit to match global policy on group pw policies
+  Resolves: RHBZ#2115475
+
+* Tue Jul 19 2022 Rafael Jeffman <rjeffman@redhat.com> - 4.9.10-5
+- webui: Do not allow empty pagination size
+  Resolves: RHBZ#2094672
+
+* Tue Jul 12 2022 Rafael Jeffman <rjeffman@redhat.com> - 4.9.10-4
+- Add end to end integration tests for external IdP
+  Resolves: RHBZ#2106346
+
 * Thu Jul 07 2022 Rafael Jeffman <rjeffman@redhat.com> - 4.9.10-3
 - Add explicit dependency for libvert-libev
   Resolves: RHBZ#2104929
