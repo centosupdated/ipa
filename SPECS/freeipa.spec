@@ -198,7 +198,7 @@
 
 Name:           %{package_name}
 Version:        %{IPA_VERSION}
-Release:        7%{?rc_version:.%rc_version}%{?dist}
+Release:        8%{?rc_version:.%rc_version}%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 License:        GPLv3+
@@ -233,6 +233,8 @@ Patch0012:      0012-doc-Update-LDAP-grace-period-design-with-default-val.patch
 Patch0013:      0013-Set-default-gracelimit-on-group-password-policies-to.patch
 Patch0014:      0014-Set-default-on-group-pwpolicy-with-no-grace-limit-in.patch
 Patch0015:      0015-fix-canonicalization-issue-in-Web-UI.patch
+Patch0016:      0016-Defer-creating-the-final-krb5.conf-on-clients.patch
+Patch0017:      0017-Vault-fix-interoperability-issues-with-older-RHEL-sy.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 %endif
 %endif
@@ -1741,6 +1743,10 @@ fi
 %endif
 
 %changelog
+* Fri Dec 2 2022 Florence Blanc-Renaud <flo@redhat.com> - 4.10.0-8
+- Resolves: rhbz#2149274 vault interoperability with older RHEL systems is broken [rhel-9.1.0.z]
+- Resolves: rhbz#2150270 ipa-client-install does not maintain server affinity during installation [rhel-9.1.0.z]
+
 * Tue Oct 25 2022 Rafael Jeffman <rjeffman@redhat.com> - 4.10.0-7
 - Resolves: rhbz#2124547 Attempt to log in as "root" user with admin's password in Web UI does not properly fail
 - Resolves: rhbz#2137555 Attempt to log in as "root" user with admin's password in Web UI does not properly fail [rhel-9.1.0.z]
