@@ -176,7 +176,7 @@
 
 # Work-around fact that RPM SPEC parser does not accept
 # "Version: @VERSION@" in freeipa.spec.in used for Autoconf string replacement
-%define IPA_VERSION 4.9.10
+%define IPA_VERSION 4.9.11
 # Release candidate version -- uncomment with one percent for RC versions
 #%%global rc_version %%nil
 %define AT_SIGN @
@@ -189,7 +189,7 @@
 
 Name:           %{package_name}
 Version:        %{IPA_VERSION}
-Release:        7%{?rc_version:.%rc_version}%{?dist}
+Release:        3%{?rc_version:.%rc_version}%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 License:        GPLv3+
@@ -209,18 +209,16 @@ Source1:        https://releases.pagure.org/freeipa/freeipa-%{version}%{?rc_vers
 # RHEL spec file only: START
 %if %{NON_DEVELOPER_BUILD}
 %if 0%{?rhel} >= 8
-Patch0001:      0001-ipa-otpd-Fix-build-on-older-versions-of-gcc.patch
-Patch0002:      0002-webui-IdP-Remove-arrow-notation-due-to-uglify-js-lim.patch
-Patch0003:      0003-Preserve-user-fix-the-confusing-summary_rhbz#2022028.patch
-Patch0004:      0004-Only-calculate-LDAP-password-grace-when-the-password_rhbz#782917.patch
-Patch0005:      0005-Add-end-to-end-integration-tests-for-external-IdP.patch
-Patch0006:      0006-webui-Do-not-allow-empty-pagination-size_rhbz#2094672.patch
-Patch0007:      0007-webui-Allow-grace-login-limit_rhbz#2109243.patch
-Patch0008:      0008-check_repl_update-in-progress-is-a-boolean_rhbz#2117303.patch
-Patch0009:      0009-Disabling-gracelimit-does-not-prevent-LDAP-binds_rhbz#2109236.patch
-Patch0010:      0010-Set-passwordgracelimit-to-match-global-policy-on-group-pw-policies_rhbz#2115475.patch
+Patch0001:      0001-updates-fix-memberManager-ACI-to-allow-managers-from-a-specified-group_rhbz#2056009.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 Patch1002:      1002-Revert-freeipa.spec-depend-on-bind-dnssec-utils.patch
+Patch1003:      1003-webui-IdP-Remove-arrow-notation-due-to-uglify-js-lim.patch
+# Due to behavior changes in python3-dns 2.2.0, IPA overrides the setting of the
+# nameserver property inherited from dns.resolver.Resolver class to allow the
+# setting of nameservers with custom ports. The method used is only needed, and
+# only works, on version 2.2.0, or later, of python3-dns. For RHEL 8, which uses
+# series 1.xx, the method override is not needed to provide the same behavior.
+Patch1004:      1004-Revert-DNSResolver-Fix-use-of-nameservers-with-ports.patch
 %endif
 %endif
 # RHEL spec file only: END
@@ -293,6 +291,7 @@ BuildRequires:  cracklib-dicts
 # Build dependencies for makeapi/makeaci
 #
 BuildRequires:  python3-cffi
+# RHEL 8 packages will not work with python3-dns 2.2.0 or newer.
 BuildRequires:  python3-dns
 BuildRequires:  python3-ldap >= %{python_ldap_version}
 BuildRequires:  python3-libsss_nss_idmap
@@ -345,6 +344,7 @@ BuildRequires:  python3-cryptography >= 1.6
 BuildRequires:  python3-custodia >= 0.3.1
 BuildRequires:  python3-dateutil
 BuildRequires:  python3-dbus
+# RHEL 8 packages will not work with python3-dns 2.2.0 or newer.
 BuildRequires:  python3-dns >= 1.15
 BuildRequires:  python3-docker
 BuildRequires:  python3-gssapi >= 1.2.0
@@ -419,7 +419,6 @@ Requires: nss-tools >= %{nss_version}
 Requires(post): krb5-server >= %{krb5_version}
 Requires(post): krb5-server >= %{krb5_base_version}
 Requires: krb5-kdb-version = %{krb5_kdb_version}
-Requires: krb5-pkinit-openssl >= %{krb5_version}
 Requires: cyrus-sasl-gssapi%{?_isa}
 Requires: chrony
 Requires: httpd >= %{httpd_version}
@@ -517,6 +516,7 @@ Requires: python3-augeas
 Requires: augeas-libs >= %{augeas_version}
 Requires: python3-custodia >= 0.3.1
 Requires: python3-dbus
+# RHEL 8 packages will not work with python3-dns 2.2.0 or newer.
 Requires: python3-dns >= 1.15
 Requires: python3-gssapi >= 1.2.0
 Requires: python3-ipaclient = %{version}-%{release}
@@ -647,6 +647,8 @@ Requires: python3-sssdconfig >= %{sssd_version}
 Requires: cyrus-sasl-gssapi%{?_isa}
 Requires: chrony
 Requires: krb5-workstation >= %{krb5_version}
+# Support pkinit with client install
+Requires: krb5-pkinit-openssl >= %{krb5_version}
 # authselect: sssd profile with-subid
 %if 0%{?fedora} >= 36
 Requires: authselect >= 1.4.0
@@ -746,6 +748,7 @@ Requires: %{name}-common = %{version}-%{release}
 Requires: python3-ipalib = %{version}-%{release}
 Requires: python3-augeas
 Requires: augeas-libs >= %{augeas_version}
+# RHEL 8 packages will not work with python3-dns 2.2.0 or newer.
 Requires: python3-dns >= 1.15
 Requires: python3-jinja2
 
@@ -826,6 +829,7 @@ Requires: python3-cffi
 Requires: python3-cryptography >= 1.6
 Requires: python3-dateutil
 Requires: python3-dbus
+# RHEL 8 packages will not work with python3-dns 2.2.0 or newer.
 Requires: python3-dns >= 1.15
 Requires: python3-gssapi >= 1.2.0
 Requires: python3-jwcrypto >= 0.4.2
@@ -1240,7 +1244,7 @@ if [ $1 -gt 1 ] ; then
 
         %{__python3} -c 'from ipaclient.install.client import configure_krb5_snippet; configure_krb5_snippet()' >>/var/log/ipaupgrade.log 2>&1
         %{__python3} -c 'from ipaclient.install.client import update_ipa_nssdb; update_ipa_nssdb()' >>/var/log/ipaupgrade.log 2>&1
-        chmod 0600 /var/log/ipaupgrade.lo
+        chmod 0600 /var/log/ipaupgrade.log
         SSH_CLIENT_SYSTEM_CONF="/etc/ssh/ssh_config"
         if [ -f "$SSH_CLIENT_SYSTEM_CONF" ]; then
             sed -E --in-place=.orig 's/^(HostKeyAlgorithms ssh-rsa,ssh-dss)$/# disabled by ipa-client update\n# \1/' "$SSH_CLIENT_SYSTEM_CONF"
@@ -1716,12 +1720,50 @@ fi
 %if %{with selinux}
 %files selinux
 %{_datadir}/selinux/packages/%{selinuxtype}/%{modulename}.pp.*
-%ghost %{_sharedstatedir}/selinux/%{selinuxtype}/active/modules/200/%{modulename}
+%ghost %verify(not md5 size mode mtime) %{_sharedstatedir}/selinux/%{selinuxtype}/active/modules/200/%{modulename}
 # with selinux
 %endif
 
 %changelog
-* Tue Nov 1  2022 Rafael Jeffman <rjeffman@redhat.com> - 4.9.10-7
+* Mon Dec 19 2022 Rafael Jeffman <rjeffman@redhat.com> - 4.9.11-3
+- Revert DNSResolver Fix use of nameservers with ports.
+  Related: RHBZ#2141316
+
+* Fri Dec 16 2022 Rafael Jeffman <rjeffman@redhat.com> - 4.9.11-2
+- webui IdP: Remove arrow notation due to uglify-js limitation
+  Related: RHBZ#2141316
+
+* Wed Dec 14 2022 Rafael Jeffman <rjeffman@redhat.com> - 4.9.11-1
+- Rebase ipa to 4.9.11
+  Resolves: RHBZ#2141316
+- updates: fix memberManager ACI to allow managers from a specified group
+  Resolves: RHBZ#2056009
+- Defer creating the final krb5.conf on clients
+  Resolves: RHBZ#2148259
+- Exclude installed policy module file from RPM verification
+  Resolves: RHBZ#2149567
+- Spec file: ipa-client depends on krb5-pkinit-openssl
+  Resolves: RHBZ#2149889
+
+* Thu Nov 24 2022 Rafael Jeffman <rjeffman@redhat.com> - 4.9.10-8
+- ipa man page format the EXAMPLES section
+  Resolves: RHBZ#2129895
+- Fix canonicalization issue in Web UI
+  Resolves: RHBZ#2127035
+- Remove idnssoaserial argument from dns zone API. 
+  Resolves: RHBZ#2108630
+- Warn for permissions with read/write/search/compare and no attrs
+  Resolves: RHBZ#2098187
+- Add PKINIT support to ipa-client-install
+  Resolves: RHBZ#2075452
+- Generate CNAMEs for TXT+URI location krb records
+  Resolves: RHBZ#2104185
+- Vault: fix interoperability issues with older RHEL systems
+  Resolves: RHBZ#2144737
+- Fix typo on ipaupgrade.log chmod during RPM %post snipppet
+  Resolves: RHBZ#2140994
+
+* Tue Nov 1 2022 Rafael Jeffman <rjeffman@redhat.com> - 4.9.10-7
 - Rebuild to samba 4.17.2.
   Related: RHBZ#2132051
 
