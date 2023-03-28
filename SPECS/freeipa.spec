@@ -1756,6 +1756,9 @@ fi
 %endif
 
 %changelog
+* Tue Mar 28 2023 CentOS Sources <bugs@centos.org> - 4.10.1-6.el9.centos
+- Apply debranding changes
+
 * Wed Feb 22 2023 Florence Blanc-Renaud <flo@redhat.com> - 4.10.1-6
 - Resolves: rhbz#2169632 Backport latest test fixes in python3-ipatests
 
