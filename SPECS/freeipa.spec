@@ -66,33 +66,34 @@
 %if 0%{?rhel}
 %global package_name ipa
 %global alt_name freeipa
-%global krb5_version 1.19.1-15
-%global krb5_kdb_version 8.0
+%global krb5_version 1.20.1-1
+%global krb5_kdb_version 9.0
 # 0.7.16: https://github.com/drkjam/netaddr/issues/71
 %global python_netaddr_version 0.7.19
-# Require 4.7.0 which brings Python 3 bindings
-%global samba_version 4.15.2-2
-%global selinux_policy_version 3.14.3-52
+%global samba_version 4.17.4-101
 %global slapi_nis_version 0.56.4
 %global python_ldap_version 3.1.0-1
 %if 0%{?rhel} < 9
 # Bug 1929067 - PKI instance creation failed with new 389-ds-base build
 %global ds_version 1.4.3.16-12
+%global selinux_policy_version 3.14.3-107
 %else
 # DNA interval enabled
 %global ds_version 2.0.5-1
+%global selinux_policy_version 38.1.1-1
 %endif
 
 # Fix for TLS 1.3 PHA, RHBZ#1775158
 %global httpd_version 2.4.37-21
 %global bind_version 9.11.20-6
 
+# Fix for https://github.com/SSSD/sssd/issues/6331
+%global sssd_version 2.8.0
+
 %else
 # Fedora
 %global package_name freeipa
 %global alt_name ipa
-# Fix for CVE-2020-28196
-%global krb5_version 1.18.2-29
 # 0.7.16: https://github.com/drkjam/netaddr/issues/71
 %global python_netaddr_version 0.7.16
 # Require 4.7.0 which brings Python 3 bindings
@@ -100,10 +101,23 @@
 %global samba_version 2:4.12.10
 
 # 3.14.5-45 or later includes a number of interfaces fixes for IPA interface
+# 36.16-1 fixes BZ#2115691
+%if 0%{?fedora} < 36
 %global selinux_policy_version 3.14.5-45
+%else
+%global selinux_policy_version 36.16-1
+%endif
 %global slapi_nis_version 0.56.5
 
+%if 0%{?fedora} < 38
+# Fix for CVE-2020-28196
+%global krb5_version 1.18.2-29
 %global krb5_kdb_version 8.0
+%else
+# Fix for CVE-2020-28196
+%global krb5_version 1.20.1-3
+%global krb5_kdb_version 9.0
+%endif
 
 # fix for segfault in python3-ldap, https://pagure.io/freeipa/issue/7324
 %global python_ldap_version 3.1.0-1
@@ -119,11 +133,25 @@
 # Fix for TLS 1.3 PHA, RHBZ#1775146
 %global httpd_version 2.4.41-9
 
+# Fix for RHBZ#2117342
+%if 0%{?fedora} < 37
 %global bind_version 9.11.24-1
+%else
+%global bind_version 32:9.18.7-1
+%endif
 # Don't use Fedora's Python dependency generator on Fedora 30/rawhide yet.
 # Some packages don't provide new dist aliases.
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/Python/
 %{?python_disable_dependency_generator}
+
+%if 0%{?fedora} < 37
+# F35+, adds IdP integration
+%global sssd_version 2.7.0
+%else
+# Fix for https://github.com/SSSD/sssd/issues/6331
+%global sssd_version 2.8.0
+%endif
+
 # Fedora
 %endif
 
@@ -149,9 +177,6 @@
 
 # RHEL 8.2+, F32+ has 3.58
 %global nss_version 3.44.0-4
-
-# RHEL 8.7+, F35+, adds IdP integration
-%global sssd_version 2.7.0
 
 %define krb5_base_version %(LC_ALL=C /usr/bin/pkgconf --modversion krb5 | grep -Eo '^[^.]+\.[^.]+' || echo %krb5_version)
 %global kdcproxy_version 0.4-3
@@ -185,7 +210,7 @@
 
 # Work-around fact that RPM SPEC parser does not accept
 # "Version: @VERSION@" in freeipa.spec.in used for Autoconf string replacement
-%define IPA_VERSION 4.10.0
+%define IPA_VERSION 4.10.1
 # Release candidate version -- uncomment with one percent for RC versions
 #%%global rc_version %%nil
 %define AT_SIGN @
@@ -198,7 +223,7 @@
 
 Name:           %{package_name}
 Version:        %{IPA_VERSION}
-Release:        8%{?rc_version:.%rc_version}%{?dist}
+Release:        6%{?rc_version:.%rc_version}%{?dist}
 Summary:        The Identity, Policy and Audit system
 
 License:        GPLv3+
@@ -217,31 +242,37 @@ Source1:        https://releases.pagure.org/freeipa/freeipa-%{version}%{?rc_vers
 
 # RHEL spec file only: START
 %if %{NON_DEVELOPER_BUILD}
-%if 0%{?rhel} >= 8
-Patch0001:      0001-Only-calculate-LDAP-password-grace-when-the-password.patch
-Patch0002:      0002-webui-Do-not-allow-empty-pagination-size.patch
-Patch0003:      0003-ipatests-add-nightly-definitions-for-ipa-4-10-branch.patch
-Patch0004:      0004-Added-a-check-while-removing-cert_dir-.-The-teardown.patch
-Patch0005:      0005-ipatests-healthcheck-test-if-system-is-FIPS-enabled.patch
-Patch0006:      0006-Disabling-gracelimit-does-not-prevent-LDAP-binds.patch
-Patch0007:      0007-ipatests-ipa-client-install-subid-adds-entry-in-nssw.patch
-Patch0008:      0008-webui-Allow-grace-login-limit.patch
-Patch0009:      0009-Additional-tests-for-RSN-v3.patch
-Patch0010:      0010-check_repl_update-in-progress-is-a-boolean.patch
-Patch0011:      0011-ipatests-Fix-expected-object-classes.patch
-Patch0012:      0012-doc-Update-LDAP-grace-period-design-with-default-val.patch
-Patch0013:      0013-Set-default-gracelimit-on-group-password-policies-to.patch
-Patch0014:      0014-Set-default-on-group-pwpolicy-with-no-grace-limit-in.patch
-Patch0015:      0015-fix-canonicalization-issue-in-Web-UI.patch
-Patch0016:      0016-Defer-creating-the-final-krb5.conf-on-clients.patch
-Patch0017:      0017-Vault-fix-interoperability-issues-with-older-RHEL-sy.patch
+%if 0%{?rhel} == 8
+Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
+Patch1002:      1002-Revert-freeipa.spec-depend-on-bind-dnssec-utils.patch
+%endif
+%if 0%{?rhel} == 9
+Patch0001:      0001-updates-fix-memberManager-ACI-to-allow-managers-from.patch
+Patch0002:      0002-Spec-file-ipa-client-depends-on-krb5-pkinit-openssl.patch
+Patch0003:      0003-server-install-remove-error-log-about-missing-bkup-f.patch
+Patch0004:      0004-ipa-tests-Add-LANG-before-kinit-command-to-fix-issue.patch
+Patch0005:      0005-trust-add-handle-missing-msSFU30MaxGidNumber.patch
+Patch0006:      0006-doc-Design-for-certificate-pruning.patch
+Patch0007:      0007-ipa-acme-manage-add-certificate-request-pruning-mana.patch
+Patch0008:      0008-doc-add-the-run-command-for-manual-job-execution.patch
+Patch0009:      0009-tests-add-wrapper-around-ACME-RSNv3-test.patch
+Patch0010:      0010-automember-rebuild-add-a-notice-about-high-CPU-usage.patch
+Patch0011:      0011-Fix-setting-values-of-0-in-ACME-pruning.patch
+Patch0012:      0012-Wipe-the-ipa-ca-DNS-record-when-updating-system-reco.patch
+Patch0013:      0013-ipa-kdb-PAC-consistency-checker-needs-to-handle-chil.patch
+Patch0014:      0014-Add-test-for-SSH-with-GSSAPI-auth.patch
+Patch0015:      0015-webui-tests-fix-assertion-in-test_subid.py.patch
+Patch0016:      0016-ipatests-mark-test_smb-as-xfail.patch
+Patch0017:      0017-Tests-force-key-type-in-ACME-tests.patch
+Patch0018:      0018-tests-Add-ipa_ca_name-checking-to-DNS-system-records.patch
+Patch0019:      0019-tests-Add-new-ipa-ca-error-messages-to-IPADNSSystemR.patch
+Patch0020:      0020-ipatests-tests-for-certificate-pruning.patch
+Patch0021:      0021-ipatests-ensure-that-ipa-automember-rebuild-prints-a.patch
+Patch0022:      0022-ipatests-fix-tests-in-TestACMEPrune.patch
 Patch1001:      1001-Change-branding-to-IPA-and-Identity-Management.patch
 %endif
 %endif
 # RHEL spec file only: END
-
-# For the timestamp trick in patch application
-BuildRequires:  diffstat
 
 BuildRequires:  openldap-devel
 # For KDB DAL version, make explicit dependency so that increase of version
@@ -379,7 +410,6 @@ BuildRequires:  python3-libsss_nss_idmap
 BuildRequires:  python3-lxml
 BuildRequires:  python3-netaddr >= %{python_netaddr_version}
 BuildRequires:  python3-netifaces
-BuildRequires:  python3-paste
 BuildRequires:  python3-pki >= %{pki_version}
 BuildRequires:  python3-polib
 BuildRequires:  python3-pyasn1
@@ -439,7 +469,6 @@ Requires: nss-tools >= %{nss_version}
 Requires(post): krb5-server >= %{krb5_version}
 Requires(post): krb5-server >= %{krb5_base_version}
 Requires: krb5-kdb-version = %{krb5_kdb_version}
-Requires: krb5-pkinit-openssl >= %{krb5_version}
 Requires: cyrus-sasl-gssapi%{?_isa}
 Requires: chrony
 Requires: httpd >= %{httpd_version}
@@ -665,6 +694,8 @@ Requires: python3-sssdconfig >= %{sssd_version}
 Requires: cyrus-sasl-gssapi%{?_isa}
 Requires: chrony
 Requires: krb5-workstation >= %{krb5_version}
+# support pkinit with client install
+Requires: krb5-pkinit-openssl >= %{krb5_version}
 # authselect: sssd profile with-subid
 %if 0%{?fedora} >= 36
 Requires: authselect >= 1.4.0
@@ -965,22 +996,7 @@ Custom SELinux policy module for FreeIPA
 
 
 %prep
-# Update timestamps on the files touched by a patch, to avoid non-equal
-# .pyc/.pyo files across the multilib peers within a build, where "Level"
-# is the patch prefix option (e.g. -p1)
-# Taken from specfile for sssd and python-simplejson
-UpdateTimestamps() {
-  Level=$1
-  PatchFile=$2
-
-  # Locate the affected files:
-  for f in $(diffstat $Level -l $PatchFile); do
-    # Set the files to have the same timestamp as that of the patch:
-    touch -c -r $PatchFile $f
-  done
-}
-
-%setup -n freeipa-%{version}%{?rc_version} -q
+%autosetup -n freeipa-%{version}%{?rc_version} -N -p1
 
 # To allow proper application patches to the stripped po files, strip originals
 pushd po
@@ -990,10 +1006,7 @@ for i in *.po ; do
 done
 popd
 
-for p in %patches ; do
-    %__patch -p1 -i $p
-    UpdateTimestamps -p1 $p
-done
+%autopatch -p1
 
 %build
 # PATH is workaround for https://bugzilla.redhat.com/show_bug.cgi?id=1005235
@@ -1738,14 +1751,46 @@ fi
 %if %{with selinux}
 %files selinux
 %{_datadir}/selinux/packages/%{selinuxtype}/%{modulename}.pp.*
-%ghost %{_sharedstatedir}/selinux/%{selinuxtype}/active/modules/200/%{modulename}
+%ghost %verify(not md5 size mode mtime) %{_sharedstatedir}/selinux/%{selinuxtype}/active/modules/200/%{modulename}
 # with selinux
 %endif
 
 %changelog
-* Fri Dec 2 2022 Florence Blanc-Renaud <flo@redhat.com> - 4.10.0-8
-- Resolves: rhbz#2149274 vault interoperability with older RHEL systems is broken [rhel-9.1.0.z]
-- Resolves: rhbz#2150270 ipa-client-install does not maintain server affinity during installation [rhel-9.1.0.z]
+* Wed Feb 22 2023 Florence Blanc-Renaud <flo@redhat.com> - 4.10.1-6
+- Resolves: rhbz#2169632 Backport latest test fixes in python3-ipatests
+
+* Mon Feb 13 2023 Florence Blanc-Renaud <flo@redhat.com> - 4.10.1-5
+- Resolves: rhbz#2162656 Passwordless (GSSAPI) SSH not working for subdomain
+- Resolves: rhbz#2166326 Removing the last DNS type for ipa-ca does not work
+- Resolves: rhbz#2167473 RFE - Add a warning note about possible performance impact of the Auto Member rebuild task
+- Resolves: rhbz#2168244 requestsearchtimelimit=0 doesn't seems to be work with ipa-acme-manage pruning command
+
+* Mon Feb 06 2023 Florence Blanc-Renaud <flo@redhat.com> - 4.10.1-4
+- Resolves: rhbz#2161284 'ERROR Could not remove /tmp/tmpbkw6hawo.ipabkp' can be seen prior to 'ipa-client-install' command was successful
+- Resolves: rhbz#2164403 ipa-trust-add with --range-type=ipa-ad-trust-posix fails while creating an ID range
+- Resolves: rhbz#2162677 RFE: Implement support for PKI certificate and request pruning
+- Resolves: rhbz#2167312 - Backport latest test fixes in python3-ipatests
+
+* Wed Dec 21 2022 Alexander Bokovoy <abokovoy@redhat.com> - 4.10.1-3
+- Rebuild against krb5 1.20.1 ABI
+- Resolves: rhbz#2155425
+
+* Fri Dec 9 2022 Florence Blanc-Renaud <flo@redhat.com> - 4.10.1-2
+- Resolves: rhbz#2148887 MemberManager with groups fails
+- Resolves: rhbz#2150335 idm:client is missing dependency on krb5-pkinit
+
+* Fri Nov 25 2022 Florence Blanc-Renaud <flo@redhat.com> - 4.10.1-1
+- Resolves: rhbz#2141315 [Rebase] Rebase ipa to latest 4.10.x release for RHEL 9.2
+- Resolves: rhbz#2094673 ipa-client-install should just use system wide CA store and do not specify TLS_CACERT in ldap.conf
+- Resolves: rhbz#2117167 After leapp upgrade on ipa-client ipa-server package installation failed. (`REQ_FULL_WITH_MEMBERS` returns object from wrong domain)
+- Resolves: rhbz#2127833 Password Policy Grace login limit allows invalid maximum value
+- Resolves: rhbz#2143224 [RFE] add certificate support to ipa-client instead of one time password
+- Resolves: rhbz#2144736 vault interoperability with older RHEL systems is broken
+- Resolves: rhbz#2148258 ipa-client-install does not maintain server affinity during installation
+- Resolves: rhbz#2148379 Add warning for empty targetattr when creating ACI with RBAC
+- Resolves: rhbz#2148380 OTP token sync always returns OK even with random numbers
+- Resolves: rhbz#2148381 Deprecated feature idnssoaserial in IdM appears when creating reverse dns zones
+- Resolves: rhbz#2148382 Introduction of URI records for kerberos breaks location functionality
 
 * Tue Oct 25 2022 Rafael Jeffman <rjeffman@redhat.com> - 4.10.0-7
 - Resolves: rhbz#2124547 Attempt to log in as "root" user with admin's password in Web UI does not properly fail
