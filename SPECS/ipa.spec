@@ -1715,6 +1715,9 @@ fi
 %endif
 
 %changelog
+* Tue May 16 2023 CentOS Sources <bugs@centos.org> - 4.9.11-5.el8.centos
+- Apply debranding changes
+
 * Fri Feb 10 2023 Rafael Jeffman <rjeffman@redhat.com> - 4.9.11-5
 - Wipe the ipa-ca DNS record when updating system records
   Resolves: RHBZ#2158775
